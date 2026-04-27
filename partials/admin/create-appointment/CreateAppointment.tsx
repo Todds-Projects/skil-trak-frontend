@@ -33,9 +33,6 @@ export const CreateAppointmentContainer = () => {
 
     const [appointmentWith, setAppointmentWith] = useState<any | null>(null)
 
-    const [selectedAppointmentType, setSelectedAppointmentType] = useState<
-        string | null
-    >(null)
     const [selectedUser, setSelectedUser] = useState<any | null>({
         selectedAppointmentForUser: '',
         selectedAppointmentWithUser: '',

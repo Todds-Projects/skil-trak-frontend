@@ -13,6 +13,10 @@ import {
     SubadminAvailabilitiesList,
 } from '@types'
 import { Portal } from '@components/Portal'
+import { useAppSelector } from '@redux'
+import { useWorldwideStudentDataRestriction } from '@components/WorldwideStudentDataRestriction'
+import { UserRoles } from '@constants'
+import { StudentJobId } from '@components/StudentJobId'
 
 export const RescheduleAppointmentModal = ({
     onCancel,
@@ -29,6 +33,11 @@ export const RescheduleAppointmentModal = ({
     )
 
     const [slots, setSlots] = useState(true)
+
+    const rtoUserId = useAppSelector((state) => state.rto.rtoDetail?.user?.id)
+    const { hasPermission } = useWorldwideStudentDataRestriction({
+        userId: rtoUserId,
+    })
 
     useEffect(() => {
         if (appointment?.date) {
@@ -140,15 +149,39 @@ export const RescheduleAppointmentModal = ({
                                 </Typography>
                                 <div className="flex items-center flex-wrap gap-x-1">
                                     <Typography variant={'subtitle'}>
-                                        {appointment?.appointmentFor?.name} (
-                                        {appointment?.appointmentFor?.role})
+                                        {!hasPermission &&
+                                        appointment?.appointmentFor?.role ===
+                                            UserRoles.STUDENT ? (
+                                            <StudentJobId
+                                                studentJobId={
+                                                    appointment?.appointmentFor
+                                                        ?.student
+                                                        ?.studentMaskedId
+                                                }
+                                            />
+                                        ) : (
+                                            appointment?.appointmentFor?.name
+                                        )}{' '}
+                                        ({appointment?.appointmentFor?.role})
                                     </Typography>
                                     <Typography variant={'muted'}>
                                         And
                                     </Typography>
                                     <Typography variant={'subtitle'}>
-                                        {appointment?.appointmentBy?.name} (
-                                        {appointment?.appointmentBy?.role})
+                                        {!hasPermission &&
+                                        appointment?.appointmentBy?.role ===
+                                            UserRoles.STUDENT ? (
+                                            <StudentJobId
+                                                studentJobId={
+                                                    appointment?.appointmentBy
+                                                        ?.student
+                                                        ?.studentMaskedId
+                                                }
+                                            />
+                                        ) : (
+                                            appointment?.appointmentBy?.name
+                                        )}{' '}
+                                        ({appointment?.appointmentBy?.role})
                                     </Typography>
                                 </div>
                             </div>

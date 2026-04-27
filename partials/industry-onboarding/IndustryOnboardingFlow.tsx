@@ -295,7 +295,6 @@ export function IndustryOnboardingFlow({ id, onSuccess }: Props) {
     const handleValidationChange = (step: number, isValid: boolean) => {
         setStepValidation((prev) => ({ ...prev, [step]: isValid }))
     }
-    console.log('const router = useRouter()', router.pathname)
     const getPortalRole = (path: string) => {
         const segments = path.split('/').filter(Boolean)
         return segments[1] // because [0] = portals, [1] = sub-admin/admin

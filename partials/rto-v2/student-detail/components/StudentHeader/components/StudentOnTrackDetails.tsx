@@ -150,7 +150,6 @@ export const StudentOnTrackDetails = () => {
                             </p>
                         </div>
                         <p className="text-xs text-slate-700">
-                            {' '}
                             {preferredContactTime?.badge}
                         </p>
                     </div>

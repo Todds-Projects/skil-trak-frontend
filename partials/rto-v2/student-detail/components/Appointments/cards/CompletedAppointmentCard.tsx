@@ -63,7 +63,7 @@ export const CompletedAppointmentCard = ({
                                     {!hasPermission &&
                                     appointment?.appointmentBy?.role ===
                                         UserRoles.STUDENT
-                                        ? ''
+                                        ? 'Student'
                                         : appointment?.appointmentBy?.name}{' '}
                                     {appointment?.appointmentBy?.role && (
                                         <span className="text-slate-400">

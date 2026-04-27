@@ -50,8 +50,7 @@ export const Step1ConfirmDetails = ({
     onValidationChange,
 }: Step1Props) => {
     const [errors, setErrors] = useState<Record<string, string>>({})
-    console.log('Current form data:', data)
-    
+
     const helpTips = [
         {
             icon: <Building className="w-4 h-4" />,

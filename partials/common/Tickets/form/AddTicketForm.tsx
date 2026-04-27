@@ -9,11 +9,12 @@ import {
     TextInput,
     inputRichTextEditorErrorMessage,
     useIsRestricted,
+    useWorldwideStudentDataRestriction,
 } from '@components'
 import { UserRoles } from '@constants'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AuthApi } from '@queries'
-import { Course, OptionType } from '@types'
+import { Course, OptionType, Student } from '@types'
 import { CourseSelectOption, ellipsisText, formatOptionLabel } from '@utils'
 import { useRouter } from 'next/router'
 import { useEffect, useMemo, useState } from 'react'
@@ -44,6 +45,10 @@ export const AddTicketForm = ({
     const [selectedCourse, setSelectedCourse] = useState<number | null>(null)
     const [selectedStudent, setSelectedStudent] = useState<number | null>(null)
     const [isInternal, setIsInternal] = useState<boolean>(false)
+
+    const { hasPermission } = useWorldwideStudentDataRestriction({
+        userId: 1,
+    })
 
     const router = useRouter()
 
@@ -108,11 +113,12 @@ export const AddTicketForm = ({
     const studentsOptions = useMemo(
         () =>
             students?.data?.length
-                ? students?.data?.map((student: any) => ({
-                      label:
-                          student?.user?.name +
-                          ellipsisText(student?.studentId, 8) +
-                          student?.familyName,
+                ? students?.data?.map((student: Student) => ({
+                      label: student?.studentMaskedId
+                          ? student?.studentMaskedId
+                          : student?.user?.name +
+                            ellipsisText(student?.studentId, 8) +
+                            student?.familyName,
                       value: student?.id,
                       item: student,
                   }))
@@ -242,18 +248,29 @@ export const AddTicketForm = ({
                                                             8
                                                         )}{' '}
                                                     </p>
-                                                    <p>
-                                                        {
-                                                            optionItem.data
-                                                                ?.item?.user
-                                                                ?.name
-                                                        }{' '}
-                                                        {
-                                                            optionItem.data
-                                                                ?.item
-                                                                ?.familyName
-                                                        }{' '}
-                                                    </p>
+                                                    {optionItem.data?.item
+                                                        ?.studentMaskedId ? (
+                                                        <p>
+                                                            {
+                                                                optionItem.data
+                                                                    ?.item
+                                                                    ?.studentMaskedId
+                                                            }
+                                                        </p>
+                                                    ) : (
+                                                        <p>
+                                                            {
+                                                                optionItem.data
+                                                                    ?.item?.user
+                                                                    ?.name
+                                                            }{' '}
+                                                            {
+                                                                optionItem.data
+                                                                    ?.item
+                                                                    ?.familyName
+                                                            }{' '}
+                                                        </p>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -269,13 +286,30 @@ export const AddTicketForm = ({
                                                 )}
                                                 {' - '}
                                             </span>
-                                            <span>
-                                                {option?.item?.user?.name}
-                                                {' - '}
-                                            </span>
-                                            <span>
-                                                {option?.item?.familyName}
-                                            </span>
+                                            {option?.item?.studentMaskedId ? (
+                                                <span>
+                                                    {
+                                                        option?.item
+                                                            ?.studentMaskedId
+                                                    }
+                                                </span>
+                                            ) : (
+                                                <>
+                                                    <span>
+                                                        {
+                                                            option?.item?.user
+                                                                ?.name
+                                                        }
+                                                        {' - '}
+                                                    </span>
+                                                    <span>
+                                                        {
+                                                            option?.item
+                                                                ?.familyName
+                                                        }
+                                                    </span>
+                                                </>
+                                            )}
                                         </div>
                                     )
                                 }}

@@ -59,13 +59,12 @@ export const AddCoordinatorFeedbackForm = ({
     }
     return (
         <div>
-            {' '}
             <FormProvider {...formMethods}>
                 <form onSubmit={formMethods.handleSubmit(onSubmit)}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 mt-4 h-[50vh] overflow-auto custom-scrollbar">
                         {questionsData?.map(
                             (data: WorkplaceQuestionType, i: number) => (
-                                <div>
+                                <div key={data?.type}>
                                     {data?.type === 'feedback' ? (
                                         <WorkplaceFeedbackCard
                                             index={7}

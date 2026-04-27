@@ -16,7 +16,6 @@ export function StatusBanner({
     profileCompletion,
     isProfileComplete,
 }: StatusBannerProps) {
-    console.log({ isProfileComplete })
     const [showPlacementReadyModal, setShowPlacementReadyModal] =
         useState(false)
     const industryDetail = useAppSelector(

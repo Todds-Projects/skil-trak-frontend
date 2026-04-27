@@ -1,4 +1,9 @@
-import { AuthorizedUserComponent, Card, StarRating, Typography } from '@components'
+import {
+    AuthorizedUserComponent,
+    Card,
+    StarRating,
+    Typography,
+} from '@components'
 import { SubAdmin } from '@types'
 import { BsPatchCheckFill } from 'react-icons/bs'
 import { ProfileCard } from './ProfileCard'
@@ -60,18 +65,22 @@ export const ProfileDetail = ({ subadmin }: { subadmin: SubAdmin }) => {
                                     ({averageRating?.totalReviews ?? 0} reviews)
                                 </span>
                             </div>
-                            <Modal>
-                                <Modal.Open opens={'coordinator-reviews-list'}>
-                                    <button className="text-link text-sm">
-                                        Reviews
-                                    </button>
-                                </Modal.Open>
-                                <Modal.Window name="coordinator-reviews-list">
-                                    <CoordinatorReviewsListModal
-                                        user={subadmin?.user}
-                                    />
-                                </Modal.Window>
-                            </Modal>
+                            <AuthorizedUserComponent roles={[UserRoles.ADMIN]}>
+                                <Modal>
+                                    <Modal.Open
+                                        opens={'coordinator-reviews-list'}
+                                    >
+                                        <button className="text-link text-sm">
+                                            Reviews
+                                        </button>
+                                    </Modal.Open>
+                                    <Modal.Window name="coordinator-reviews-list">
+                                        <CoordinatorReviewsListModal
+                                            user={subadmin?.user}
+                                        />
+                                    </Modal.Window>
+                                </Modal>
+                            </AuthorizedUserComponent>
                         </div>
                     </div>
                 </div>

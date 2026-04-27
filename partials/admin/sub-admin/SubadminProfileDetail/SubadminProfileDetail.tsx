@@ -111,16 +111,14 @@ export const SubadminProfileDetail = ({ subadmin }: { subadmin: SubAdmin }) => {
             </div>
 
             {/*  */}
-            <AuthorizedUserComponent
-                roles={[UserRoles.ADMIN, UserRoles.SUBADMIN]}
-            >
+            <AuthorizedUserComponent roles={[UserRoles.ADMIN]}>
                 <SubadminTodoList />
             </AuthorizedUserComponent>
 
             {/*  */}
-            <div>
+            <AuthorizedUserComponent roles={[UserRoles.ADMIN]}>
                 <SubadminHistory subadminUserId={subadmin?.user?.id} />
-            </div>
+            </AuthorizedUserComponent>
 
             <div>
                 <SubadminReports

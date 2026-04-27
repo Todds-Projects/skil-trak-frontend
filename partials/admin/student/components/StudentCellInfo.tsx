@@ -1,4 +1,9 @@
-import { InitialAvatar, Tooltip, TooltipPosition } from '@components'
+import {
+    InitialAvatar,
+    Tooltip,
+    TooltipPosition,
+    WorldwideStudentDataRestriction,
+} from '@components'
 import { ErrorBoundary } from '@components/ErrorBoundary/ErrorBoundary'
 import {
     Tooltip as ShadcnTooltip,
@@ -178,20 +183,28 @@ export const StudentCellInfo = ({
                 </div>
 
                 <div className="flex items-center gap-x-1.5">
-                    <div className="group flex items-center gap-x-1">
-                        <p className="font-semibold">
-                            {student?.user?.name || ''}{' '}
-                            {student?.familyName?.toLowerCase() === 'na'
-                                ? ''
-                                : student?.familyName || ''}
-                        </p>
-                        <CopyData
-                            text={`${student?.user?.name} ${
-                                student?.familyName || ''
-                            }`}
-                            type={'Student Name'}
-                        />
-                    </div>
+                    <WorldwideStudentDataRestriction
+                        anotherUserId={student?.rto?.user?.id}
+                        fallbackOptions={{
+                            width: '100px',
+                            height: '20px',
+                        }}
+                    > 
+                        <div className="group flex items-center gap-x-1">
+                            <p className="font-semibold">
+                                {student?.user?.name || ''}{' '}
+                                {student?.familyName?.toLowerCase() === 'na'
+                                    ? ''
+                                    : student?.familyName || ''}
+                            </p>
+                            <CopyData
+                                text={`${student?.user?.name} ${
+                                    student?.familyName || ''
+                                }`}
+                                type={'Student Name'}
+                            />
+                        </div>
+                    </WorldwideStudentDataRestriction>
 
                     {student?.aiVoiceCalls &&
                     student?.aiVoiceCalls?.length > 0 ? (

@@ -63,7 +63,6 @@ export function SectorSelector({ data }: any) {
             setIsDialogOpen(false)
         }
     }, [addSectorToClusterResult.isSuccess])
-    console.log('isDialogOpen', isDialogOpen)
 
     const sectorOptions = getAllsectors?.data?.map((sector: any) => ({
         label: `${sector?.name} - ${sector?.code}`,
@@ -71,7 +70,6 @@ export function SectorSelector({ data }: any) {
     }))
     const handleAddSector = () => {
         addSectorToCluster({ sectorId: id, linkedSectorId: selectedSectorOpt })
-        console.log('api call here')
     }
 
     return (

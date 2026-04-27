@@ -17,14 +17,9 @@ import {
     getProfileUrl,
 } from './helper'
 import { UserRoles } from '@constants'
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '@components/ui'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui'
 
 export const UserTicketInfoCard = ({ ticket }: any) => {
-    console.log({ ticket })
     const role = getUserCredentials().role
     const studentId =
         ticket?.origin === 'STUDENT'
@@ -73,8 +68,8 @@ export const UserTicketInfoCard = ({ ticket }: any) => {
                                     <div className="text-xs font-medium">
                                         {ticket?.origin === 'STUDENT'
                                             ? ticket?.user?.name
-                                            : ticket?.relatedUser?.name ??
-                                              '---'}
+                                            : (ticket?.relatedUser?.name ??
+                                              '---')}
                                     </div>
                                     <div className="text-white/60 text-[10px]">
                                         {ellipsisText(

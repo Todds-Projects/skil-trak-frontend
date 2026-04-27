@@ -62,6 +62,10 @@ export const StudentCellInfo = ({
             <div className="flex items-center gap-x-2">
                 <WorldwideStudentDataRestriction
                     anotherUserId={student?.rto?.user?.id}
+                    fallbackOptions={{
+                        width: '20px',
+                        height: '20px',
+                    }}
                 >
                     <div>
                         {student?.user?.name && (
@@ -159,7 +163,7 @@ export const StudentCellInfo = ({
                             <WorldwideStudentDataRestriction
                                 anotherUserId={student?.rto?.user?.id}
                                 fallbackOptions={{
-                                    width: '110px',
+                                    width: '80px',
                                     height: '20px',
                                 }}
                             >
@@ -237,10 +241,18 @@ export const StudentCellInfo = ({
                                     </span>
                                     <p className="text-gray-500">
                                         <WorldwideStudentDataRestriction
-                                            anotherUserId={student?.rto?.user?.id}
-                                            fallbackOptions={{ width: '130px', height: '15px' }}
+                                            anotherUserId={
+                                                student?.rto?.user?.id
+                                            }
+                                            fallbackOptions={{
+                                                width: '130px',
+                                                height: '15px',
+                                            }}
                                         >
-                                            {ellipsisText(student?.user?.email, 20)}
+                                            {ellipsisText(
+                                                student?.user?.email,
+                                                20
+                                            )}
                                         </WorldwideStudentDataRestriction>
                                     </p>
                                 </div>
@@ -252,8 +264,13 @@ export const StudentCellInfo = ({
                                     </span>
                                     <p className="text-gray-500">
                                         <WorldwideStudentDataRestriction
-                                            anotherUserId={student?.rto?.user?.id}
-                                            fallbackOptions={{ width: '100px', height: '15px' }}
+                                            anotherUserId={
+                                                student?.rto?.user?.id
+                                            }
+                                            fallbackOptions={{
+                                                width: '100px',
+                                                height: '15px',
+                                            }}
                                         >
                                             {student?.phone}
                                         </WorldwideStudentDataRestriction>

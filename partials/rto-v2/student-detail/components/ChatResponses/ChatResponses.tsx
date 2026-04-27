@@ -42,7 +42,7 @@ export const ChatResponses = () => {
                         <div>
                             <div className="flex items-center gap-2">
                                 <h3 className="text-slate-900">
-                                    AI Progress Summary
+                                    Student Progress Summary
                                 </h3>
                                 <span className="text-xs bg-gradient-to-r from-[#044866] to-[#0D5468] text-white px-2 py-0.5 rounded-full">
                                     Auto-Generated

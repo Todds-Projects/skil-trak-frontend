@@ -19,12 +19,15 @@ import { useRouter } from 'next/router'
 import { memo } from 'react'
 import { getDetailedTimeStuck, getProfileUrl } from '../ticket-details/helper'
 import { Ticket } from './types'
+import {
+    StudentJobId,
+    useWorldwideStudentDataRestriction,
+    WorldwideStudentDataRestriction,
+} from '@components'
 
 interface TicketCardProps {
     ticket: Ticket
     onClick: () => void
-    onViewStudentProfile?: (studentId: string) => void
-    onViewIndustryProfile?: (industryId: string) => void
     isSelected: boolean
     onSelect: (ticketId: number, checked: boolean) => void
 }
@@ -44,31 +47,12 @@ const statusColors = {
     assigned: 'bg-red-500',
 }
 
-const statusLabels = {
-    open: 'Open',
-    inProgress: 'In Progress',
-    pending: 'Pending',
-    resolved: 'Resolved',
-    assigned: 'Assigned',
-}
-
-const teamStyles = {
-    'student-services': 'bg-[#044866]',
-    'industry-sourcing': 'bg-[#0D5468]',
-    rto: 'bg-[#044866]/90',
-    qa: 'bg-[#0D5468]/90',
-}
-
 const TicketCardComponent = ({
     ticket,
     onClick,
-    onViewStudentProfile,
-    onViewIndustryProfile,
     onSelect,
     isSelected,
 }: TicketCardProps) => {
-    const timeAgo = getTimeAgo(ticket?.createdAt)
-
     // Check if ticket is over 2 days old
     const createdDate = new Date(ticket?.createdAt)
     const now = new Date()
@@ -90,17 +74,6 @@ const TicketCardComponent = ({
         return industryMap[ticket?.user?.name]
     }
 
-    const handleProfileClick = (e: React.MouseEvent) => {
-        e.stopPropagation()
-        if (ticket.team === 'industry-sourcing' && ticket?.user?.name) {
-            const industryId = getIndustryId(ticket?.user?.name)
-            if (industryId && onViewIndustryProfile) {
-                onViewIndustryProfile(industryId)
-            }
-        } else if (onViewStudentProfile) {
-            // onViewStudentProfile(ticket.studentId)
-        }
-    }
     const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         e.stopPropagation()
         onSelect(ticket.id, e.target.checked)
@@ -254,9 +227,18 @@ const TicketCardComponent = ({
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="text-[#044866] text-[10px] truncate flex items-center gap-1">
-                                <span>{ticket?.user?.name}</span>
+                                <WorldwideStudentDataRestriction
+                                    anotherUserId={1}
+                                    fallbackOptions={{
+                                        width: '70px',
+                                        height: '20px',
+                                    }}
+                                >
+                                    <span>{ticket?.user?.name}</span>
+                                </WorldwideStudentDataRestriction>
                                 <ExternalLink className="w-2.5 h-2.5 opacity-0 group-hover/profile:opacity-100 transition-opacity" />
                             </div>
+
                             <div className="text-[#0D5468]/60 text-[9px] truncate">
                                 {ellipsisText(
                                     ticket?.user?.student?.studentId,
@@ -266,6 +248,10 @@ const TicketCardComponent = ({
                         </div>
                     </Link>
                 )}
+
+                <StudentJobId
+                    studentJobId={ticket?.user?.student?.studentMaskedId}
+                />
 
                 {/* Time */}
                 <div className="flex items-center gap-1 text-[10px] text-[#0D5468]/70 w-16 `flex-shrink-0`">

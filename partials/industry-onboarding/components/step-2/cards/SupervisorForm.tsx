@@ -25,7 +25,6 @@ export function SupervisorForm({
     const selectedOption = SupervisorQualification?.find(
         (opt: any) => opt.value === resolvedLevel
     )
-    console.log('selectedOption', selectedOption)
     return (
         <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

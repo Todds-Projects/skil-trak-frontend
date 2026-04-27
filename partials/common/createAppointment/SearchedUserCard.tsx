@@ -1,13 +1,14 @@
-import React from 'react'
-
-// Icons
-import { BsDot } from 'react-icons/bs'
-
 // components
-import { InitialAvatar, Typography } from '@components'
+import {
+    InitialAvatar,
+    StudentJobId,
+    Typography,
+    useWorldwideStudentDataRestriction,
+} from '@components'
 import { Button } from '@components/buttons'
-import { ellipsisText } from '@utils'
 import { UserRoles } from '@constants'
+import { useAddressInfo } from '@hooks'
+import { ellipsisText } from '@utils'
 
 export const SearchedUserCard = ({
     data,
@@ -16,6 +17,15 @@ export const SearchedUserCard = ({
     selectedPerson,
 }: any) => {
     const person = data[selectedPerson.toLocaleLowerCase()]
+    const { hasPermission } = useWorldwideStudentDataRestriction({
+        userId: data?.student?.rto?.user?.id,
+    })
+
+    const restrictData = !hasPermission && data?.role === UserRoles.STUDENT
+    const { addressInfo } = useAddressInfo(person?.addressLine1 || '')
+    const address = restrictData
+        ? `${addressInfo?.suburb}, ${addressInfo?.state}, ${addressInfo?.postcode}, ${addressInfo?.country}`
+        : person?.addressLine1
 
     return (
         <div
@@ -37,18 +47,28 @@ export const SearchedUserCard = ({
                         <div className="flex items-center gap-x-2">
                             <Typography variant={'label'} color={'gray'}>
                                 <span className="font-semibold">
-                                    {data?.name}
+                                    {restrictData ? (
+                                        <StudentJobId
+                                            studentJobId={
+                                                person?.studentMaskedId
+                                            }
+                                        />
+                                    ) : (
+                                        data?.name
+                                    )}
                                 </span>
                             </Typography>
                         </div>
-                        <div className="flex items-center gap-x-2">
-                            <Typography
-                                variant={'muted'}
-                                color={'text-gray-500'}
-                            >
-                                {data?.email}
-                            </Typography>
-                        </div>
+                        {!restrictData && (
+                            <div className="flex items-center gap-x-2">
+                                <Typography
+                                    variant={'muted'}
+                                    color={'text-gray-500'}
+                                >
+                                    {data?.email}
+                                </Typography>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -58,9 +78,9 @@ export const SearchedUserCard = ({
                 <Typography variant={'xs'} color={'text-gray-400'}>
                     Address
                 </Typography>
-                <div title={person?.addressLine1}>
+                <div title={address}>
                     <Typography variant={'label'} color={'text-gray-700'}>
-                        {ellipsisText(person?.addressLine1, 25)}
+                        {ellipsisText(address, 25)}
                     </Typography>
                 </div>
             </div>

@@ -58,8 +58,6 @@ export const AgreementInitiatedCard = ({
 
     const agreementSourceCourse = workplace?.courses?.[0]
 
-    console.log({ selectedCourseselectedCourse: agreementSourceCourse })
-
     const agreementFolder = agreementSourceCourse?.assessmentEvidence?.find(
         (folder: AssessmentEvidenceFolder) => folder?.isAgreement
     )
