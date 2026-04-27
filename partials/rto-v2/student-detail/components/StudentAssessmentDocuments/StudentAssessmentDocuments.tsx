@@ -288,8 +288,6 @@ export function StudentAssessmentDocuments({ student }: DocumentsProps) {
             cId: selectedCourse?.id ?? 0,
         })
     }
-    console.log('studentWorkplace', studentWorkplace?.data?.[0]?.currentStatus)
-    // WorkplaceCurrentStatus
     return (
         <>
             <ShowErrorNotifications result={sendEmailOnIndustryChecksResult} />

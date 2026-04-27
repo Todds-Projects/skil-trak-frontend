@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 
 // components
 import {
-    Card,
-    EmptyData,
     LoadingAnimation,
     NoData,
+    StudentJobId,
     Table,
     TechnicalError,
     Typography,
     UserCreatedAt,
+    WorldwideStudentDataRestriction
 } from '@components'
 
 // query
@@ -42,6 +42,15 @@ export const Over3Weeks = () => {
 
     const Columns: ColumnDef<any>[] = [
         {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId
+                    studentJobId={row.original?.student?.studentMaskedId}
+                />
+            ),
+        },
+        {
             header: () => 'Student',
             accessorKey: 'student',
             cell: (info) => (
@@ -52,12 +61,23 @@ export const Over3Weeks = () => {
                             8
                         ) ?? 'N/A'}
                     </Typography>
-                    <Typography variant="small" semibold>
-                        {info?.row?.original?.student?.user?.name ?? 'N/A'}
-                    </Typography>
-                    <Typography variant="small" color="text-gray-500">
-                        {info?.row?.original?.student?.addressLine1 ?? 'N/A'}
-                    </Typography>
+                    <WorldwideStudentDataRestriction
+                        anotherUserId={
+                            info?.row?.original?.student?.rto?.user?.id
+                        }
+                        fallbackOptions={{
+                            height: '20px',
+                            width: '100px',
+                        }}
+                    >
+                        <Typography variant="small" semibold>
+                            {info?.row?.original?.student?.user?.name ?? 'N/A'}
+                        </Typography>
+                        <Typography variant="small" color="text-gray-500">
+                            {info?.row?.original?.student?.addressLine1 ??
+                                'N/A'}
+                        </Typography>
+                    </WorldwideStudentDataRestriction>
                     <Link
                         href={`/portals/admin/student/${info?.row?.original?.student?.id}/detail`}
                         className="text-blue-500 text-xs"

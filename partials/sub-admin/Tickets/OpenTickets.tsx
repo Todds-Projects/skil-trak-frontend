@@ -56,10 +56,6 @@ export const OpenTickets = () => {
         setIsHighPriority(value)
     }
 
-    const flashingActiveTickets = data?.data?.filter(
-        (ticket: any) => ticket?.status === 'open'
-    )
-
     const priorityOptions = [
         ...Object.entries(ticketPriorityEnum).map(([label, value]) => ({
             label,

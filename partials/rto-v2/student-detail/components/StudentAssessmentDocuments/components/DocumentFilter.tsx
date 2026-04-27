@@ -96,7 +96,7 @@ export const DocumentFilter = ({
                 {isAnyDocument && selectedView === 'all' && (
                     <div className="flex justify-end">
                         <Button
-                            text="Send Email"
+                            text="Send Industry Checks"
                             onClick={onSendEmail}
                             loading={sendEmailOnIndustryChecksResult.isLoading}
                             disabled={sendEmailOnIndustryChecksResult.isLoading}

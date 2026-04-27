@@ -1,4 +1,5 @@
 import { BigCalendar, CalendarEvent, Card, Typography } from '@components'
+import { UserRoles } from '@constants'
 import { CommonApi } from '@queries'
 import { Appointment } from '@types'
 import moment from 'moment'
@@ -69,15 +70,19 @@ export const SubadminCalendarViewDetail = ({
             return 'high'
         }
 
+        const isStudent =
+            appointment.appointmentFor?.role === UserRoles.STUDENT ||
+            appointment.appointmentBy?.role === UserRoles.STUDENT
+
+        const name =
+            appointment.appointmentFor?.name || appointment.appointmentBy?.name
         return {
             allDay: false,
             start: startTime,
             end: endTime,
             title: appointment?.type?.title,
             priority: getPriority(),
-            subTitle:
-                appointment.appointmentFor?.name ||
-                appointment.appointmentBy?.name,
+            subTitle: isStudent ? 'Student' : name,
             appointment,
         }
     })

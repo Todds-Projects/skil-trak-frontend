@@ -1,4 +1,4 @@
-import { Button, Card, Typography } from '@components'
+import { AuthorizedUserComponent, Button, Card, Typography } from '@components'
 import {
     ActiveStudentsReport,
     ActiveStudentsWithoutWorkplacesReport,
@@ -19,6 +19,7 @@ import { ReportType } from './ReportType'
 import { IoMdDownload } from 'react-icons/io'
 import { ReportListModal } from '@partials/sub-admin/components/ReportListModal'
 import { SubAdmin } from '@types'
+import { UserRoles } from '@constants'
 
 export const SubadminReports = ({
     subadmin,
@@ -172,17 +173,19 @@ export const SubadminReports = ({
                                 reportType={reportType}
                                 onReportChange={onReportChange}
                             />
-                            <Button
-                                onClick={() => {
-                                    onViewClicked()
-                                }}
-                                variant="dark"
-                            >
-                                <span className="flex items-center gap-x-2">
-                                    <IoMdDownload size={18} />
-                                    <span>Download</span>
-                                </span>
-                            </Button>
+                            <AuthorizedUserComponent roles={[UserRoles.ADMIN]}>
+                                <Button
+                                    onClick={() => {
+                                        onViewClicked()
+                                    }}
+                                    variant="dark"
+                                >
+                                    <span className="flex items-center gap-x-2">
+                                        <IoMdDownload size={18} />
+                                        <span>Download</span>
+                                    </span>
+                                </Button>
+                            </AuthorizedUserComponent>
                         </div>
                     </div>
 

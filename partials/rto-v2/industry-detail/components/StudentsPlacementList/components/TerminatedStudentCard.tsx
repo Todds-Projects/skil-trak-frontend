@@ -1,4 +1,9 @@
-import { AuthorizedUserComponent, Badge, Button, Portal } from '@components'
+import {
+    Badge,
+    Button,
+    StudentJobId,
+    WorldwideStudentDataRestriction,
+} from '@components'
 import {
     Collapsible,
     CollapsibleContent,
@@ -9,30 +14,21 @@ import { WorkplaceWorkIndustriesType } from '@redux/queryTypes'
 import { Student } from '@types'
 import { getUserCredentials } from '@utils'
 import {
-    AlertTriangle,
-    Calendar,
     CheckCircle,
     ChevronDown,
     ChevronUp,
     Circle,
     Clock,
     ExternalLink,
-    Pause,
-    Send,
     XCircle,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { StudentDetails } from './StudentDetails'
 
-import { ActionButton } from '@components'
 import { UserRoles } from '@constants'
-import { DeclineStudentByIndustryModal } from '@partials/common/StudentProfileDetail/components'
-import { ApproveRequestModal } from '@partials/sub-admin/workplace/modals'
-import { WorkplaceCurrentStatus } from '@utils'
 import moment from 'moment'
 import { ReactNode } from 'react'
-import { ResendEmailModal } from '../ResendEmailModal'
 
 interface StudentCardProps {
     student: Student
@@ -98,19 +94,42 @@ export function TerminatedStudentCard({ student }: StudentCardProps) {
                 <div className="flex items-start justify-between mb-2">
                     <div className="flex items-start gap-2 flex-1">
                         {/* Avatar */}
-                        <div className="w-7 h-7 `bg-gradient-to-br` from-[#044866] to-[#0D5468] rounded-lg flex items-center justify-center text-white text-[10px] font-bold shadow-sm">
-                            {student?.user?.name
-                                .split(' ')
-                                .map((n) => n[0])
-                                .join('')}
-                        </div>
+                        <WorldwideStudentDataRestriction
+                            anotherUserId={Number(student?.rto?.user?.id)}
+                            fallbackOptions={{
+                                width: '100%',
+                                height: '100%',
+                            }}
+                        >
+                            {' '}
+                            <div className="w-7 h-7 `bg-gradient-to-br` from-[#044866] to-[#0D5468] rounded-lg flex items-center justify-center text-white text-[10px] font-bold shadow-sm">
+                                {student?.user?.name
+                                    .split(' ')
+                                    .map((n) => n[0])
+                                    .join('')}
+                            </div>
+                        </WorldwideStudentDataRestriction>
 
                         {/* Info */}
                         <div className="flex-1">
+                            <StudentJobId
+                                studentJobId={student?.studentMaskedId}
+                            />
                             <div className="flex items-center gap-1.5 mb-0.5">
-                                <h3 className="text-xs font-bold text-[#1A2332]">
-                                    {student?.user?.name} {student?.familyName}
-                                </h3>
+                                <WorldwideStudentDataRestriction
+                                    anotherUserId={Number(
+                                        student?.rto?.user?.id
+                                    )}
+                                    fallbackOptions={{
+                                        width: '100%',
+                                        height: '100%',
+                                    }}
+                                >
+                                    <h3 className="text-xs font-bold text-[#1A2332]">
+                                        {student?.user?.name}{' '}
+                                        {student?.familyName}
+                                    </h3>
+                                </WorldwideStudentDataRestriction>
                                 <Link
                                     href={getStudentProfileLink(
                                         role,

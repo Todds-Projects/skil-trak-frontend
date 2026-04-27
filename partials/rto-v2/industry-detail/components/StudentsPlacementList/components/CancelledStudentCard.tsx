@@ -1,7 +1,14 @@
-import { Badge } from '@components'
+import {
+    Badge,
+    StudentJobId,
+    WorldwideStudentDataRestriction,
+} from '@components'
 import { UserRoles } from '@constants'
 import { useStatusInfo } from '@partials/rto-v2/student-detail/components/StudentOverview/hooks/useStatusInfo'
-import { IWorkplaceIndustries, WorkplaceWorkIndustriesType } from '@redux/queryTypes'
+import {
+    IWorkplaceIndustries,
+    WorkplaceWorkIndustriesType,
+} from '@redux/queryTypes'
 import { getUserCredentials } from '@utils'
 import { ExternalLink } from 'lucide-react'
 import moment from 'moment'
@@ -43,10 +50,11 @@ export function CancelledStudentCard({ workplace }: StudentCardProps) {
 
     return (
         <div
-            className={`${isTerminalState
-                ? 'bg-red-50 border-red-200'
-                : 'bg-white border-[#E2E8F0]'
-                } border rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300`}
+            className={`${
+                isTerminalState
+                    ? 'bg-red-50 border-red-200'
+                    : 'bg-white border-[#E2E8F0]'
+            } border rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300`}
         >
             <div className="p-4">
                 {/* Header Section */}
@@ -54,20 +62,46 @@ export function CancelledStudentCard({ workplace }: StudentCardProps) {
                     {/* Left: Student Info */}
                     <div className="flex items-start gap-3 flex-1">
                         {/* Avatar */}
-                        <div className="w-10 h-10 bg-linear-to-br from-[#044866] to-[#0D5468] rounded-lg flex items-center justify-center text-white text-sm font-bold shadow-sm">
-                            {workplace?.student?.user?.name
-                                ?.split(' ')
-                                .map((n: any) => n[0])
-                                .join('') || '?'}
-                        </div>
+                        <WorldwideStudentDataRestriction
+                            anotherUserId={Number(
+                                workplace?.student?.rto?.user?.id
+                            )}
+                            fallbackOptions={{
+                                width: '100%',
+                                height: '100%',
+                            }}
+                        >
+                            {' '}
+                            <div className="w-10 h-10 bg-linear-to-br from-[#044866] to-[#0D5468] rounded-lg flex items-center justify-center text-white text-sm font-bold shadow-sm">
+                                {workplace?.student?.user?.name
+                                    ?.split(' ')
+                                    .map((n: any) => n[0])
+                                    .join('') || '?'}
+                            </div>
+                        </WorldwideStudentDataRestriction>
 
                         {/* Student Details */}
                         <div className="flex-1">
+                            <StudentJobId
+                                studentJobId={
+                                    workplace?.student?.studentMaskedId
+                                }
+                            />
                             <div className="flex items-center gap-2 mb-1">
-                                <h3 className="text-sm font-bold text-[#1A2332]">
-                                    {workplace?.student?.user?.name}{' '}
-                                    {workplace?.student?.familyName || ''}
-                                </h3>
+                                <WorldwideStudentDataRestriction
+                                    anotherUserId={Number(
+                                        workplace?.student?.rto?.user?.id
+                                    )}
+                                    fallbackOptions={{
+                                        width: '100%',
+                                        height: '100%',
+                                    }}
+                                >
+                                    <h3 className="text-sm font-bold text-[#1A2332]">
+                                        {workplace?.student?.user?.name}{' '}
+                                        {workplace?.student?.familyName || ''}
+                                    </h3>
+                                </WorldwideStudentDataRestriction>
                                 {workplace?.id && (
                                     <Link
                                         href={getStudentProfileLink(

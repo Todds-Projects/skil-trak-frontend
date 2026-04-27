@@ -43,7 +43,6 @@ export const InitiatedESignCard = ({
     rto: Rto
     folder: AssessmentEvidenceDetailType | AssessmentEvidenceFolder | null
 }) => {
-    console.log({ rto })
     const [modal, setModal] = useState<any>(null)
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
     const [currentDocIndex, setCurrentDocIndex] = useState(0)

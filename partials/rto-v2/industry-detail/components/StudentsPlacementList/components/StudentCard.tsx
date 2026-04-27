@@ -3,6 +3,7 @@ import {
     Badge,
     Button,
     Portal,
+    StudentJobId,
     WorldwideStudentDataRestriction,
 } from '@components'
 import {
@@ -153,6 +154,9 @@ export function StudentCard({ student }: StudentCardProps) {
 
                         {/* Info */}
                         <div className="flex-1">
+                            <StudentJobId
+                                studentJobId={student?.studentMaskedId}
+                            />
                             <div className="flex items-center gap-1.5 mb-0.5">
                                 <h3 className="text-xs font-bold text-[#1A2332]">
                                     <WorldwideStudentDataRestriction

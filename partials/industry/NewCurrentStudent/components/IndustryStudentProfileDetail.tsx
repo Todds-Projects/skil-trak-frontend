@@ -4,6 +4,7 @@ import {
     LoadingAnimation,
     NoData,
     ShowErrorNotifications,
+    StudentJobId,
     Typography,
 } from '@components'
 import { useNotification } from '@hooks'
@@ -79,6 +80,10 @@ export const IndustryStudentProfileDetail = ({ data }: { data: any }) => {
                             />
                         </div>
                         <div className="text-center">
+                            <StudentJobId
+                                label={'Job Id'}
+                                studentJobId={profile?.student?.studentMaskedId}
+                            />
                             <Typography semibold>
                                 <span className="text-[15px]">
                                     {profile?.student?.user?.name}

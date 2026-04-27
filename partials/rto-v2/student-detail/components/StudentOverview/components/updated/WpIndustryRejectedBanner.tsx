@@ -1,14 +1,15 @@
-import { ReactElement, useMemo, useState } from 'react'
-import { AlertCircle } from 'lucide-react'
-import { IWorkplaceIndustries } from '@redux/queryTypes'
 import { AuthorizedUserComponent, Button } from '@components'
+import { UserRoles } from '@constants'
 import {
     IndustryRejectedWpAcceptModal,
     IndustryRejectedWpDeclineModal,
 } from '@partials/common/WpCancelationRequest/modals'
-import { UserRoles } from '@constants'
 import { latestWpApprovalRequest } from '@partials/rto-v2'
 import { useAppSelector } from '@redux'
+import { IWorkplaceIndustries } from '@redux/queryTypes'
+import { UserStatus } from '@types'
+import { AlertCircle } from 'lucide-react'
+import { ReactElement, useMemo, useState } from 'react'
 
 interface WpIndustryRejectedBannerProps {
     workplace: IWorkplaceIndustries

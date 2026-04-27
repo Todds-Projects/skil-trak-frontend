@@ -39,8 +39,6 @@ export const SubadminProfileCounts = ({
 
     useEffect(() => {
         const prepareCountsData = async () => {
-            const updatedData = subAdminProfileCount?.data || {} // Handle potential missing data
-
             const processedData: RtoProfileCountDataType[] = [
                 {
                     title: 'My Student',

@@ -1,4 +1,4 @@
-import { Badge } from '@components'
+import { Badge, WorldwideStudentDataRestriction } from '@components'
 import { UserRoles } from '@constants'
 import { useStatusInfo } from '@partials/rto-v2/student-detail/components/StudentOverview/hooks/useStatusInfo'
 import { WorkplaceWorkIndustriesType } from '@redux/queryTypes'
@@ -43,13 +43,13 @@ export function RejectedStudentCard({ student }: StudentCardProps) {
     const isApproved = industry?.action === 'approved'
     const hasActionInfo = student?.ActionedBy
 
-
     return (
         <div
-            className={`${isTerminalState
-                ? 'bg-red-50 border-red-200'
-                : 'bg-white border-[#E2E8F0]'
-                } border rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300`}
+            className={`${
+                isTerminalState
+                    ? 'bg-red-50 border-red-200'
+                    : 'bg-white border-[#E2E8F0]'
+            } border rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300`}
         >
             <div className="p-4">
                 {/* Header Section */}
@@ -57,20 +57,40 @@ export function RejectedStudentCard({ student }: StudentCardProps) {
                     {/* Left: Student Info */}
                     <div className="flex items-start gap-3 flex-1">
                         {/* Avatar */}
-                        <div className="w-10 h-10 bg-linear-to-br from-[#044866] to-[#0D5468] rounded-lg flex items-center justify-center text-white text-sm font-bold shadow-sm">
-                            {student?.student?.user?.name
-                                ?.split(' ')
-                                .map((n: any) => n[0])
-                                .join('') || '?'}
-                        </div>
-
+                        <WorldwideStudentDataRestriction
+                            anotherUserId={Number(
+                                student?.student?.rto?.user?.id
+                            )}
+                            fallbackOptions={{
+                                width: '100%',
+                                height: '100%',
+                            }}
+                        >
+                            {' '}
+                            <div className="w-10 h-10 bg-linear-to-br from-[#044866] to-[#0D5468] rounded-lg flex items-center justify-center text-white text-sm font-bold shadow-sm">
+                                {student?.student?.user?.name
+                                    ?.split(' ')
+                                    .map((n: any) => n[0])
+                                    .join('') || '?'}
+                            </div>
+                        </WorldwideStudentDataRestriction>
                         {/* Student Details */}
                         <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
-                                <h3 className="text-sm font-bold text-[#1A2332]">
-                                    {student?.student?.user?.name}{' '}
-                                    {student?.familyName || ''}
-                                </h3>
+                                <WorldwideStudentDataRestriction
+                                    anotherUserId={Number(
+                                        student?.student?.rto?.user?.id
+                                    )}
+                                    fallbackOptions={{
+                                        width: '100%',
+                                        height: '100%',
+                                    }}
+                                >
+                                    <h3 className="text-sm font-bold text-[#1A2332]">
+                                        {student?.student?.user?.name}{' '}
+                                        {student?.familyName || ''}
+                                    </h3>{' '}
+                                </WorldwideStudentDataRestriction>
                                 {student?.id && (
                                     <Link
                                         href={getStudentProfileLink(
@@ -93,7 +113,6 @@ export function RejectedStudentCard({ student }: StudentCardProps) {
                             {/* RTO Info - Only if exists */}
                             {student?.student?.rto?.user?.name && (
                                 <span className="text-xs font-semibold text-[#64748B]">
-                                    {' '}
                                     🏢 RTO:{' '}
                                     {student?.student?.rto?.user?.name}{' '}
                                 </span>
@@ -105,10 +124,11 @@ export function RejectedStudentCard({ student }: StudentCardProps) {
                     <div className="">
                         {hasActionInfo && (
                             <div
-                                className={`mb-4 rounded-md border px-3 py-2 text-xs ${isApproved
-                                    ? 'bg-green-50 border-green-200'
-                                    : 'bg-red-50 border-red-200'
-                                    }`}
+                                className={`mb-4 rounded-md border px-3 py-2 text-xs ${
+                                    isApproved
+                                        ? 'bg-green-50 border-green-200'
+                                        : 'bg-red-50 border-red-200'
+                                }`}
                             >
                                 <div className="flex items-center gap-1 justify-between">
                                     <Badge
@@ -117,10 +137,11 @@ export function RejectedStudentCard({ student }: StudentCardProps) {
                                         size="xs"
                                     />
                                     <p
-                                        className={`font-medium capitalize ${isApproved
-                                            ? 'text-green-600'
-                                            : 'text-red-600'
-                                            }`}
+                                        className={`font-medium capitalize ${
+                                            isApproved
+                                                ? 'text-green-600'
+                                                : 'text-red-600'
+                                        }`}
                                     >
                                         {student?.ActionedBy?.name}
                                     </p>

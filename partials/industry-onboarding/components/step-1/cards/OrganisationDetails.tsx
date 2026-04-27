@@ -37,7 +37,6 @@ export const OrganisationDetails = ({ onChange, data, errors }: any) => {
             onChange({ ...data, logo: file })
         }
     }
-    console.log('data?.workplaceType::', data)
     return (
         <>
             <motion.div

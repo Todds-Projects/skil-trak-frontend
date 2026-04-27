@@ -81,8 +81,8 @@ export function ProgramsInfo({
             {getWpPrograms.isLoading ? (
                 <ProgramsTabSkeleton />
             ) : getWpPrograms?.isSuccess &&
-                getWpPrograms?.data &&
-                getWpPrograms?.data?.length ? (
+              getWpPrograms?.data &&
+              getWpPrograms?.data?.length ? (
                 <Card className="border-[1.76px] border-slate-100 hover:shadow-md hover:border-[#044866]/20 transition-all space-y-1.5">
                     <div className="bg-gradient-to-r from-[#044866]/5 to-transparent p-[10.5px]">
                         <div className="flex items-center gap-[10.5px]">
@@ -131,6 +131,7 @@ export function ProgramsInfo({
                                             {getWpProgram?.deliveryMode?.map(
                                                 (mode) => (
                                                     <Badge
+                                                        key={mode}
                                                         variant="primaryNew"
                                                         text={mode}
                                                     />

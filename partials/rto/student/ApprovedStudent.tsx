@@ -11,16 +11,16 @@ import {
 import { FaEdit } from 'react-icons/fa'
 
 import { RtoApi, RtoV2Api } from '@queries'
-import { Student, UserStatus } from '@types'
+import { Student } from '@types'
 import { getUserCredentials } from '@utils'
 import { saveAs } from 'file-saver'
+import { Download } from 'lucide-react'
 import { useRouter } from 'next/router'
 import { ReactElement, useEffect, useState } from 'react'
 import { MdBlock, MdChangeCircle } from 'react-icons/md'
 import { useColumns } from './hooks'
 import { AssignCoordinatorModal, BlockModal, DownloadListModal } from './modals'
 import { AssignMultipleCoordinatorModal } from './modals/AssignMultipleCoordinatorModal'
-import { Download } from 'lucide-react'
 
 export const ApprovedStudent = () => {
     const router = useRouter()

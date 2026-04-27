@@ -121,8 +121,6 @@ export const ProfileSupportTickets = ({ userId }: { userId: number }) => {
                                     ticket.id
                                 )}
                                 onSelect={toggleSelectOne}
-                                // onViewStudentProfile={setSelectedStudentId}
-                                // onViewIndustryProfile={setSelectedIndustryId}
                             />
                         </div>
                     ))}

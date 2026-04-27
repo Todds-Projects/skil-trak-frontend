@@ -3,6 +3,7 @@ import {
     Card,
     EmptyData,
     LoadingAnimation,
+    StudentJobId,
     Table,
     TableAction,
     TableActionOption,
@@ -66,6 +67,15 @@ export const IndustryDashboardStudents = () => {
     ]
 
     const columns: ColumnDef<any>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }: any) => (
+                <StudentJobId
+                    studentJobId={row?.original?.student?.studentMaskedId}
+                />
+            ),
+        },
         {
             accessorKey: 'user',
             cell: (info) => (

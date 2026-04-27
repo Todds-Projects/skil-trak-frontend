@@ -1,10 +1,12 @@
-import React from 'react'
+import {
+    Badge,
+    Card,
+    NoData
+} from '@components'
 import { CommonApi } from '@queries'
-import { ApprontmentCard } from '../cards'
-import { Card, LoadingAnimation, NoData } from '@components'
 import { Appointment } from '@types'
-import { Badge, Button } from '@components'
 import { AppointmentCardSkeleton } from '../../../skeletonLoader'
+import { ApprontmentCard } from '../cards'
 
 export const UpcomingAppointments = ({
     studentUserId,
@@ -45,8 +47,8 @@ export const UpcomingAppointments = ({
                         ))}
                     </div>
                 ) : appointments?.data &&
-                    appointments?.data?.length > 0 &&
-                    appointments?.isSuccess ? (
+                  appointments?.data?.length > 0 &&
+                  appointments?.isSuccess ? (
                     appointments?.data?.map((appointment: Appointment) => (
                         <ApprontmentCard
                             key={appointment.id}

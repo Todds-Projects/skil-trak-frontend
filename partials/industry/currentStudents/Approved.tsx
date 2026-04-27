@@ -3,6 +3,7 @@ import {
     Card,
     EmptyData,
     InitialAvatar,
+    StudentJobId,
     StudentStatusProgressCell,
     Table,
     TableAction,
@@ -105,6 +106,15 @@ export const Approved = () => {
     }
 
     const columns: ColumnDef<any>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }: any) => (
+                <StudentJobId
+                    studentJobId={row?.original?.student?.studentMaskedId}
+                />
+            ),
+        },
         {
             accessorKey: 'user',
             cell: (info) => (

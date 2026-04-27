@@ -1,7 +1,9 @@
-import { Badge, Button } from '@components'
+import { UserRoles } from '@constants'
+import { useAppSelector } from '@redux'
+import { Appointment } from '@types'
+import { Badge, Button, useWorldwideStudentDataRestriction } from '@components'
 import { AppointmentViewModal } from '@components/Appointment/AppointmentModal'
 import { RescheduleAppointmentModal } from '@components/Appointment/UpcomingAppointmentCard/RescheduleAppointmentModal'
-import { Appointment } from '@types'
 import { Calendar, Clock, MapPin, User, Video } from 'lucide-react'
 import moment from 'moment'
 import { ReactNode, useState } from 'react'
@@ -12,6 +14,11 @@ export const ApprontmentCard = ({
     appointment: Appointment
 }) => {
     const [modal, setModal] = useState<ReactNode | null>(null)
+
+    const rtoUserId = useAppSelector((state) => state.rto.rtoDetail?.user?.id)
+    const { hasPermission } = useWorldwideStudentDataRestriction({
+        userId: rtoUserId,
+    })
 
     const appointmentDetails = [
         {
@@ -122,7 +129,11 @@ export const ApprontmentCard = ({
                         <p className="text-sm text-slate-600">Attendees:</p>
                         <div className="flex flex-wrap gap-2">
                             <span className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 hover:border-[#044866] transition-colors">
-                                {appointment?.appointmentFor?.name}{' '}
+                                {!hasPermission &&
+                                appointment?.appointmentFor?.role ===
+                                    UserRoles.STUDENT
+                                    ? ''
+                                    : appointment?.appointmentFor?.name}{' '}
                                 {appointment?.appointmentFor?.role && (
                                     <span className="text-slate-400">
                                         ({appointment?.appointmentFor?.role})
@@ -130,7 +141,11 @@ export const ApprontmentCard = ({
                                 )}
                             </span>
                             <span className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 hover:border-[#044866] transition-colors">
-                                {appointment?.appointmentBy?.name}{' '}
+                                {!hasPermission &&
+                                appointment?.appointmentBy?.role ===
+                                    UserRoles.STUDENT
+                                    ? ''
+                                    : appointment?.appointmentBy?.name}{' '}
                                 {appointment?.appointmentBy?.role && (
                                     <span className="text-slate-400">
                                         ({appointment?.appointmentBy?.role})

@@ -81,7 +81,6 @@ const ProvideWorkplaceDetail: NextPageWithLayout = (props: Props) => {
         skip: !id,
         refetchOnMountOrArgChange: true,
     })
-    console.log('workplaceRequest', workplaceData)
     const courses = SubAdminApi.Student.useCourses(Number(id), {
         skip: !id,
         refetchOnMountOrArgChange: true,
@@ -158,7 +157,7 @@ const ProvideWorkplaceDetail: NextPageWithLayout = (props: Props) => {
             workplaceRequest.data.length > 0
         ) {
             setWorkplaceData(workplaceRequest.data[0])
-            setActive(3) 
+            setActive(3)
         }
     }, [workplaceRequest])
 
@@ -434,7 +433,12 @@ const ProvideWorkplaceDetail: NextPageWithLayout = (props: Props) => {
                                         </div>
                                         {workplaceCancelRequest()}
                                     </Card>
-                                ) : <Button text='Back to find industry' onClick={()=> setActive(1)}/>}
+                                ) : (
+                                    <Button
+                                        text="Back to find industry"
+                                        onClick={() => setActive(1)}
+                                    />
+                                )}
                             </>
                         )}
 
