@@ -256,44 +256,39 @@ export const ApprovedStudent = () => {
             cell: (info) => {
                 const lastContactedAt = info?.row?.original?.lastContactedAt
 
-                if (!lastContactedAt)
-                    return (
-                        <Typography variant="small" color={'text-red-500'}>
-                            <span className="font-semibold whitespace-pre">
-                                Never
-                            </span>
-                        </Typography>
-                    )
+                if (!lastContactedAt) {
+                    return "___"
+                }
 
                 const now = moment()
                 const last = moment(lastContactedAt)
 
-                const diffHours = now.diff(last, 'hours')
+                const isToday = last.isSame(now, 'day')
+                const isYesterday = last.isSame(
+                    now.clone().subtract(1, 'day'),
+                    'day'
+                )
                 const diffDays = now.diff(last, 'days')
 
-                const isOld = diffHours > 24
+                let displayText = ''
+                let color = 'text-gray-600'
+
+                if (isToday) {
+                    displayText = `Today (${last.fromNow()})`
+                } else if (isYesterday) {
+                    displayText = `Yesterday`
+                    color = 'text-gray-500'
+                } else {
+                    displayText = `${diffDays} day${diffDays > 1 ? 's' : ''} ago`
+                    color = diffDays > 3 ? 'text-red-500' : 'text-gray-500'
+                }
 
                 return (
-                    <>
-                        <Typography
-                            variant="small"
-                            color={isOld ? 'text-red-500' : 'text-gray-600'}
-                        >
-                            <span className="font-semibold whitespace-pre">
-                                {isOld
-                                    ? `${diffDays} day${diffDays > 1 ? 's' : ''} ago`
-                                    : last.format('Do MMM YYYY')}
-                            </span>
-                        </Typography>
-
-                        {!isOld && (
-                            <Typography variant="small" color="text-gray-600">
-                                <span className="font-semibold whitespace-pre">
-                                    {last.format('hh:mm:ss a')}
-                                </span>
-                            </Typography>
-                        )}
-                    </>
+                    <Typography variant="small" color={color}>
+                        <span className="font-semibold whitespace-pre">
+                            {displayText}
+                        </span>
+                    </Typography>
                 )
             },
         },
