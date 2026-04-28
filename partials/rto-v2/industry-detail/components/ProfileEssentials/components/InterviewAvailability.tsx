@@ -46,8 +46,6 @@ export function InterviewAvailability({
         loadingReturn: !!externalHasPermission,
     })
 
-    console.log({ hasPermission })
-
     const industryDetail = useAppSelector(
         (state) => state.industry.industryDetail
     )

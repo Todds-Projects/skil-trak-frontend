@@ -4,6 +4,7 @@ interface TimeSlot {
     time: string
     available: boolean
     id: number
+    startTime?: any
 }
 
 export interface AvailableDay {
@@ -31,6 +32,7 @@ export interface AvailabilityData {
     endDate?: string | null
     slots: ApiSlot[]
     dates: any
+    requestedTochange?: boolean
 }
 
 export const generateAvailabilityDays = (

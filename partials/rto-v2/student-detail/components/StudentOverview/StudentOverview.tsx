@@ -114,7 +114,7 @@ export const StudentOverview = () => {
                 </GlobalModal>
             )
         }
-    }, [industryAvailability?.existingAppointment, selectedWorkplace])
+    }, [industryAvailability, selectedWorkplace])
 
     const sortedWorkplaces = useMemo(
         () => sortedWorkplaceRequests(studentWorkplaces?.data),

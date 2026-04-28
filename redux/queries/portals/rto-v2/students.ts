@@ -108,6 +108,14 @@ export const studentsEndpoints = (
         }),
         invalidatesTags: ['RTO', 'RTOIndustries', 'StudentsWorkplace'],
     }),
+    requestNewDatesForAppointment: builder.mutation<any, any>({
+        query: ({params, id}) => ({
+            url: `students/${id}/reschedule/interview/request`,
+            method: 'POST',
+            params,
+        }),
+        invalidatesTags: ['RTO', 'RTOIndustries', 'StudentsWorkplace'],
+    }),
 
     getStudentRejectedIndustries: builder.query<any, number>({
         query: (studentId) => `students/${studentId}/rejected-industries/list`,

@@ -28,7 +28,7 @@ export const industriesEndpoints = (
     }),
     createAvailability: builder.mutation<any, any>({
         query: ({ userId, ...body }) => ({
-            url: `${INDUSTRIESPREFIX}availability/create`,
+            url: `${INDUSTRIESPREFIX}reschedule/availability/create`,
             method: 'POST',
             params: { userId },
             body,

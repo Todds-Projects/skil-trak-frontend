@@ -29,7 +29,8 @@ export function MonthlySchedule({ data, onChange }: MonthlyScheduleProps) {
         if (start === '09:00' && end === '17:00') return 'allday'
         return 'custom'
     }
-
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
     const handlePresetChange = (value: string) => {
         let newStart = '09:00'
         let newEnd = '12:00'
@@ -125,6 +126,7 @@ export function MonthlySchedule({ data, onChange }: MonthlyScheduleProps) {
                                     ? 'react-calendar__tile--active-custom'
                                     : ''
                             }}
+                            minDate={today}
                         />
                     </CalendarStyles>
                 </div>
@@ -165,7 +167,7 @@ export function MonthlySchedule({ data, onChange }: MonthlyScheduleProps) {
 
                 <div className="space-y-3 relative z-10">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                        <div className="w-full sm:w-2/3 min-w-[240px]">
+                        <div className="w-full sm:w-2/3 min-w-60">
                             <Select
                                 name="time-preset"
                                 options={timeSlotPresets}

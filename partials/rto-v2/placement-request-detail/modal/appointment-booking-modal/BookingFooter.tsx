@@ -1,6 +1,6 @@
-import { Button } from "@components"
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react"
-import { AvailableDay } from "./generateAvailabilityDays"
+import { Button } from '@components'
+import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react'
+import { AvailableDay } from './generateAvailabilityDays'
 
 interface BookingFooterProps {
     selectedDate: string | null
@@ -8,6 +8,8 @@ interface BookingFooterProps {
     selectedDay: AvailableDay | undefined
     isLoading: boolean
     onBooking: () => void
+    isAllDatesPast: boolean
+    handleNewDateRequest: () => void
 }
 
 export const BookingFooter = ({
@@ -16,6 +18,9 @@ export const BookingFooter = ({
     selectedDay,
     isLoading,
     onBooking,
+    isAllDatesPast,
+    handleNewDateRequest
+
 }: BookingFooterProps) => {
     const isButtonDisabled = !selectedDate || !selectedTime || isLoading
 
@@ -70,7 +75,16 @@ export const BookingFooter = ({
                     </div>
                 )}
             </div>
-
+            {isAllDatesPast && (
+                <Button
+                    loading={isLoading}
+                    onClick={handleNewDateRequest}
+                    disabled={isLoading}
+                    Icon={ArrowRight}
+                    text="Request new dates"
+                    variant="info"
+                />
+            )}
             <Button
                 loading={isLoading}
                 onClick={onBooking}

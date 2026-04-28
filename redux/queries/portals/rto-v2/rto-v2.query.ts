@@ -85,6 +85,7 @@ export const {
     useAddSingleStudentWithPlacementTypeMutation,
     useRunAutomationForAvailabeleStudentsMutation,
     useBookAppointmentExternallyMutation,
+    useRequestNewDatesForAppointmentMutation,
     useGetStudentRejectedIndustriesQuery,
     useDownloadAllActiveStudentsMutation,
     useDownloadInProgressStudentsMutation,
@@ -242,6 +243,7 @@ export const RtoV2Api = {
         addIndividualStudent: useAddSingleStudentWithPlacementTypeMutation,
         runAutomationForAvailabeleStudents:
             useRunAutomationForAvailabeleStudentsMutation,
+            useRequestNewDatesForAppointment:useRequestNewDatesForAppointmentMutation,
         useBookAppointmentExternally: useBookAppointmentExternallyMutation,
         useGetStudentRejectedIndustries: useGetStudentRejectedIndustriesQuery,
         useGetStudentAppointmentDetail: useGetStudentAppointmentDetailQuery,

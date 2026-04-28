@@ -7,6 +7,7 @@ interface TimeSectionProps {
     selectedTime: string | null
     onTimeSelect: (time: string, slotId: number) => void
     isEnabled: boolean
+    isPastDate: boolean
 }
 
 export const TimeSection = ({
@@ -14,6 +15,7 @@ export const TimeSection = ({
     selectedTime,
     onTimeSelect,
     isEnabled,
+    isPastDate,
 }: TimeSectionProps) => (
     <div
         style={{
@@ -101,9 +103,15 @@ export const TimeSection = ({
                             >
                                 {slot.time}
                             </div>
-                            {!slot.available && (
+                            {(!slot.available || isPastTime) && (
                                 <div className="absolute inset-0 flex items-center justify-center">
-                                    <div className="w-full h-0.5 bg-gray-300 transform -rotate-12" />
+                                    <div
+                                        className={`w-full h-0.5 transform -rotate-12 ${
+                                            isPastTime
+                                                ? 'bg-red-300'
+                                                : 'bg-gray-300'
+                                        }`}
+                                    />
                                 </div>
                             )}
                             {isSelected && (
