@@ -18,13 +18,12 @@ export const RtoAppointmentSearchCard = ({
 }: any) => {
     const [search, setSearch] = useState('')
     const [searchValue, setSearchValue] = useState<string>('')
-    const [page, setPage] = useState(1)
-    const [itemPerPage, setItemPerPage] = useState(10)
+
     // RTK query call
     const rtoUsers = RtoApi.Appointments.useRtoSearchedUsers(
         {
             search,
-            role: role,
+            role,
             // skip: itemPerPage * page - itemPerPage,
             // limit: itemPerPage,
         },
@@ -79,7 +78,7 @@ export const RtoAppointmentSearchCard = ({
             <div className="flex flex-col gap-y-2">
                 {rtoUsers.isLoading || rtoUsers.isFetching ? (
                     <LoadingAnimation />
-                ) : rtoUsers?.data && rtoUsers?.data?.length > 0 ? (
+                ) : search && rtoUsers?.data && rtoUsers?.data?.length > 0 ? (
                     rtoUsers?.data?.map((user: any) => (
                         <>
                             <RtoSearchedUserCard

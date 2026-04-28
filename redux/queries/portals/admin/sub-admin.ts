@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import {
     Course,
     PaginatedResponse,
@@ -53,7 +53,7 @@ export const subAdminEndpoints = (
         query: () => `${PREFIX}/coordinator/list-all`,
         providesTags: ['SubAdmins'],
     }),
-    subAdminAsAdminList: builder.query<any, void>({
+    subAdminAsAdminList: builder.query<SubAdmin[], void>({
         query: () => ({
             url: `${PREFIX}/can-admin/list`,
         }),

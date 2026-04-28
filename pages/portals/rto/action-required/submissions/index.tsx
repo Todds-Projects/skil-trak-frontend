@@ -1,16 +1,27 @@
+import { ReactElement } from 'react'
 import { RtoLayoutV2 } from '@layouts'
 import { Submissions } from '@partials'
-import React, { ReactElement } from 'react'
+import { PermissionType } from '@types'
+import { ClipboardList } from 'lucide-react'
+import { withPermission } from '@components/Permissions/hooks'
 
 const SubmissionsPage = () => {
-    return (
-        <div>
-            <Submissions />
-        </div>
-    )
+    return <Submissions />
 }
 SubmissionsPage.getLayout = (page: ReactElement) => {
-    return <RtoLayoutV2>{page}</RtoLayoutV2>
+    return (
+        <RtoLayoutV2
+            titleProps={{
+                Icon: ClipboardList,
+                title: 'Submissions',
+                description: 'Review student submissions',
+            }}
+        >
+            {page}
+        </RtoLayoutV2>
+    )
 }
 
-export default SubmissionsPage
+export default withPermission(SubmissionsPage, {
+    permissions: PermissionType.SUBMISSIONS,
+})

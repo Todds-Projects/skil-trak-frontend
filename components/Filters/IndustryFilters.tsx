@@ -3,8 +3,14 @@ import { Checkbox, Select, TextInput } from '@components/inputs'
 import { StatusOptions } from './StatusOptions'
 
 // queries
-import { CommonApi, AuthApi } from '@queries'
-import { AdminIndustryFormFilter, OptionType, UserStatus } from '@types'
+import { CommonApi, AuthApi, AdminApi } from '@queries'
+import {
+    AdminIndustryFormFilter,
+    Course,
+    OptionType,
+    SubAdmin,
+    UserStatus,
+} from '@types'
 import { SetQueryFilters } from './SetQueryFilters'
 import { CourseSelectOption, formatOptionLabel } from '@utils'
 import { State } from 'country-state-city'
@@ -23,12 +29,23 @@ export const IndustryFilters = ({
     const getCourses = CommonApi.Filter.useCourses()
     const getSectors = AuthApi.useSectors({})
     const getPremiumFeaturesList = CommonApi.Industries.usePremiumFeaturesList()
+    const getWpTypes = AdminApi.WpTypes.wpTypes({
+        search: '',
+        skip: 0,
+        limit: 1000,
+    })
 
-    const coursesOptions = getCourses?.data?.map((course: any) => ({
+    const coursesOptions = getCourses?.data?.map((course: Course) => ({
         item: course,
         value: course?.id,
         label: course?.title,
     }))
+
+    const { isLoading, isFetching, data } = AdminApi.SubAdmins.useListQuery({
+        search: `status:${UserStatus.Approved},isAssociatedWithRto:${false}`,
+        skip: 0,
+        limit: 100,
+    })
 
     const updatedFilter = {
         ...filter,
@@ -43,16 +60,6 @@ export const IndustryFilters = ({
         value: sector.id,
     }))
 
-    const isPartnerOptions = [
-        {
-            label: 'Is Partner',
-            value: true,
-        },
-        // {
-        //     label: 'Not Partner',
-        //     value: false,
-        // },
-    ]
     const isPremiumOptions = getPremiumFeaturesList?.data?.map(
         (premium: any) => ({
             label: premium?.title,
@@ -63,6 +70,21 @@ export const IndustryFilters = ({
     const stateCodes = State.getStatesOfCountry('AU')?.map((state) => ({
         value: state?.name,
         label: state?.name,
+    }))
+
+    const readinessOptions = [
+        { value: 'ready', label: 'Ready' },
+        { value: 'notReady', label: 'Not Ready' },
+    ]
+
+    const coordinatorsOptions = data?.data?.map((coordinator: SubAdmin) => ({
+        value: coordinator?.id,
+        label: coordinator?.user?.name,
+    }))
+
+    const wpTypesOptions = getWpTypes?.data?.data?.map((wpType: any) => ({
+        value: wpType?.id,
+        label: wpType?.name,
     }))
 
     return (
@@ -111,15 +133,6 @@ export const IndustryFilters = ({
                     }}
                     showError={false}
                 />
-                <Select
-                    label={'Is Partner'}
-                    name={'isPartner'}
-                    options={isPartnerOptions}
-                    onChange={(e: any) =>
-                        onFilterChange({ ...filter, isPartner: e?.value })
-                    }
-                    showError={false}
-                />
 
                 <Select
                     label={'Premium Features'}
@@ -165,6 +178,20 @@ export const IndustryFilters = ({
                     showError={false}
                 />
 
+                <TextInput
+                    label={'Suburb'}
+                    name={'suburb'}
+                    value={filter?.suburb}
+                    placeholder={'Select Industry Suburb...'}
+                    onChange={(e: any) => {
+                        onFilterChange({
+                            ...filter,
+                            suburb: e.target.value,
+                        })
+                    }}
+                    showError={false}
+                />
+
                 <Select
                     label={'State'}
                     name={'state'}
@@ -178,6 +205,24 @@ export const IndustryFilters = ({
                             state: e,
                         })
                     }}
+                    showError={false}
+                />
+
+                <Select
+                    label={'Filter by Coordinator'}
+                    name={'favoriteBy'}
+                    options={coordinatorsOptions}
+                    onlyValue
+                    value={Number(filter?.favoriteBy)}
+                    placeholder={'Select Coordinator...'}
+                    onChange={(e: number) => {
+                        onFilterChange({
+                            ...filter,
+                            favoriteBy: e,
+                        })
+                    }}
+                    loading={isLoading || isFetching}
+                    disabled={isLoading || isFetching}
                     showError={false}
                 />
 
@@ -219,7 +264,24 @@ export const IndustryFilters = ({
                     showError={false}
                 />
 
-                {/* <Select
+                <Select
+                    name="placementReady"
+                    label="Placement Readiness"
+                    options={readinessOptions}
+                    value={readinessOptions.find(
+                        (opt) => opt.value === filter?.placementReady
+                    )}
+                    onChange={(option: any) =>
+                        onFilterChange({
+                            ...filter,
+                            placementReady: option?.value,
+                        })
+                    }
+                    placeholder="Readiness"
+                    showError={false}
+                />
+
+                <Select
                     label={'Search by Workplace Type'}
                     name={'wpType'}
                     options={wpTypesOptions}
@@ -231,11 +293,11 @@ export const IndustryFilters = ({
                     onChange={(e: any) => {
                         onFilterChange({ ...filter, wpType: e })
                     }}
-                    loading={getCourses.isLoading}
-                    disabled={getCourses.isLoading}
+                    loading={getWpTypes.isLoading}
+                    disabled={getWpTypes.isLoading}
                     onlyValue
                     showError={false}
-                /> */}
+                />
 
                 <div className="flex items-center gap-x-2">
                     <div className={'mt-7'}>

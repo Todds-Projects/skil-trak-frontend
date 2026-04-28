@@ -1,28 +1,25 @@
 import {
     Button,
-    ContentEditor,
-    InputContentEditor,
+    InputRichTextEditor,
     Select,
-    TextArea,
     TextInput,
-    Typography,
-    htmlToDraftText,
+    Typography
 } from '@components'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AdminApi } from '@queries'
-import { Course, OptionType, Sector } from '@types'
-import { isBrowser } from '@utils'
-import React, { useEffect, useState } from 'react'
+import { Course, OptionType } from '@types'
+import { useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import * as yup from 'yup'
+import { ConfirmCourseUpdateModal } from './components/ConfirmCourseUpdateModal'
+import { HighlightedTasksField } from './components/HighlightedTasksField'
 
 interface CourseFormProps {
     result: any
     onSubmit: (values: any) => void
     edit?: boolean
     initialValues?: Course
-    requirementFile?: any
-    setRequirementFile: Function
+
 }
 
 export const CourseForm = ({
@@ -30,16 +27,37 @@ export const CourseForm = ({
     onSubmit,
     result,
     initialValues,
-    requirementFile,
-    setRequirementFile,
+
 }: CourseFormProps) => {
-    const { data, isLoading } = AdminApi.Sectors.useListQuery(undefined)
+    const { data, isLoading } = AdminApi.Sectors.useListQuery({
+        limit: 100,
+        skip: 0,
+        search: '',
+    })
 
     const [level, setLevel] = useState<number | null>(null)
+    const [showConfirmModal, setShowConfirmModal] = useState(false)
+    const [pendingData, setPendingData] = useState<any>(null)
 
     useEffect(() => {
-        if (initialValues?.level && !level) {
-            setLevel(initialValues?.level)
+        if (initialValues) {
+            if (!level) {
+                setLevel(initialValues?.level)
+            }
+            methods.reset({
+                ...initialValues,
+                requirements: initialValues?.requirements,
+                sector: initialValues?.sector?.id,
+                highlightedTasks:
+                    initialValues?.highlightedTasks &&
+                        initialValues.highlightedTasks.length > 0
+                        ? initialValues.highlightedTasks?.map((task: any) => ({
+                            id: task.id,
+                            statement: task.statement,
+                            taskId: task.id,
+                        }))
+                        : [{ statement: '' }],
+            })
         }
     }, [initialValues])
 
@@ -49,19 +67,75 @@ export const CourseForm = ({
         hours: yup.number().required('Hours are required'),
         level: yup.number().required('Level is required'),
         sector: yup.number().required('Sector are required'),
+        highlightedTasks: yup.array().of(
+            yup.object({
+                statement: yup.string().required('Task statement is required'),
+            })
+        ),
     })
 
     const methods = useForm({
         resolver: yupResolver(validationSchema),
         defaultValues: {
             ...initialValues,
-            requirements: htmlToDraftText(
-                initialValues?.requirements as string
-            ),
+            requirements: initialValues?.requirements,
             sector: initialValues?.sector?.id,
+            highlightedTasks: initialValues?.highlightedTasks || [
+                { statement: '' },
+            ],
         },
         mode: 'all',
     })
+
+    const handleFormSubmit = (values: any) => {
+        if (!edit) {
+            onSubmit(values)
+            return
+        }
+
+        // Detect if highlighted tasks have changed
+        const initialTasks = initialValues?.highlightedTasks || []
+        const currentTasks = values.highlightedTasks || []
+
+        // Extract IDs of existing tasks that were modified
+        const changedHighlightedTaskIds = currentTasks
+            .filter((task: any) => {
+                const initial = initialTasks.find(
+                    (it: any) => (it.id || it.taskId) === (task.id || task.taskId)
+                )
+                // Mark as changed if: statement differs from initial
+                return initial && task.statement !== initial.statement
+            })
+            .map((task: any) => task.id || task.taskId)
+            .filter(Boolean)
+
+        // Determine if any changes occurred (statement, add, or remove)
+        const hasStatementChange = changedHighlightedTaskIds.length > 0
+        const hasNewTasks = currentTasks.some((t: any) => !(t.id || t.taskId))
+        const hasRemovedTasks = currentTasks.length < initialTasks.length
+
+        const hasChanges = hasStatementChange || hasNewTasks || hasRemovedTasks
+
+        if (hasChanges) {
+            setPendingData({
+                ...values,
+                changedHighlightedTaskIds,
+            })
+            setShowConfirmModal(true)
+        } else {
+            onSubmit({
+                ...values,
+                changedHighlightedTaskIds: [],
+            })
+        }
+    }
+
+    const handleConfirmUpdate = () => {
+        if (pendingData) {
+            onSubmit(pendingData)
+            setShowConfirmModal(false)
+        }
+    }
 
     const LevelsOptions = [
         {
@@ -110,7 +184,7 @@ export const CourseForm = ({
         <FormProvider {...methods}>
             <form
                 className="mt-2 w-full"
-                onSubmit={methods.handleSubmit(onSubmit)}
+                onSubmit={methods.handleSubmit(handleFormSubmit)}
             >
                 <div className="">
                     <div className="mb-4">
@@ -197,38 +271,23 @@ export const CourseForm = ({
                                 value={LevelsOptions?.find(
                                     (l: OptionType) => l.value === Number(level)
                                 )}
-                                // menuPlacement="top"
+                            // menuPlacement="top"
                             />
                         </div>
                     </div>
 
                     <div>
-                        {/* <ContentEditor
-                            label="Requirement"
-                            content={requirementFile}
-                            setContent={setRequirementFile}
-                        /> */}
-                        <InputContentEditor
+                        <InputRichTextEditor
                             label="Requirement"
                             name="requirements"
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 gap-x-8">
-                        <TextArea
-                            label={'Description'}
-                            name={'description'}
-                            placeholder={'Course Description...'}
-                            required
-                            validationIcons
-                            rows={6}
-                        />
-                    </div>
+                    <HighlightedTasksField />
 
                     <div>
                         <Button
                             submit
-                            // disabled={!(isValid && dirty)}
                             disabled={result.isLoading}
                             loading={result.isLoading}
                         >
@@ -237,6 +296,14 @@ export const CourseForm = ({
                     </div>
                 </div>
             </form>
+            {showConfirmModal && (
+                <ConfirmCourseUpdateModal
+                    isOpen={showConfirmModal}
+                    onClose={() => setShowConfirmModal(false)}
+                    onConfirm={handleConfirmUpdate}
+                    loading={result.isLoading}
+                />
+            )}
         </FormProvider>
     )
 }

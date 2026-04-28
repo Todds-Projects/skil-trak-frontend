@@ -1,7 +1,7 @@
 import { NotesTemplateType } from '@partials/admin/noteTemplates/enum'
 import { NotesTemplateStatus } from '@partials/common/Notes/forms'
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import {
     PaginatedResponse,
     PaginationValues,
@@ -12,6 +12,8 @@ import {
     UserStatus,
     WorkplaceTypes,
 } from '@types'
+import { IWorkplaceIndustries } from '@redux/queryTypes'
+import { workplaceQuestionsKeys } from '@partials/common'
 
 const PREFIX = 'subadmin'
 export const studentsEndpoints = (
@@ -144,6 +146,13 @@ export const studentsEndpoints = (
         }),
         providesTags: ['SubAdminStudents'],
     }),
+    getFavouriteIndustryStudents: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/students/placed/favorite-industries`,
+            params,
+        }),
+        providesTags: ['SubAdminStudents'],
+    }),
     getUpcomingAppointmentsStudents: builder.query<any, any>({
         query: (params) => ({
             url: `${PREFIX}/students/appointment-list`,
@@ -236,8 +245,20 @@ export const studentsEndpoints = (
         ],
     }),
 
+    addLastVisitProfile: builder.query<Student, number>({
+        query: (id) => `${PREFIX}/update/student/${id}/last-contacted-at`,
+        providesTags: [
+            'Notes',
+            'SubAdminStudents',
+            'AllCommunications',
+            'AssessmentEvidence',
+            'SubAdminWorkplace',
+        ],
+    }),
+
     getSubAdminStudentRtoDetail: builder.query<any, number>({
         query: (id) => `${PREFIX}/student/${id}/rto-details`,
+        keepUnusedDataFor: 0,
         providesTags: [
             'Notes',
             'SubAdminStudents',
@@ -330,7 +351,7 @@ export const studentsEndpoints = (
         ],
     }),
 
-    getWorkplaceForSchedule: builder.query<any, number>({
+    getWorkplaceForSchedule: builder.query<IWorkplaceIndustries[], number>({
         query: (id) => `${PREFIX}/student/${id}/industries`,
         providesTags: [
             'SubAdminStudents',
@@ -370,7 +391,9 @@ export const studentsEndpoints = (
     }),
     createAutomatedWp: builder.mutation<any, any>({
         query: (body) => ({
-            url: `students/workplace-requests/automated/add`,
+            // url: `students/workplace-requests/automated/add`,
+            url: `students/workplace-requests/automated/v2/create`,
+
             method: 'POST',
             body,
         }),
@@ -425,6 +448,21 @@ export const studentsEndpoints = (
 
     getSingleStudentCallLog: builder.query<any, number>({
         query: (id) => `${PREFIX}/student/${id}/view-call/log`,
+        providesTags: ['SubAdminStudents'],
+    }),
+    getStudentPreferredCallTime: builder.query<
+        {
+            id: number
+            isActive: boolean
+            createdAt: string
+            updatedAt: string
+            question: string
+            answer: string
+            type: workplaceQuestionsKeys
+        }[],
+        number
+    >({
+        query: (id) => `${PREFIX}/student/${id}/question/get`,
         providesTags: ['SubAdminStudents'],
     }),
 
@@ -939,5 +977,12 @@ export const studentsEndpoints = (
         query: ({ courseId, rtoId }) =>
             `subadmin/course/${courseId}/rto/${rtoId}/workplace-types`,
         providesTags: ['SubAdminStudents', 'Industries'],
+    }),
+    resendWorkplaceApprovalEmail: builder.mutation<any, number>({
+        query: (id) => ({
+            url: `students/workplace-requests/approval-request/${id}/email-resend`,
+            method: 'PATCH',
+        }),
+        invalidatesTags: ['SubAdminStudents', 'SubAdminWorkplace'],
     }),
 })

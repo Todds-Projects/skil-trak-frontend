@@ -4,11 +4,15 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useNotification } from '@hooks'
 import { AdminApi } from '@queries'
 import { Course, ImportStudentFormType } from '@types'
-import { CourseSelectOption, formatOptionLabel, getDate } from '@utils'
+import {
+    CourseSelectOption,
+    formatOptionLabel,
+    getDate,
+    getSuburb,
+} from '@utils'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { read, utils } from 'xlsx'
 import * as yup from 'yup'
 
 interface FormProps {
@@ -32,6 +36,7 @@ export const ImportStudentForm = ({
     const { notification } = useNotification()
     const [mount, setMount] = useState(false)
     const [studentsCount, setStudentsCount] = useState<number>(0)
+    const [isGeocoding, setIsGeocoding] = useState(false)
 
     const router = useRouter()
 
@@ -39,7 +44,11 @@ export const ImportStudentForm = ({
         if (!mount) setMount(true)
     }, [])
 
-    const courses = AdminApi.Courses.useListQuery(undefined)
+    const courses = AdminApi.Courses.useListQuery({
+        limit: 100,
+        skip: 0,
+        search: '',
+    })
     const [courseOptions, setCourseOptions] = useState<any>([])
 
     const onSectorSelect = (options: any) => {
@@ -76,14 +85,32 @@ export const ImportStudentForm = ({
 
     const onFileChange = async (e: any, fileData: any) => {
         try {
+            const { read, utils } = await import('xlsx')
             const wb = read(e.target.result, { type: 'binary' })
             const sheets = wb.SheetNames
 
             if (sheets.length) {
-                const rows = utils.sheet_to_json(wb.Sheets[sheets[0]])
+                const rows: any = utils.sheet_to_json(wb.Sheets[sheets[0]])
                 setStudentsCount(rows?.length)
                 if (rows?.length <= 50) {
-                    onStudentFound && onStudentFound(rows, fileData)
+                    setIsGeocoding(true)
+                    try {
+                        const updatedRows = await Promise.all(
+                            rows.map(async (row: any) => {
+                                const address = row.address || row.Address
+                                if (address) {
+                                    const suburb = await getSuburb(address)
+                                    return { ...row, suburb }
+                                }
+                                return row
+                            })
+                        )
+                        onStudentFound && onStudentFound(updatedRows, fileData)
+                    } catch (error) {
+                        onStudentFound && onStudentFound(rows, fileData)
+                    } finally {
+                        setIsGeocoding(false)
+                    }
                 } else {
                     notification.error({
                         title: 'Student Length!',
@@ -167,8 +194,12 @@ export const ImportStudentForm = ({
                     <Button
                         text="Import"
                         submit
-                        loading={result.isLoading}
-                        disabled={result.isLoading || studentsCount > 50}
+                        loading={result.isLoading || isGeocoding}
+                        disabled={
+                            result.isLoading ||
+                            studentsCount > 50 ||
+                            isGeocoding
+                        }
                     />
                     {/* {checkEmailResult?.data?.length > 0 ? (
                         <Button text="Import" submit disabled />

@@ -14,9 +14,16 @@ export interface AssessmentEvidenceFolder extends BaseResponse {
     positiveComment: string
     negativeComment: string
     notAssessed: boolean
+    isMandatory: boolean
     isAgreement: boolean
     studentResponse: StudentResponseType[]
     isFacilityCheckList: boolean
+    isOtherDoc: boolean
+    isIndustryCheck: boolean
+    isCustom: boolean
+    assessmentResult: any
+    comments: any
+    industryCheck:any
 }
 
 export interface CourseWithAssessmentEvidence extends Course {
@@ -56,10 +63,16 @@ export interface FileType extends BaseResponse {
     isArchived: boolean
     skiltrakId: number
     type: any
+    uploadedBy?: User
+    actionedBy?: User
+    comment?: string
+    status: string
+    size?: string
 }
 
 export interface StudentResponseType extends BaseResponse {
     id: number
+    filesCount: number
     skiltrakId: number
     comment: string
     status: string
@@ -133,8 +146,7 @@ export interface CommentType extends BaseResponse {
     folder: AssessmentEvidenceFolder
 }
 export interface AssessmentResultType
-    extends ArchiveAssessmentType,
-        BaseResponse {
+    extends ArchiveAssessmentType, BaseResponse {
     id: number
     finalComment: string
     assessor: User
@@ -142,6 +154,30 @@ export interface AssessmentResultType
     comments: CommentType[]
 }
 
-export interface AssessmentCourseType extends Course, BaseResponse {
-    results: AssessmentResultType[]
+export interface FolderStatusConfig {
+    icon: any
+    color: string
+    bg: string
+    border: string
+    badge: string
+}
+
+export interface AssessmentDocumentCount {
+    approvedCourseDocuments: number
+    approvedDocuments: number
+    approvedIndustryCheck: number
+    courseDocuments: number
+    industryCheck: number
+    pendingCourseDocuments: number
+    pendingDocuments: number
+    pendingIndustryCheck: number
+}
+
+export interface CourseResult {
+    result: Result
+    createdAt?: string | Date
+    id?: number
+    totalSubmission?: number
+    isSubmitted?: boolean
+    isManualSubmission?: boolean
 }

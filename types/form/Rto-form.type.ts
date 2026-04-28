@@ -8,6 +8,7 @@ export interface RtoAssessmentToolFormType extends FormData {
     title: string
     file: File
     isLogBook: boolean
+    isIndustryLogBook: boolean
 }
 
 export interface ImportStudentFileList {

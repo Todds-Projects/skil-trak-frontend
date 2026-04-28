@@ -1,11 +1,19 @@
-import { AuthorizedUserComponent, Badge, Button, Typography } from '@components'
+import {
+    AuthorizedUserComponent,
+    Badge,
+    Button,
+    Typography,
+    useAuthorizedUserComponent,
+    WorldwideStudentDataRestriction,
+} from '@components'
 import { UserRoles } from '@constants'
-import { CreateStudentNote } from '@partials/common/Notes/forms'
+import { CreateStudentNoteModal } from '@partials/rto-v2/student-detail/components/StudentHeader/modals'
 import { ComposeMailModal } from '@partials/common/StudentProfileDetail/modals'
 import { ReactElement, useState } from 'react'
 import { WorkplaceHistory } from '../../Workplace'
 import { useWorkplaceQueries } from '../../Workplace/hooks/useWorkplaceQueries.hook'
 import { ShowAllCommunicationModal } from '../modal'
+import { useAppSelector } from '@redux'
 
 interface CommunicationHeaderProps {
     user?: any
@@ -14,6 +22,9 @@ interface CommunicationHeaderProps {
 export const CommunicationHeader = ({ user }: CommunicationHeaderProps) => {
     const [modal, setModal] = useState<ReactElement | null>(null)
     const { selectedWorkplace } = useWorkplaceQueries({ student: user })
+
+    const rtoDetail = useAppSelector((state) => state.rto.rtoDetail)
+
     const onCancelClicked = () => setModal(null)
 
     const onComposeMail = () => {
@@ -34,16 +45,12 @@ export const CommunicationHeader = ({ user }: CommunicationHeaderProps) => {
 
     const onAddNote = () => {
         setModal(
-            <div
-                className={`bg-[#00000050]  w-[calc(100%-80%)]
-                 h-full flex items-center justify-center gap-x-2 fixed top-[4.4rem] right-0 z-40`}
-            >
-                <CreateStudentNote
-                    studentId={user?.id}
-                    onCancel={onCancelClicked}
-                    receiverId={Number(user?.user?.id)}
-                />
-            </div>
+            <CreateStudentNoteModal
+                open={true}
+                onOpenChange={(val) => !val && setModal(null)}
+                studentId={user?.id}
+                receiverId={Number(user?.user?.id)}
+            />
         )
     }
 
@@ -62,33 +69,47 @@ export const CommunicationHeader = ({ user }: CommunicationHeaderProps) => {
                         onClick={onShowFullCommunication}
                     />
                     {user?.user?.role === UserRoles.STUDENT && (
-                        <AuthorizedUserComponent
-                            roles={[
-                                UserRoles.SUBADMIN,
-                                UserRoles.ADMIN,
-                                UserRoles.RTO,
-                            ]}
-                        >
-                            <WorkplaceHistory
-                                wpId={Number(selectedWorkplace?.id)}
-                            />
-                            <Button
-                                onClick={() => {
-                                    onAddNote()
-                                }}
+                        <>
+                            <AuthorizedUserComponent
+                                roles={[UserRoles.SUBADMIN, UserRoles.ADMIN]}
                             >
-                                + Add Note
-                            </Button>
-                        </AuthorizedUserComponent>
+                                <WorkplaceHistory
+                                    wpId={Number(selectedWorkplace?.id)}
+                                />
+                            </AuthorizedUserComponent>
+                            <AuthorizedUserComponent
+                                roles={[
+                                    UserRoles.SUBADMIN,
+                                    UserRoles.ADMIN,
+                                    UserRoles.RTO,
+                                ]}
+                            >
+                                <Button
+                                    onClick={() => {
+                                        onAddNote()
+                                    }}
+                                >
+                                    + Add Note
+                                </Button>
+                            </AuthorizedUserComponent>
+                        </>
                     )}
-                    <Button
-                        variant="info"
-                        onClick={() => {
-                            onComposeMail()
+                    <WorldwideStudentDataRestriction
+                        anotherUserId={rtoDetail?.user?.id!}
+                        fallbackOptions={{
+                            height: '32px',
+                            width: '120px',
                         }}
                     >
-                        + Compose Mail
-                    </Button>
+                        <Button
+                            variant="info"
+                            onClick={() => {
+                                onComposeMail()
+                            }}
+                        >
+                            + Compose Mail
+                        </Button>
+                    </WorldwideStudentDataRestriction>
                 </div>
             </div>
         </>

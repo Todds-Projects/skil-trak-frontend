@@ -4,41 +4,48 @@ import { ellipsisText } from '@utils'
 import { DistanceIndicator } from './DistanceIndicator'
 import { Actions } from '../contactHistoryTab/Actions'
 import { MdNoAccounts } from 'react-icons/md'
+import moment from 'moment'
+import { useRouteInfo } from '@partials/rto-v2/student-detail/components/StudentOverview/hooks/useRouteInfo'
 
 type FutureIndustryInRadiusListCardProps = {
     item: any
     onSelect: any
-    isLocked?: boolean
+    studentLocation?: string
 }
 
 export const FutureIndustryInRadiusListCard = ({
     item,
+    studentLocation,
     onSelect,
-    isLocked = false
 }: FutureIndustryInRadiusListCardProps) => {
+    const { travelInfo } = useRouteInfo({
+        studentLocation: studentLocation?.split(',')!,
+        industryLocation: item?.location?.split(','),
+        modes: ['driving'],
+    })
+
+    const drivingInfo = travelInfo.find((info) => info.mode === 'driving')
+
     return (
-        <div
-            className={`flex items-center justify-between w-full ${isLocked ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
-        >
+        <div className={`flex items-center justify-between w-full `}>
             {/* Left Section */}
             <div
                 onClick={() => {
-                    if (isLocked) return
+                    // if (isLocked) return
                     onSelect?.({
                         ...item,
                         type: 'futureIndustry',
                     })
                 }}
-                className={`flex gap-3 ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                className={`flex gap-3 cursor-pointer`}
             >
                 {/* Placeholder Avatar */}
                 <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center relative">
-                    {isLocked && (
+                    {/* {isLocked && (
                         <div className="absolute inset-0 bg-gray-900/40 rounded-full flex items-center justify-center">
                             <Lock size={16} className="text-white" />
                         </div>
-                    )}
+                    )} */}
                     <span className="text-sm font-bold text-gray-600">
                         {item?.businessName?.[0] ?? 'N'}
                     </span>
@@ -75,49 +82,91 @@ export const FutureIndustryInRadiusListCard = ({
 
                         <DistanceIndicator
                             distance={item?.distance ?? 0}
-                            mode="walking"
+                            mode="car"
+                            exactDistance={drivingInfo?.distance}
+                            duration={drivingInfo?.duration}
                         />
                     </div>
                 </div>
             </div>
 
             {/* Right Section: Contacted Status or Lock */}
-            {isLocked ? (
+            {/* {isLocked ? (
                 <div className="flex flex-col items-center justify-center gap-2">
                     <Lock size={24} className="text-gray-400" />
                     <span className="text-xs text-gray-500 font-medium text-center">
-                        Complete previous<br />industries to unlock
+                        Complete previous
+                        <br />
+                        industries to unlock
                     </span>
                 </div>
-            ) : (
-                <div className="flex flex-col gap-y-2 justify-center items-end">
-                    <Actions
-                        alreadyContacted={item?.alreadyContacted}
-                        int={item?.intrested}
-                        contactId={item?.contactId}
-                    />
-                    <div className="flex items-center gap-x-2">
-                        {item?.alreadyContacted ? (
-                            <span className="text-[9px] font-medium bg-green-100 text-green-500 px-3 py-1 rounded-lg">
-                                Contacted
-                            </span>
-                        ) : (
-                            <span className="text-[9px] font-medium bg-red-100 text-red-500 px-3 py-1 rounded-lg">
-                                Not Contacted
+            ) : ( */}
+            <div className="flex flex-col gap-y-3 justify-center items-end">
+                <Actions
+                    alreadyContacted={item?.studentIndustryContact}
+                    int={item?.studentIndustryContact?.[0]?.intrested}
+                    contactId={item?.studentIndustryContact?.[0]?.id}
+                />
+
+                <div className="flex flex-col gap-3 w-fit items-end">
+                    {/* Contact Status */}
+                    <div className="flex flex-col gap-1 items-end">
+                        <span
+                            className={`
+                    inline-flex justify-center
+                    text-[10px] font-semibold
+                    px-3 py-1.5 rounded-md
+                    ${
+                        item?.studentIndustryContact?.length > 0
+                            ? 'bg-green-50 text-green-700 border border-green-200'
+                            : 'bg-red-50 text-red-700 border border-red-200'
+                    }
+                `}
+                        >
+                            {item?.studentIndustryContact?.length > 0
+                                ? 'Contacted'
+                                : 'Not Contacted'}
+                        </span>
+
+                        {item?.studentIndustryContact?.length > 0 && (
+                            <span className="text-[11px] text-slate-500 text-right">
+                                {moment(
+                                    item?.studentIndustryContact?.[0]?.updatedAt
+                                ).format('DD MMM YYYY, hh:mm A')}
                             </span>
                         )}
-                        {item?.user?.emails?.length ? (
-                            <span className="text-[9px] font-medium bg-indigo-100 text-indigo-500 px-3 py-1 rounded-lg">
-                                Email Sent
-                            </span>
-                        ) : (
-                            <span className="text-[9px] font-medium bg-rose-100 text-rose-700 px-3 py-1 rounded-lg">
-                                No Email Sent
+                    </div>
+
+                    {/* Email Status */}
+                    <div className="flex flex-col gap-1 items-end">
+                        <span
+                            className={`
+                    inline-flex justify-center
+                    text-[10px] font-semibold
+                    px-3 py-1.5 rounded-md
+                    ${
+                        item?.user?.emails?.length > 0
+                            ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    }
+                `}
+                        >
+                            {item?.user?.emails?.length > 0
+                                ? 'Email Sent'
+                                : 'No Email Sent'}
+                        </span>
+
+                        {item?.user?.emails?.length > 0 && (
+                            <span className="text-[11px] text-slate-500 text-right">
+                                {moment(
+                                    item?.user?.emails?.[0]?.updatedAt
+                                ).format('DD MMM YYYY, hh:mm A')}
                             </span>
                         )}
                     </div>
                 </div>
-            )}
+            </div>
+            {/* )} */}
         </div>
     )
 }

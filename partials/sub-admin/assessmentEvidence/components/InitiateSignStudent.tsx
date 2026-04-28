@@ -6,19 +6,21 @@ import {
     ShowErrorNotifications,
     TextInput,
     Typography,
+    WorldwideStudentDataRestriction,
 } from '@components'
 import { UserRoles } from '@constants'
 import { useNotification, useWorkplace } from '@hooks'
 import { CommonApi } from '@queries'
 import { Industry, OptionType, SubAdmin } from '@types'
-import { AuthUtils, getUserCredentials } from '@utils'
+import { AuthUtils, ellipsisText, getUserCredentials } from '@utils'
 import axios from 'axios'
 import { useRouter } from 'next/router'
-import { ReactElement, useEffect, useMemo, useState } from 'react'
+import { ReactElement, useEffect, useMemo, useState, useCallback } from 'react'
 import { MdEmail } from 'react-icons/md'
 import { useDispatch } from 'react-redux'
 import { apiSlice } from '@queries/portals/empty.query'
 import { PuffLoader } from 'react-spinners'
+import { useAppSelector } from '@redux'
 
 const UserCellInfo = ({
     profile,
@@ -40,7 +42,7 @@ const UserCellInfo = ({
             <div>
                 {profile?.studentId && (
                     <p className={'font-light text-[10px] text-gray-600'}>
-                        {profile?.studentId}
+                        {ellipsisText(profile?.studentId, 8)}
                     </p>
                 )}
                 <p className={'font-medium'}>{profile?.user?.name}</p>
@@ -105,7 +107,12 @@ export const InitiateSignStudent = ({
     setIsPreviewAsSigner: (userIds: any) => void
 }) => {
     const router = useRouter()
-    const { workplaceRto } = useWorkplace()
+    const { workplaceRto: rto } = useWorkplace()
+    const rtoDetail = useAppSelector((state) => state.rto.rtoDetail)
+
+    const workplaceRto = rtoDetail || rto
+
+    const role = getUserCredentials()?.role
 
     const dispatch = useDispatch()
 
@@ -127,8 +134,18 @@ export const InitiateSignStudent = ({
 
     const { notification } = useNotification()
 
+    const pathName = router.asPath.startsWith(
+        `/portals/${role}/students-and-placements/placement-requests`
+    )
+
+    const stdId = pathName
+        ? Number(router?.query?.studentId)
+        : Number(router.query?.id)
     const student = CommonApi.ESign.useGetESignStudent(
-        { student: Number(router.query?.id), courseId },
+        {
+            student: stdId,
+            courseId,
+        },
         {
             skip: !router.query.id,
             refetchOnMountOrArgChange: true,
@@ -169,22 +186,27 @@ export const InitiateSignStudent = ({
 
     const user = getUserCredentials()
 
-    useEffect(() => {
-        if (
-            student?.data &&
-            student?.isSuccess &&
-            subadmins.isSuccess &&
-            !selectedCoordinator
-        ) {
-            setSelectedCoordinator(
-                student?.data?.subadmin
-                    ? student?.data?.subadmin
-                    : subadmins?.data?.find(
-                          (s: SubAdmin) => s?.user?.id === user?.id
-                      ) || subadmins?.data?.[0]
-            )
-        }
-    }, [student, subadmins])
+    useEffect(
+        () => {
+            if (
+                student?.data &&
+                student?.isSuccess &&
+                subadmins.isSuccess &&
+                !selectedCoordinator
+            ) {
+                setSelectedCoordinator(
+                    student?.data?.subadmin
+                        ? student?.data?.subadmin
+                        : subadmins?.data?.find(
+                              (s: SubAdmin) => s?.user?.id === user?.id
+                          ) || subadmins?.data?.[0]
+                )
+            }
+        },
+        [
+            // student, subadmins
+        ]
+    )
 
     const industryOptions = useMemo(
         () =>
@@ -206,11 +228,15 @@ export const InitiateSignStudent = ({
         [subadmins]
     )
 
-    const userIds = () => {
+    const userIds = useCallback(() => {
         const ids = {
-            [UserRoles.INDUSTRY]: Number(selectedIndustry?.user?.id),
+            [UserRoles.INDUSTRY]: selectedIndustry?.user?.id
+                ? Number(selectedIndustry.user.id)
+                : undefined,
             [UserRoles.STUDENT]: student?.data?.user?.id,
-            coordinator: Number(selectedCoordinator?.user?.id),
+            coordinator: selectedCoordinator?.user?.id
+                ? Number(selectedCoordinator.user.id)
+                : undefined,
             [UserRoles.RTO]: workplaceRto?.user?.id,
         }
         const updatedIds = {}
@@ -218,12 +244,18 @@ export const InitiateSignStudent = ({
         const idsKeys = Object.keys(ids)
         idsKeys?.forEach((key: any) => {
             const updatedKey = key === 'coordinator' ? UserRoles.SUBADMIN : key
-            template?.recipients?.includes(updatedKey)
-                ? ((updatedIds as any)[updatedKey] = (ids as any)[key])
-                : null
+            if (template?.recipients?.includes(updatedKey)) {
+                ;(updatedIds as any)[updatedKey] = (ids as any)[key]
+            }
         })
         return updatedIds
-    }
+    }, [
+        selectedIndustry?.user?.id,
+        student?.data?.user?.id,
+        selectedCoordinator?.user?.id,
+        workplaceRto?.user?.id,
+        template?.recipients,
+    ])
 
     const isAllRolesExist = Object.entries(userIds())
         ?.filter(([key, value]: any) => {
@@ -277,6 +309,7 @@ export const InitiateSignStudent = ({
                         ...(secondaryMails && secondaryMails?.length > 0
                             ? { signers: secondaryMails }
                             : { signers: secondaryMails }),
+                        originId: workplaceRto?.user?.id,
                     }
                 )
 
@@ -299,7 +332,6 @@ export const InitiateSignStudent = ({
                 setIsLoading(false)
                 setIsError(true)
                 // Handle errors
-                console.error('Axios Error:', error)
 
                 // Assuming you want to show an error notification
                 notification.error({
@@ -310,22 +342,6 @@ export const InitiateSignStudent = ({
             }
         }
     }
-
-    // useEffect(() => {
-    //     if (
-    //         userIds() &&
-    //         secondaryMails?.filter((s: any) => s?.user)?.length <
-    //             template?.recipients?.length
-    //     ) {
-    //         setSecondaryMails(
-    //             Object.entries(userIds())?.map(([role, id]: any) => ({
-    //                 user: id,
-    //                 email: null,
-    //                 role,
-    //             }))
-    //         )
-    //     }
-    // }, [userIds(), template?.recipients, secondaryMails])
 
     useEffect(() => {
         // Only proceed if userIds is a function and returns a truthy value
@@ -359,12 +375,7 @@ export const InitiateSignStudent = ({
                 return areSame ? prevMails : newSecondaryMails
             })
         }
-    }, [
-        // Use a stable reference to the userIds object/function
-        userIds,
-        template?.recipients?.length,
-        secondaryMails?.length,
-    ])
+    }, [userIds, template?.recipients?.length, secondaryMails?.length])
 
     return (
         <>
@@ -431,14 +442,25 @@ export const InitiateSignStudent = ({
                                     <Typography variant="label" semibold>
                                         Student
                                     </Typography>
-                                    <UserCellInfo
-                                        profile={{
-                                            id: student?.data?.id,
-                                            studentId: student?.data?.studentId,
-                                            user: student?.data?.user,
+                                    <WorldwideStudentDataRestriction
+                                        anotherUserId={workplaceRto?.user?.id!}
+                                        fallbackOptions={{
+                                            height: '80px',
+                                            width: '100%',
                                         }}
-                                        setSecondaryMails={setSecondaryMails}
-                                    />
+                                    >
+                                        <UserCellInfo
+                                            profile={{
+                                                id: student?.data?.id,
+                                                studentId:
+                                                    student?.data?.studentId,
+                                                user: student?.data?.user,
+                                            }}
+                                            setSecondaryMails={
+                                                setSecondaryMails
+                                            }
+                                        />
+                                    </WorldwideStudentDataRestriction>
                                 </div>
                                 {selectedIndustry && (
                                     <div>

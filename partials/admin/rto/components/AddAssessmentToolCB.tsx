@@ -76,6 +76,7 @@ export const AddAssessmentToolCB = ({ edit, assessment, rtoUser }: Props) => {
     const assessmentValues = {
         title: assessment?.title,
         isLogBook: assessment?.isLogBook,
+        isIndustryLogBook: assessment?.isIndustryLogBook,
     }
 
     const methods = useForm<RtoAssessmentToolFormType>({
@@ -83,9 +84,29 @@ export const AddAssessmentToolCB = ({ edit, assessment, rtoUser }: Props) => {
         defaultValues: assessmentValues,
     })
 
+    const isLogBook = methods.watch('isLogBook')
+    const isIndustryLogBook = methods.watch('isIndustryLogBook')
+
+    useEffect(() => {
+        if (isLogBook) {
+            methods.setValue('isIndustryLogBook', false)
+        }
+    }, [isLogBook, methods])
+
+    useEffect(() => {
+        if (isIndustryLogBook) {
+            methods.setValue('isLogBook', false)
+        }
+    }, [isIndustryLogBook, methods])
+
     const onSubmit = async (values: RtoAssessmentToolFormType) => {
         // delete values.file
-        const valuesWithoutFile = omit(values, 'file', 'isLogBook')
+        const valuesWithoutFile = omit(
+            values,
+            'file',
+            'isLogBook',
+            'isIndustryLogBook'
+        )
         const formData = new FormData()
         formData.append('file', fileData)
         Object.entries(valuesWithoutFile).map(([key, value]) => {
@@ -93,6 +114,9 @@ export const AddAssessmentToolCB = ({ edit, assessment, rtoUser }: Props) => {
         })
         if (values?.isLogBook) {
             formData.append('isLogBook', 'true')
+        }
+        if (values?.isIndustryLogBook) {
+            formData.append('isIndustryLogBook', 'true')
         }
         edit
             ? update({ body: formData, assessment: assessment?.id })
@@ -147,7 +171,14 @@ export const AddAssessmentToolCB = ({ edit, assessment, rtoUser }: Props) => {
                             validationIcons
                             required
                         />
-                        <Checkbox name="isLogBook" label={'isLogBook'} />
+                        <Checkbox
+                            name="isLogBook"
+                            label={'Logbook for Student'}
+                        />
+                        <Checkbox
+                            name="isIndustryLogBook"
+                            label={'Logbook for Industry'}
+                        />
                         <FileUpload
                             onChange={(docs: any) => {
                                 setFileData(docs)

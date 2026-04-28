@@ -1,12 +1,9 @@
-// import { GiCardboardBox } from "react-icons/gi";
-
 import { Animations } from '@animations'
 import Link from 'next/link'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
 
-// Dynamically import Lottie with no SSR
-const Lottie = dynamic(() => import('react-lottie'), {
+const Lottie = dynamic(() => import('lottie-react'), {
     ssr: false,
 })
 
@@ -26,11 +23,6 @@ export const EmptyData = ({
     height,
     imageUrl,
 }: EmptyDataProps) => {
-    const animationOptions = {
-        loop: true,
-        autoplay: true,
-        animationData: Animations.Common.ShakeEmptyBox,
-    }
 
     // const Icon = icon || GiCardboardBox;
     return (
@@ -52,9 +44,10 @@ export const EmptyData = ({
                         />
                     ) : (
                         <Lottie
-                            options={animationOptions}
-                            height={250}
-                            width={250}
+                            animationData={Animations.Common.ShakeEmptyBox}
+                            loop={true}
+                            autoplay={true}
+                            style={{ height: 250, width: 250 }}
                         />
                     )}
                 </div>
@@ -68,11 +61,7 @@ export const EmptyData = ({
                 </p>
                 {actionLink && (
                     <div className="text-sm mt-4">
-                        <Link
-                            legacyBehavior
-                            href={actionLink}
-                            className="text-blue-500"
-                        >
+                        <Link href={actionLink} className="text-blue-500">
                             Click Here
                         </Link>
                         {`to ${actionText || 'add now'}`}
@@ -80,5 +69,5 @@ export const EmptyData = ({
                 )}
             </div>
         </div>
-    )
+    );
 }

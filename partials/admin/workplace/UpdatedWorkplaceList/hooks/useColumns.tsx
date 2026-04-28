@@ -1,24 +1,40 @@
-import { UserCreatedAt } from '@components'
+import { StudentJobId, UserCreatedAt } from '@components'
 import { ColumnDef } from '@tanstack/react-table'
 import {
     CourseWorkplaceCell,
     IndustryDetail,
     RtoWorkplaceCell,
+    StudentTicketsCell,
     StudentWorkplaceCellInfo,
     UpdatedWorkplaceRequest,
+    AdminCancelCell,
 } from '../components'
+import { IWorkplaceIndustries } from '@redux/queryTypes'
 
 export const useColumns = () => {
-    const Columns: ColumnDef<any>[] = [
+    const Columns: ColumnDef<IWorkplaceIndustries>[] = [
         {
-            header: () => 'Student',
-            accessorKey: 'student',
-            cell: (info) => (
-                <StudentWorkplaceCellInfo
-                    student={info?.row?.original?.student}
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId
+                    studentJobId={row.original?.student?.studentMaskedId}
                 />
             ),
         },
+        {
+            header: () => 'Student',
+            accessorKey: 'student',
+            cell: (info) => {
+                return (
+                    <StudentWorkplaceCellInfo
+                        student={info?.row?.original?.student!}
+                        wpId={info?.row?.original?.id}
+                    />
+                )
+            },
+        },
+
         {
             header: () => 'Industry Status',
             accessorKey: 'status',
@@ -29,15 +45,7 @@ export const useColumns = () => {
         {
             accessorKey: 'industry',
             header: () => <span>Workplace Name</span>,
-            cell: (info) => (
-                <IndustryDetail
-                    createdAt={info?.row?.original?.createdAt}
-                    industries={info?.row?.original?.industries}
-                    workplaceApprovaleRequest={
-                        info?.row?.original?.workplaceApprovaleRequest
-                    }
-                />
-            ),
+            cell: (info) => <IndustryDetail workplace={info?.row?.original} />,
         },
         {
             header: () => 'RTO',
@@ -54,16 +62,19 @@ export const useColumns = () => {
             ),
         },
         {
-            header: () => 'Coordinator',
-            accessorKey: 'coordinator',
-            cell: ({ row }: any) => (
-                <UpdatedWorkplaceRequest
-                    workplace={row?.original}
-                    assignToMe={true}
-                />
-            ),
+            header: () => 'Tickets',
+            accessorKey: 'tickets',
+            cell: (info) => {
+                return (
+                    <StudentTicketsCell
+                        wpId={info?.row?.original?.id!}
+                        ticketsCount={
+                            info?.row?.original?.student?.tickets?.length || 0
+                        }
+                    />
+                )
+            },
         },
-
         {
             accessorKey: 'createdAt',
             header: () => <span>WP Created At</span>,
@@ -77,6 +88,13 @@ export const useColumns = () => {
             cell: ({ row }: any) => (
                 <UserCreatedAt createdAt={row.original?.student?.createdAt} />
             ),
+        },
+        {
+            header: () => 'Admin Cancel',
+            accessorKey: 'cancel',
+            cell: (info) => {
+                return <AdminCancelCell wpId={info?.row?.original?.id!} />
+            },
         },
     ]
     return Columns

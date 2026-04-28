@@ -41,7 +41,7 @@ export const workplaceProgressOptions = [
         value: WorkplaceCurrentStatus.CaseOfficerAssigned,
     },
     {
-        label: 'Interview',
+        label: 'Industry sourcing',
         value: WorkplaceCurrentStatus.Interview,
     },
     {
@@ -49,11 +49,15 @@ export const workplaceProgressOptions = [
         value: WorkplaceCurrentStatus.AwaitingStudentResponse,
     },
     {
+        label: 'Industry Eligibility',
+        value: WorkplaceCurrentStatus.IndustryEligibility,
+    },
+    {
         label: 'Waiting For Rto',
         value: WorkplaceCurrentStatus.AwaitingRtoResponse,
     },
     {
-        label: 'Waiting',
+        label: 'Waiting For Industry',
         value: WorkplaceCurrentStatus.AwaitingWorkplaceResponse,
     },
     {
@@ -99,7 +103,6 @@ export const StudentFilters = ({ onFilterChange, filter }: ItemFilterProps) => {
     const getRtos = CommonApi.Filter.useRtos()
     const sectorResponse = AuthApi.useSectors({})
     const getCourses = CommonApi.Filter.useCourses()
-    const getUserRole = AuthUtils.getUserCredentials()
     const getIndustries = CommonApi.Filter.useIndustries()
     const coordinators = AdminApi.SubAdmins.useSubAdminsFilterList()
     const departments = AdminApi.Department.getDepartmentFilterList()
@@ -182,13 +185,30 @@ export const StudentFilters = ({ onFilterChange, filter }: ItemFilterProps) => {
                     }}
                     showError={false}
                 />
+                <AuthorizedUserComponent
+                    roles={[UserRoles.ADMIN, UserRoles.SUBADMIN]}
+                >
+                    <TextInput
+                        name="phone"
+                        label={'Phone'}
+                        value={filter?.phone}
+                        placeholder={'Search by Student Phone ...'}
+                        onChange={(e: any) => {
+                            onFilterChange({ ...filter, phone: e.target.value })
+                        }}
+                        showError={false}
+                    />
+                </AuthorizedUserComponent>
                 <TextInput
-                    name="phone"
-                    label={'Phone'}
-                    value={filter?.phone}
-                    placeholder={'Search by Student Phone ...'}
+                    name="studentMaskedId"
+                    label={'Job Id'}
+                    placeholder={'Search by Job Id ...'}
+                    value={filter?.studentMaskedId}
                     onChange={(e: any) => {
-                        onFilterChange({ ...filter, phone: e.target.value })
+                        onFilterChange({
+                            ...filter,
+                            studentMaskedId: e.target.value,
+                        })
                     }}
                     showError={false}
                 />
@@ -203,21 +223,28 @@ export const StudentFilters = ({ onFilterChange, filter }: ItemFilterProps) => {
                     showError={false}
                 />
 
-                <Select
-                    label={'User Status'}
-                    name={'status'}
-                    value={filter?.status}
-                    options={StatusOptions}
-                    placeholder={'Select Status...'}
-                    onChange={(e: OptionType) => {
-                        onFilterChange({
-                            ...filter,
-                            status: e?.value as UserStatus,
-                        })
-                    }}
-                    showError={false}
-                />
-                {getUserRole?.role !== UserRoles.RTO && (
+                <AuthorizedUserComponent
+                    roles={[UserRoles.ADMIN, UserRoles.SUBADMIN]}
+                >
+                    <Select
+                        label={'User Status'}
+                        name={'status'}
+                        value={filter?.status}
+                        options={StatusOptions}
+                        placeholder={'Select Status...'}
+                        onChange={(e: OptionType) => {
+                            onFilterChange({
+                                ...filter,
+                                status: e?.value as UserStatus,
+                            })
+                        }}
+                        showError={false}
+                    />
+                </AuthorizedUserComponent>
+
+                <AuthorizedUserComponent
+                    roles={[UserRoles.ADMIN, UserRoles.SUBADMIN]}
+                >
                     <Select
                         label={'Search By Rto'}
                         name={'rtoId'}
@@ -237,23 +264,28 @@ export const StudentFilters = ({ onFilterChange, filter }: ItemFilterProps) => {
                         loading={getRtos.isLoading}
                         disabled={getRtos.isLoading}
                     />
-                )}
-                <Select
-                    label={'Search by Industry'}
-                    name={'industryId'}
-                    options={industryOptions}
-                    placeholder={'Select Industry...'}
-                    value={industryOptions?.find(
-                        (industry: SelectOption) =>
-                            industry.value === Number(filter?.industryId)
-                    )}
-                    onChange={(e: any) => {
-                        onFilterChange({ ...filter, industryId: e?.value })
-                    }}
-                    showError={false}
-                    loading={getIndustries.isLoading}
-                    disabled={getIndustries.isLoading}
-                />
+                </AuthorizedUserComponent>
+
+                <AuthorizedUserComponent
+                    roles={[UserRoles.ADMIN, UserRoles.SUBADMIN]}
+                >
+                    <Select
+                        label={'Search by Industry'}
+                        name={'industryId'}
+                        options={industryOptions}
+                        placeholder={'Select Industry...'}
+                        value={industryOptions?.find(
+                            (industry: SelectOption) =>
+                                industry.value === Number(filter?.industryId)
+                        )}
+                        onChange={(e: any) => {
+                            onFilterChange({ ...filter, industryId: e?.value })
+                        }}
+                        showError={false}
+                        loading={getIndustries.isLoading}
+                        disabled={getIndustries.isLoading}
+                    />
+                </AuthorizedUserComponent>
 
                 <Select
                     label={'Search by Sector'}
@@ -292,7 +324,9 @@ export const StudentFilters = ({ onFilterChange, filter }: ItemFilterProps) => {
                     formatOptionLabel={formatOptionLabel}
                 />
 
-                <AuthorizedUserComponent roles={[UserRoles.ADMIN]}>
+                <AuthorizedUserComponent
+                    roles={[UserRoles.ADMIN, UserRoles.SUBADMIN]}
+                >
                     <Select
                         label={'Search by Coordinator'}
                         name={'subadminId'}
@@ -341,33 +375,43 @@ export const StudentFilters = ({ onFilterChange, filter }: ItemFilterProps) => {
                     }}
                     showError={false}
                 />
-                <Select
-                    label={'Student with no workplace'}
-                    name={'nowp'}
-                    options={noWorkplaceOption}
-                    placeholder={'Student with no workplace...'}
-                    value={noWorkplaceOption?.find(
-                        (noWp: SelectOption) => noWp.value === filter?.nowp
-                    )}
-                    onChange={(e: any) => {
-                        onFilterChange({ ...filter, nowp: e?.value })
-                    }}
-                    showError={false}
-                />
-                <div className="mt-2">
-                    <Typography variant="label">Reported</Typography>
-                    <Checkbox
+
+                <AuthorizedUserComponent
+                    roles={[UserRoles.ADMIN, UserRoles.SUBADMIN]}
+                >
+                    <Select
+                        label={'Student with no workplace'}
+                        name={'nowp'}
+                        options={noWorkplaceOption}
+                        placeholder={'Student with no workplace...'}
+                        value={noWorkplaceOption?.find(
+                            (noWp: SelectOption) => noWp.value === filter?.nowp
+                        )}
                         onChange={(e: any) => {
-                            onFilterChange({
-                                ...filter,
-                                isReported: e?.target?.checked,
-                            })
+                            onFilterChange({ ...filter, nowp: e?.value })
                         }}
-                        name={'isReported'}
-                        value={filter?.isReported}
-                        defaultChecked={filter?.isReported}
+                        showError={false}
                     />
-                </div>
+                </AuthorizedUserComponent>
+
+                <AuthorizedUserComponent
+                    roles={[UserRoles.ADMIN, UserRoles.SUBADMIN]}
+                >
+                    <div className="mt-2">
+                        <Typography variant="label">Reported</Typography>
+                        <Checkbox
+                            onChange={(e: any) => {
+                                onFilterChange({
+                                    ...filter,
+                                    isReported: e?.target?.checked,
+                                })
+                            }}
+                            name={'isReported'}
+                            value={filter?.isReported}
+                            defaultChecked={filter?.isReported}
+                        />
+                    </div>
+                </AuthorizedUserComponent>
             </div>
         </>
     )

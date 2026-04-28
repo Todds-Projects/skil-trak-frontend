@@ -1,183 +1,32 @@
 import {
-    ActionButton,
-    Button,
     Card,
-    CaseOfficerAssignedStudent,
     EmptyData,
     LoadingAnimation,
-    StudentExpiryDaysLeft,
     Table,
-    TableAction,
-    TableActionOption,
     TableChildrenProps,
-    TechnicalError,
-    Typography,
+    TechnicalError
 } from '@components'
-import { PageHeading } from '@components/headings'
-import { ColumnDef } from '@tanstack/react-table'
-import { FaEye, FaFileExport, FaTrash } from 'react-icons/fa'
 
-import { useGetRtoStudentsQuery } from '@queries'
-import { Student, UserStatus } from '@types'
-import { studentsListWorkplace } from '@utils'
-import { ReactElement, useState } from 'react'
-import { CgUnblock } from 'react-icons/cg'
-import { IndustryCell, SectorCell, StudentCellInfo } from './components'
-import { DeleteModal, UnblockModal } from './modals'
+import { RtoApi } from '@queries'
+import { useState } from 'react'
+import { useColumns } from './hooks'
 
 export const BlockedStudent = () => {
-    const [modal, setModal] = useState<ReactElement | null>(null)
     const [itemPerPage, setItemPerPage] = useState(50)
     const [page, setPage] = useState(1)
 
-    const { isLoading, data, isError } = useGetRtoStudentsQuery({
-        search: `status:${UserStatus.Blocked}`,
-        skip: itemPerPage * page - itemPerPage,
-        limit: itemPerPage,
+    const { isLoading, data, isError } = RtoApi.Students.useBlockedStudentsList(
+        {
+            skip: itemPerPage * page - itemPerPage,
+            limit: itemPerPage,
+        }
+    )
+
+    const { getTableConfig, modal } = useColumns()
+
+    const { columns } = getTableConfig({
+        actionKeys: ['unblock', 'delete'],
     })
-
-    const onModalCancelClicked = () => {
-        setModal(null)
-    }
-    const onUnblockClicked = (student: Student) => {
-        setModal(
-            <UnblockModal
-                item={student}
-                onCancel={() => onModalCancelClicked()}
-            />
-        )
-    }
-    const onDeleteClicked = (student: Student) => {
-        setModal(
-            <DeleteModal
-                item={student}
-                onCancel={() => onModalCancelClicked()}
-            />
-        )
-    }
-
-    const tableActionOptions: TableActionOption<any>[] = [
-        {
-            text: 'View',
-            onClick: () => {},
-            Icon: FaEye,
-        },
-        {
-            text: 'Unblock',
-            onClick: (student: Student) => onUnblockClicked(student),
-            Icon: CgUnblock,
-            color: 'text-orange-500 hover:bg-orange-100 hover:border-orange-200',
-        },
-        {
-            text: 'Delete',
-            onClick: (student: Student) => onDeleteClicked(student),
-            Icon: FaTrash,
-            color: 'text-red-500 hover:bg-red-100 hover:border-red-200',
-        },
-    ]
-
-    const columns: ColumnDef<Student>[] = [
-        {
-            accessorKey: 'user.name',
-            cell: (info) => <StudentCellInfo student={info.row.original} />,
-            header: () => <span>Student</span>,
-        },
-        {
-            accessorKey: 'phone',
-            header: () => <span>Phone</span>,
-            cell: (info) => info.getValue(),
-        },
-        {
-            accessorKey: 'industry',
-            header: () => <span>Industry</span>,
-            cell: (info: any) => {
-                const industry = info.row.original?.industries
-
-                const appliedIndustry = studentsListWorkplace(
-                    info.row.original?.workplace
-                )
-
-                return industry && industry?.length > 0 ? (
-                    <IndustryCell industry={industry[0]} />
-                ) : info.row.original?.workplace &&
-                  info.row.original?.workplace?.length > 0 &&
-                  appliedIndustry ? (
-                    <IndustryCell industry={appliedIndustry} />
-                ) : (
-                    <Typography center>N/A</Typography>
-                )
-            },
-        },
-        {
-            accessorKey: 'sectors',
-            header: () => <span>Sectors</span>,
-            cell: (info) => {
-                return <SectorCell student={info.row.original} />
-            },
-        },
-        {
-            accessorKey: 'batch',
-            header: () => <span>Batch</span>,
-            cell: ({ row }) => (
-                <Typography whiteSpacePre variant="small" medium>
-                    {row?.original?.batch}
-                </Typography>
-            ),
-        },
-        {
-            accessorKey: 'expiry',
-            header: () => <span>Expiry Countdown</span>,
-            cell: (info) => (
-                <StudentExpiryDaysLeft
-                    expiryDate={info.row.original?.expiryDate}
-                />
-            ),
-        },
-        {
-            accessorKey: 'progress',
-            header: () => <span>Progress</span>,
-            cell: ({ row }) => (
-                <CaseOfficerAssignedStudent student={row.original} />
-            ),
-        },
-        {
-            accessorKey: 'action',
-            header: () => <span>Action</span>,
-            cell: (info) => (
-                <div className="flex gap-x-1 items-center">
-                    <TableAction
-                        options={tableActionOptions}
-                        rowItem={info.row.original}
-                    />
-                </div>
-            ),
-        },
-    ]
-
-    const quickActionsElements = {
-        id: 'id',
-        individual: (id: Student) => (
-            <div className="flex gap-x-2">
-                <ActionButton>Sub Admins</ActionButton>
-                <ActionButton Icon={CgUnblock} variant="warning">
-                    Unblock
-                </ActionButton>
-                <ActionButton Icon={FaTrash} variant="error">
-                    Delete
-                </ActionButton>
-            </div>
-        ),
-        common: (ids: Student[]) => (
-            <div className="flex gap-x-2">
-                <ActionButton Icon={CgUnblock} variant="warning">
-                    Unblock
-                </ActionButton>
-                <ActionButton Icon={FaTrash} variant="error">
-                    Delete
-                </ActionButton>
-            </div>
-        ),
-    }
 
     return (
         <>
@@ -203,12 +52,7 @@ export const BlockedStudent = () => {
                     {isLoading ? (
                         <LoadingAnimation height="h-[60vh]" />
                     ) : data && data?.data.length ? (
-                        <Table
-                            columns={columns}
-                            data={data.data}
-                            quickActions={quickActionsElements}
-                            enableRowSelection
-                        >
+                        <Table columns={columns} data={data.data}>
                             {({
                                 table,
                                 pagination,

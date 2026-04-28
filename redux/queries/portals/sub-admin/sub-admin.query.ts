@@ -310,6 +310,7 @@ export const {
     useGetAddedByStudentsWorkplacesQuery,
     useCheckIsIndustryPerformedActionQuery,
     useUpdateWorkplaceIndustryStatusMutation,
+    useUpdateWorkplaceIndustryStatusFromEmailMutation,
     useUpdateWpAppliedIndustryMutation,
     useBlockedStudentsWorkplacesListQuery,
     useSubAdminApplyStudentWorkplaceMutation,
@@ -319,6 +320,7 @@ export const {
     useChangeCustomIndustryStatusMutation,
     useSendMeetingNotificationMutation,
     useContactWorkplaceIndustryMutation,
+    useTerminateRequestWorkplaceMutation,
     useRemoveWorkplaceRequestApprovalMutation,
 
     // ----- STUDENTS-------//
@@ -358,6 +360,7 @@ export const {
     useAcceptStudentCapacityByIndustryMutation,
     useGetSubAdminStudentCoursesQuery,
     useGetSubAdminStudentDetailQuery,
+    useAddLastVisitProfileQuery,
     useGetSubAdminStudentRtoDetailQuery,
     useGetAllStudentCancelledWorkplacesQuery,
     useUpdateStudentDateMutation,
@@ -371,6 +374,7 @@ export const {
     useGetSubAdminStudentWorkplaceDetailQuery,
     useUpdateSubAdminCourseDurationMutation,
     useGetSubAdminMyStudentsQuery,
+    useGetFavouriteIndustryStudentsQuery,
     useGetUpcomingAppointmentsStudentsQuery,
     useMyStudentsWeeklyCallsListQuery,
     useGetWpTypeByRtoAndCourseQuery,
@@ -419,6 +423,8 @@ export const {
     useGetFutureIndustryInRadiusWorkplaceEmailsQuery,
     useSkipWorkplaceAndApplyAnotherMutation,
     useSkippedIndustriesListQuery,
+    useGetStudentPreferredCallTimeQuery,
+    useResendWorkplaceApprovalEmailMutation,
 
     // ---- LOGBOOK ---- //
     useSaveLogbookMutation,
@@ -438,6 +444,7 @@ export const {
     useGetAgrementFileQuery,
     useGetArchivedAssessmentResponseQuery,
     useStudentAssessmentCoursesQuery,
+    useStudentAllCoursesListQuery,
     useAddCommentOnAssessmentMutation,
     useGetAssessmentEvidenceDetailQuery,
     useGetArchivedAssessmentEvidenceDetailQuery,
@@ -523,6 +530,9 @@ export const {
     useRequestToAddCoursesToIndustryMutation,
     useConfirmCourseDescriptionMutation,
     useGenerateDescriptionMutation,
+    useGetAllSubAdminIndustriesListQuery,
+    useGetAllStateWiseSubAdminIndustriesListQuery,
+    useGetAllSubAdminIndustriesCountQuery,
 
     useAddHodNoteMutation,
     useAddPrevCourseDescriptionMutation,
@@ -533,6 +543,7 @@ export const {
     useGetPendingDepartmentIndustryCountQuery,
     useGetPreviousIndustryCoursesQuery,
     useUploadCourseDocForIndustryMutation,
+    useAssignChecklistToCourseApprovalMutation,
     useGetSectorBasedCapacityQuery,
     useUpdateSectorBaseCapacityMutation,
     useUpdateOldCapacityToSectorBaseMutation,
@@ -653,6 +664,8 @@ export const SubAdminApi = {
         useGetRtoCoordinatorStudents: useGetRtoCoordinatorStudentsQuery,
         useMysStudentsCallLog: useGetSubAdminMyStudentsCallLogQuery,
         studentWeeklyCallsList: useMyStudentsWeeklyCallsListQuery,
+        useGetSubAdminMyStudents: useGetSubAdminMyStudentsQuery,
+        useGetFavouriteIndustryStudents: useGetFavouriteIndustryStudentsQuery,
         getUpcomingAppointmentsStudents:
             useGetUpcomingAppointmentsStudentsQuery,
         getWpTypeByRtoAndCourse: useGetWpTypeByRtoAndCourseQuery,
@@ -699,6 +712,7 @@ export const SubAdminApi = {
         workplaceStudentDetail: useGetWorkplaceStudentDetailQuery,
         getWorkplaceForSchedule: useGetWorkplaceForScheduleQuery,
         getStudentRtoDetail: useGetSubAdminStudentRtoDetailQuery,
+        addLastVisitProfile: useAddLastVisitProfileQuery,
         getAllStudentCancelledWorkplaces:
             useGetAllStudentCancelledWorkplacesQuery,
         releaseStudentLogbook: useReleaseStudentLogbookMutation,
@@ -718,6 +732,8 @@ export const SubAdminApi = {
             useGetFutureIndustryInRadiusWorkplaceEmailsQuery,
         skipWpAndApplyAnother: useSkipWorkplaceAndApplyAnotherMutation,
         skippedIndustriesList: useSkippedIndustriesListQuery,
+        useStudentPreferredCallTime: useGetStudentPreferredCallTimeQuery,
+        resendWorkplaceApprovalEmail: useResendWorkplaceApprovalEmailMutation,
     },
     LogBook: {
         useSaveLogbook: useSaveLogbookMutation,
@@ -725,6 +741,10 @@ export const SubAdminApi = {
         useLogbookPagesCount: useGetStudentLogbookPagesCountQuery,
     },
     Industry: {
+        getAllSubAdminIndustriesCount: useGetAllSubAdminIndustriesCountQuery,
+        useGetAllSubAdminIndustriesList: useGetAllSubAdminIndustriesListQuery,
+        getAllStateWiseSubAdminIndustries:
+            useGetAllStateWiseSubAdminIndustriesListQuery,
         useAddToPartner: useAddToPartnerMutation,
         useIndustryCallLog: useIndustryCallLogMutation,
         useGetIndustryCallLog: useGetIndustryCallLogQuery,
@@ -761,6 +781,8 @@ export const SubAdminApi = {
         usePreviousIndustryCourses: useGetPreviousIndustryCoursesQuery,
         useSectorBasedCapacity: useGetSectorBasedCapacityQuery,
         uploadCourseDocForIndustry: useUploadCourseDocForIndustryMutation,
+        assignChecklistToCourseApproval:
+            useAssignChecklistToCourseApprovalMutation,
         useSectorBaseCapacity: useUpdateSectorBaseCapacityMutation,
         useUpdateOldCapacityToSectorBase:
             useUpdateOldCapacityToSectorBaseMutation,
@@ -821,7 +843,10 @@ export const SubAdminApi = {
         useCancelRequestWP: useCancelRequestWorkplaceMutation,
         blockedStudentsWpList: useBlockedStudentsWorkplacesListQuery,
         updateWpAppliedIndustry: useUpdateWpAppliedIndustryMutation,
+        updateWorkplaceIndustryStatusFromEmail:
+            useUpdateWorkplaceIndustryStatusFromEmailMutation,
         subadminCancelationRequest: useSubadminWpCancellationRequestsListQuery,
+        useTerminateRequestWP: useTerminateRequestWorkplaceMutation,
         useSendMeetingNotification: useSendMeetingNotificationMutation,
         contactWorkplaceIndustry: useContactWorkplaceIndustryMutation,
         removeWPApprovalReq: useRemoveWorkplaceRequestApprovalMutation,
@@ -853,6 +878,7 @@ export const SubAdminApi = {
     },
     AssessmentEvidence: {
         uploadDocs: useUploadAssessmentDocsMutation,
+        studentAllCourses: useStudentAllCoursesListQuery,
         getOtherDocAssessment: useGetOtherDocAssessmentResponseQuery,
         uploadOtherDocs: useUploadOtherDocAssessmentDocsMutation,
         useInitiateSigning: useInitiateSigningMutation,

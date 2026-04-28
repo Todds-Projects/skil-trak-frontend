@@ -22,11 +22,22 @@ export const AssignSectorForm = ({
     initialValues,
     sectorsWithCourses,
 }: FormProps) => {
-    const sectors = AdminApi.Sectors.useListQuery(undefined, {
-        refetchOnMountOrArgChange: true,
-    })
+    const sectors = AdminApi.Sectors.useListQuery(
+        {
+            limit: 100,
+            skip: 0,
+            search: '',
+        },
+        {
+            refetchOnMountOrArgChange: true,
+        }
+    )
 
-    const courses = AdminApi.Courses.useListQuery(undefined)
+    const courses = AdminApi.Courses.useListQuery({
+        limit: 100,
+        skip: 0,
+        search: '',
+    })
     const [selectableCourses, setSelectableCourses] = useState<Course[]>([])
     const [selectedCourses, setSelectedCourses] = useState<any>([])
     const [selectedHours, setSelectedHours] = useState<any>([])
@@ -120,14 +131,24 @@ export const AssignSectorForm = ({
                         components={{
                             Option: CourseSelectOption,
                         }}
-                        onChange={(option: OptionType[]) =>
+                        onChange={(option: OptionType[]) => {
                             setSelectedCourses(
-                                option?.map((o) => ({
-                                    ...o,
-                                    hours: o?.item?.hours,
-                                }))
+                                option?.map((o) => {
+                                    const existing = selectedCourses?.find(
+                                        (c: any) => c.value === o.value
+                                    )
+                                    const selectable = selectableCourses?.find(
+                                        (c) => c.id === o.value
+                                    )
+                                    return {
+                                        ...o,
+                                        hours: existing
+                                            ? existing.hours
+                                            : selectable?.hours || 0,
+                                    }
+                                })
                             )
-                        }
+                        }}
                         formatOptionLabel={formatOptionLabel}
                     />
 

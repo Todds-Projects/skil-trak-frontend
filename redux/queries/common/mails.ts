@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import { Note, PaginatedResponse } from '@types'
 import { io } from 'socket.io-client'
 
@@ -128,16 +128,9 @@ export const mailsEndpoints = (
             method: 'POST',
             body: body,
         }),
-        invalidatesTags: ['Mails'],
+        invalidatesTags: ['Mails', 'AllCommunications'],
     }),
-    // sendMessage: builder.mutation({
-    //     query: (body) => ({
-    //         url: `${PREFIX}/email`,
-    //         method: 'POST',
-    //         body: body,
-    //     }),
-    //     invalidatesTags: ['Mails'],
-    // }),
+
     getAllMails: builder.query<any, void>({
         query: () => `${PREFIX}/list/all`,
         providesTags: ['Mails'],

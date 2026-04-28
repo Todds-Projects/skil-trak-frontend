@@ -1,33 +1,13 @@
-import { ActionButton } from '@components'
-import { useContextBar } from '@hooks'
-import { Course, Rto, Student } from '@types'
-import { ViewSectorsCB } from '../contextBar'
-import { CourseDot } from './CourseDot'
+import { Student } from '@types'
+import { SectorDetailDrawer } from './drawer/SectorDetailDrawer'
+import { SectorCourseGroup } from './SectorCourseGroup'
 
 export const SectorCell = ({ student }: { student: Student }) => {
-    const contextBar = useContextBar()
-
-    const onViewSectorClicked = (student: Student) => {
-        contextBar.setTitle('Sectors & Courses')
-        contextBar.setContent(<ViewSectorsCB student={student} />)
-        contextBar.show()
-    }
-
     return (
-        <div className="w-fit">
-            <div className="flex flex-col items-center">
-                <ActionButton
-                    variant="link"
-                    onClick={() => onViewSectorClicked(student)}
-                    simple
-                >
-                    View
-                </ActionButton>
-                <div className="flex gap-x-1">
-                    {student?.courses?.map((c: Course) => (
-                        <CourseDot key={c?.id} course={c} />
-                    ))}
-                </div>
+        <div className="w-full">
+            <div className="flex flex-col items-start gap-y-2">
+                <SectorDetailDrawer student={student} />
+                <SectorCourseGroup courses={student?.courses} />
             </div>
         </div>
     )

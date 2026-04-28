@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 
 const PREFIX = 'rtos/'
 export const coursesEndPoints = (
@@ -20,10 +20,14 @@ export const coursesEndPoints = (
         invalidatesTags: ['RTOCourses', 'RTO'],
     }),
 
-    createRtoWpType: builder.mutation<any, { id: number; name: string }>({
-        query: ({ id, ...body }) => ({
+    createRtoWpType: builder.mutation<
+        any,
+        { id: number; name: string; workplaceTypeId?: number }
+    >({
+        query: ({ id, workplaceTypeId, ...body }) => ({
             url: `${PREFIX}course/${id}/workplace-type/create`,
             method: 'POST',
+            params: { workplaceTypeId },
             body,
         }),
         invalidatesTags: ['RTOCourses', 'RTO'],
@@ -123,5 +127,26 @@ export const coursesEndPoints = (
             body,
         }),
         invalidatesTags: ['RTOCourses', 'RTO'],
+    }),
+
+    setupConfirmationPercentage: builder.query<any, any>({
+        query: (id) => `${PREFIX}course/${id}/setup-confirmation`,
+        providesTags: ['RTOCourses', 'RTO'],
+    }),
+
+    // PATCH rtos/course/:id/approval-status
+    updateCourseApprovalStatus: builder.mutation<
+        any,
+        {
+            id: string | number
+            name?: string
+        }
+    >({
+        query: ({ id, ...params }) => ({
+            url: `${PREFIX}course-file/${id}/update-status`,
+            method: 'PATCH',
+            params,
+        }),
+        invalidatesTags: ['RTOCourses', 'RTO', 'RTO-V2-Courses'],
     }),
 })

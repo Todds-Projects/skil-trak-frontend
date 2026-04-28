@@ -6,41 +6,26 @@ import {
     NoData,
     Portal,
     ShowErrorNotifications,
-    TextArea,
 } from '@components'
 import { UserRoles } from '@constants'
-import { useContextBar, useNotification, useSubadminProfile } from '@hooks'
+import { useContextBar, useNotification } from '@hooks'
 import {
     ComposeListingIndustryMail,
     DoNotDisturbModal,
 } from '@partials/common/FindWorkplaces'
 import { IndustryListingCB } from '@partials/common/MapBox/contextBar'
-import {
-    CommonApi,
-    SubAdminApi,
-    useAddExistingIndustriesMutation,
-} from '@queries'
+import { CommonApi, SubAdminApi } from '@queries'
 import { IndustryStatus } from '@types'
-import { getUserCredentials } from '@utils'
-import {
-    CheckCircle2,
-    MapPin,
-    Phone,
-    Sparkles,
-    Star,
-    Users,
-} from 'lucide-react'
+import { ellipsisText, getUserCredentials } from '@utils'
+import { CheckCircle2, MapPin, Phone, Sparkles } from 'lucide-react'
+import moment from 'moment'
 import { useRouter } from 'next/router'
 import { ReactElement, useCallback, useEffect, useState } from 'react'
 import { FiUserMinus, FiUserPlus } from 'react-icons/fi'
-import {
-    IoCallOutline,
-    IoDocumentTextOutline,
-    IoEyeOutline,
-} from 'react-icons/io5'
-import { LuPhoneCall, LuPhoneMissed } from 'react-icons/lu'
-import { OnViewMapCallAnswer } from './OnViewMapCallAnswer'
+import { IoDocumentTextOutline, IoEyeOutline } from 'react-icons/io5'
+import { LuPhoneCall } from 'react-icons/lu'
 import { CallStatus } from './CallStatus'
+import { OnViewMapCallAnswer } from './OnViewMapCallAnswer'
 export const OnViewMapFutureIndustryDetailsTab = ({
     selectedBox,
     workplace,
@@ -51,13 +36,27 @@ export const OnViewMapFutureIndustryDetailsTab = ({
     const [modal, setModal] = useState<ReactElement | null>(null)
     const workplaceId = workplace?.id
     const industryId = selectedBox?.id
+    const router = useRouter()
     const contextBar = useContextBar()
+    const role = getUserCredentials()?.role
 
-    const subadmin = useSubadminProfile()
+    const getStudentId = () => {
+        if (!router.isReady) return undefined
 
-    // apply for industry
-    const [addExistingIndustry, addExistingIndustryResult] =
-        useAddExistingIndustriesMutation()
+        // SUB ADMIN → explicit param
+        // if (role === 'subadmin') {
+        return Number(router.query.studentId)
+        // }
+
+        // RTO + ADMIN → last URL segment
+        // if (role === 'rto' || role === 'admin') {
+        //     return Number(router.asPath.split('/').pop())
+        // }
+
+        return undefined
+    }
+
+    const studentId = getStudentId()
 
     const [addToContacted, addToContactedResult] =
         SubAdminApi.Workplace.contactWorkplaceIndustry()
@@ -73,7 +72,6 @@ export const OnViewMapFutureIndustryDetailsTab = ({
     const wasContacted = callLogEntry?.isAnswered !== null
 
     const { notification } = useNotification()
-    const router = useRouter()
 
     useEffect(() => {
         if (addToContactedResult.isSuccess) {
@@ -83,16 +81,6 @@ export const OnViewMapFutureIndustryDetailsTab = ({
             })
         }
     }, [addToContactedResult.isSuccess])
-
-    useEffect(() => {
-        if (addExistingIndustryResult.isSuccess) {
-            notification.success({
-                title: 'Industry Added Successfully',
-                description: 'Industry Added Successfully',
-            })
-            onCancel()
-        }
-    }, [addExistingIndustryResult])
 
     const onDoNotDisturbClicked = (industry: any) => {
         setModal(
@@ -144,18 +132,12 @@ export const OnViewMapFutureIndustryDetailsTab = ({
         setModal(null)
     }, [])
 
-    const rolesIncludes = [UserRoles.ADMIN, UserRoles.RTO]
-
-    const role = getUserCredentials()?.role
-
     const toggleCall = () => setShowCall((prev) => !prev)
 
     return (
         <>
             {modal}
-            <ShowErrorNotifications
-                result={addExistingIndustryResult ?? addToContactedResult}
-            />
+            <ShowErrorNotifications result={addToContactedResult} />
             {industryDetails.isError && (
                 <NoData text="Something is not right...!" />
             )}
@@ -169,8 +151,8 @@ export const OnViewMapFutureIndustryDetailsTab = ({
                                 className={`h-8 w-8 rounded-lg flex items-center justify-center shadow-sm ${
                                     // industry.contacted
                                     true
-                                        ? 'bg-gradient-to-br from-emerald-500 to-emerald-600'
-                                        : 'bg-gradient-to-br from-[#044866] to-[#0D5468]'
+                                        ? 'bg-linear-to-br from-emerald-500 to-emerald-600'
+                                        : 'bg-linear-to-br from-[#044866] to-[#0D5468]'
                                 }`}
                             >
                                 {true && (
@@ -186,15 +168,22 @@ export const OnViewMapFutureIndustryDetailsTab = ({
                                             ? 'text-emerald-700'
                                             : 'text-gray-800'
                                     }`}
+                                    title={industryDetails?.data?.businessName}
                                 >
-                                    {industryDetails?.data?.businessName ??
-                                        'NA'}
+                                    {ellipsisText(
+                                        industryDetails?.data?.businessName,
+                                        15
+                                    ) ?? 'NA'}
                                 </h3>
                                 {statusData()}
                                 {industryDetails?.data?.emails?.length > 0 && (
                                     <div className="flex items-center gap-x-2 text-xs font-medium text-indigo-600 bg-indigo-100 border border-indigo-200 rounded-full px-3 py-1.5 mt-1 w-fit">
                                         <div className="w-2 h-2 rounded-full bg-indigo-600" />
                                         <span>Email Sent</span>
+                                        {moment(
+                                            industryDetails?.data?.emails?.[0]
+                                                ?.updatedAt
+                                        ).format('DD MMM YYYY, hh:mm A')}
                                     </div>
                                 )}
                                 <CallStatus
@@ -223,7 +212,10 @@ export const OnViewMapFutureIndustryDetailsTab = ({
                                 toggleCall()
                                 if (!call) {
                                     addToContacted({
-                                        studentId: Number(router?.query?.id),
+                                        studentId:
+                                            studentId !== undefined
+                                                ? studentId
+                                                : Number(router?.query?.id),
                                         industryId,
                                         wpId: workplaceId,
                                         isListing: true,
@@ -262,7 +254,7 @@ export const OnViewMapFutureIndustryDetailsTab = ({
 
                     {call && (
                         <div className="cursor-not-allowed">
-                            <div className="h-[1px] mt-4 mb-1 w-full bg-gray-300" />
+                            <div className="h-px mt-4 mb-1 w-full bg-gray-300" />
                             <div className="bg-gray-50 p-3 rounded-lg">
                                 <div className="flex items-center gap-2 mb-2">
                                     <Phone className="h-3 w-3 text-emerald-600" />

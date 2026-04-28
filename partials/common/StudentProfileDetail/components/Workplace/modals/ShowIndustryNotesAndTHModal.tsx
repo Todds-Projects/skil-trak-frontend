@@ -14,10 +14,8 @@ import { IndustryPinnedNotes } from '../components'
 import { WorkplaceErrorMessage } from '../enum'
 import { InsuranceDocMisMatchModal } from './InsuranceDocMisMatchModal'
 import { PlacementOutSIde20KmModal } from './PlacementOutSIde20KmModal'
-import { SelectAppointDateModal } from './SelectAppointDateModal'
 import { TradingHoursNotFoundModal } from './TradingHoursNotFoundModal'
 import { WorkplaceTypeNotFoundModal } from './WorkplaceTypeNotFoundModal'
-import { WorkplaceTypeMisMatchModal } from './WorkplaceTypeMisMatchModal'
 import { WpServiceOfferedMisMatchModal } from './WpServiceOfferedMisMatchModal'
 
 export const ShowIndustryNotesAndTHModal = ({
@@ -214,7 +212,7 @@ export const ShowIndustryNotesAndTHModal = ({
                     <div className="py-2 border-b">
                         <Typography bold>{industryUserName}</Typography>
                     </div>
-                    <div className="grid grid-cols-5 divide-x-2 h-[380px] overflow-auto custom-scrollbar">
+                    <div className="grid grid-cols-5 divide-x-2 h-95 overflow-auto custom-scrollbar">
                         <div className="col-span-3">
                             <IndustryShiftingHours
                                 showTitle={false}
@@ -245,14 +243,14 @@ export const ShowIndustryNotesAndTHModal = ({
                             }
                             showError={false}
                         />
-                        <Checkbox
+                        {/* <Checkbox
                             name="appointmentDates"
                             onChange={(e: any) => {
                                 setIsWithoutAppointmentDates(e?.target?.checked)
                             }}
                             label={<>Continue without appointment dates</>}
                             showError={false}
-                        />
+                        /> */}
                         <div className={'flex items-center gap-x-4  '}>
                             <Button
                                 text="Cancel"
@@ -266,24 +264,24 @@ export const ShowIndustryNotesAndTHModal = ({
                                 text={'Proceed'}
                                 variant="success"
                                 onClick={() => {
-                                    if (isWithoutAppointmentDates) {
-                                        onApply()
-                                    } else {
-                                        setModal(
-                                            <SelectAppointDateModal
-                                                onCancel={onCancelClicked}
-                                                industryId={industryId}
-                                                industryUserName={
-                                                    industryUserName
-                                                }
-                                                industryCapacity={Number(
-                                                    industryCapacity
-                                                )}
-                                                branch={type}
-                                                workplaceId={workplaceId}
-                                            />
-                                        )
-                                    }
+                                    // if (isWithoutAppointmentDates) {
+                                    onApply()
+                                    // } else {
+                                    // setModal(
+                                    //     <SelectAppointDateModal
+                                    //         onCancel={onCancelClicked}
+                                    //         industryId={industryId}
+                                    //         industryUserName={
+                                    //             industryUserName
+                                    //         }
+                                    //         industryCapacity={Number(
+                                    //             industryCapacity
+                                    //         )}
+                                    //         branch={type}
+                                    //         workplaceId={workplaceId}
+                                    //     />
+                                    // )
+                                    // }
                                 }}
                                 loading={addExistingIndustryResult?.isLoading}
                                 disabled={

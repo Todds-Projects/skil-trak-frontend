@@ -1,29 +1,33 @@
 import { useCallback, useEffect, useState } from 'react'
 //Layouts
+import { StudentsFilterType } from '@types'
 import debounce from 'lodash/debounce'
-import { StudentsFilterType, UserStatus } from '@types'
 
 //components
 import {
     Card,
+    ConfigTabs,
     Filter,
     LoadingAnimation,
     SetDetaultQueryFilteres,
     StudentFilters,
-    TabNavigation,
-    TabProps,
+    TabConfig,
     TechnicalError,
     TextInput,
 } from '@components'
 import {
     ApprovedStudent,
-    ArchivedStudent,
-    BlockedStudent,
     CompletedStudents,
     FilteredStudents,
-    IncompleteSubmissionStudent,
     PendingStudent,
+    PlacementStarted,
+    ScheduleCompleted,
+    InProgressStudent,
+    RtoNoWorkplaceStudents,
+    ExpiredStudent,
+    BlockedStudent,
     RejectedStudent,
+    QualificationIssuedStudents,
 } from '@partials/rto/student'
 import { RtoApi, useGetRtoStudentsQuery } from '@queries'
 import { checkFilteredDataLength } from '@utils'
@@ -45,7 +49,128 @@ const filterKeys = [
     'courseId',
     'isReported',
     'currentStatus',
+    'sectorId',
+    'studentMaskedId',
 ]
+
+const RegistrationRequestsComponent = (props: any) => {
+    const { count } = props
+    const tabs: TabConfig[] = [
+        {
+            value: 'pending',
+            label: 'Pending Accounts',
+            icon: Users,
+            count: count?.data?.pending,
+            component: PendingStudent,
+        },
+        {
+            value: 'rejected',
+            label: 'Accounts Rejected',
+            icon: Users,
+            count: count?.data?.rejected,
+            component: RejectedStudent,
+        },
+    ]
+    return (
+        <ConfigTabs
+            tabs={tabs}
+            props={props}
+            defaultValue="pending"
+            tabsClasses="bg-primary/20 border-none shadow-none mt-2"
+        />
+    )
+}
+
+const ActiveStudentsComponent = (props: any) => {
+    const { count } = props
+    const tabs: TabConfig[] = [
+        {
+            value: 'active',
+            label: 'All Active Students',
+            icon: Users,
+            count: count?.data?.active,
+            component: ApprovedStudent,
+        },
+        {
+            value: 'no-workplace',
+            label: 'No Workplace Request',
+            icon: Users,
+            count: count?.data?.noWorkplace,
+            component: RtoNoWorkplaceStudents,
+        },
+        {
+            value: 'in-progress',
+            label: 'In Progress Students',
+            icon: Users,
+            count: count?.data?.inProgress,
+            component: InProgressStudent,
+        },
+        {
+            value: 'placement-started',
+            label: 'Placement Started',
+            icon: Users,
+            count: count?.data?.placementStarted,
+            component: PlacementStarted,
+        },
+        {
+            value: 'schedule-completed',
+            label: 'Schedule Completed',
+            icon: Users,
+            count: count?.data?.scheduleCompleted,
+            component: ScheduleCompleted,
+        },
+    ]
+    return (
+        <ConfigTabs
+            tabs={tabs}
+            props={props}
+            defaultValue="active"
+            // tabsClasses="bg-slate-50 border-none shadow-none mt-2"
+        />
+    )
+}
+
+const ClosedStudentsComponent = (props: any) => {
+    const { count } = props
+    const tabs: TabConfig[] = [
+        {
+            value: 'completed',
+            label: 'Completed Students',
+            icon: Users,
+            count: count?.data?.completed,
+            component: CompletedStudents,
+        },
+        {
+            value: 'qualification-issued',
+            label: 'Qualification Issued',
+            icon: Users,
+            count: count?.data?.qualificationissued,
+            component: QualificationIssuedStudents,
+        },
+        {
+            value: 'expired',
+            label: 'Expired Students',
+            icon: Users,
+            count: count?.data?.expired,
+            component: ExpiredStudent,
+        },
+        {
+            value: 'blocked',
+            label: 'Blocked Students',
+            icon: Users,
+            count: count?.data?.blocked,
+            component: BlockedStudent,
+        },
+    ]
+    return (
+        <ConfigTabs
+            tabs={tabs}
+            props={props}
+            defaultValue="completed"
+            tabsClasses="bg-red-100 border-none shadow-none mt-2"
+        />
+    )
+}
 
 export const RtoAllStudents = () => {
     const router = useRouter()
@@ -57,10 +182,8 @@ export const RtoAllStudents = () => {
 
     const [page, setPage] = useState(1)
     const [itemPerPage, setItemPerPage] = useState(50)
-    const [showDropDown, setShowDropDown] = useState(false)
     const [studentId, setStudentId] = useState<any | null>(null)
     const [studentName, setStudentName] = useState<any | null>(null)
-    const [studentIdValue, setStudentIdValue] = useState<string>('')
     const [studentNameValue, setStudentNameValue] = useState<string>('')
 
     useEffect(() => {
@@ -69,6 +192,7 @@ export const RtoAllStudents = () => {
     }, [router])
 
     const count = RtoApi.Students.useCount()
+
     const filteredStudents = useGetRtoStudentsQuery(
         {
             search: `${JSON.stringify({
@@ -92,93 +216,33 @@ export const RtoAllStudents = () => {
         }
     )
 
-    const tabs: TabProps[] = [
+    const mainTabs: TabConfig[] = [
         {
-            label: 'Pending',
-            href: {
-                pathname: 'all-students',
-                query: { tab: UserStatus.Pending },
-            },
-            badge: {
-                text: count?.data?.pending,
-                loading: count.isLoading,
-            },
-            element: <PendingStudent />,
+            value: 'registration-requests',
+            label: 'Registration Requests',
+            icon: Users,
+            count: count?.data?.pending,
+            component: RegistrationRequestsComponent,
         },
         {
-            label: 'Active',
-            badge: {
-                text: count?.data?.approved,
-                loading: count.isLoading,
-            },
-            href: { pathname: 'all-students', query: { tab: 'active' } },
-            element: <ApprovedStudent />,
+            value: 'active-students',
+            label: 'All Active Students',
+            icon: Users,
+            count: count?.data?.active,
+            component: ActiveStudentsComponent,
         },
         {
-            label: 'Incomplete Submission',
-            badge: {
-                text: count?.data?.inCompleteSubmissions,
-                loading: count.isLoading,
-            },
-            href: {
-                pathname: 'all-students',
-                query: { tab: 'incomplete-submission' },
-            },
-            element: <IncompleteSubmissionStudent />,
-        },
-        {
-            label: 'Rejected',
-            badge: {
-                text: count?.data?.rejected,
-                loading: count.isLoading,
-            },
-            href: {
-                pathname: 'all-students',
-                query: { tab: UserStatus.Rejected },
-            },
-            element: <RejectedStudent />,
-        },
-        {
-            label: 'Blocked',
-            badge: {
-                text: count?.data?.blocked,
-                loading: count.isLoading,
-            },
-            href: {
-                pathname: 'all-students',
-                query: { tab: UserStatus.Blocked },
-            },
-            element: <BlockedStudent />,
-        },
-        {
-            label: 'Archived',
-            badge: {
-                text: count?.data?.archived,
-                loading: count.isLoading,
-            },
-            href: {
-                pathname: 'all-students',
-                query: { tab: UserStatus.Archived },
-            },
-            element: <ArchivedStudent />,
-        },
-        {
-            label: 'Completed',
-            badge: {
-                text: count?.data?.completed,
-                loading: count.isLoading,
-            },
-            href: { pathname: 'all-students', query: { tab: 'completed' } },
-            element: <CompletedStudents />,
+            value: 'closed-students',
+            label: 'Closed Students',
+            icon: Users,
+            count:
+                (count?.data?.completed || 0) +
+                (count?.data?.expired || 0) +
+                (count?.data?.blocked || 0) +
+                (count?.data?.qualificationissued || 0),
+            component: ClosedStudentsComponent,
         },
     ]
-
-    const delayedSearch = useCallback(
-        debounce((value) => {
-            setStudentId({ studentId: value })
-        }, 700),
-        []
-    )
 
     const delayedNameSearch = useCallback(
         debounce((value) => {
@@ -204,9 +268,9 @@ export const RtoAllStudents = () => {
                     icon={Users}
                     title="Students Overview"
                     description="Manage all your students and placements in one place"
-                    urgentCount={count?.data?.approved || 0}
+                    urgentCount={count?.data?.active || 0}
                     UrgentIcon={Users}
-                    urgentLabel="Total Students"
+                    urgentLabel="All Active Students"
                     warningMessage="<strong>Quick Tip:</strong> Use filters to find specific students, or click on any status tab to view students by their current status. Select multiple students for bulk actions."
                     gradientFrom="primaryNew"
                     gradientTo="primaryNew"
@@ -242,9 +306,7 @@ export const RtoAllStudents = () => {
                                         showError={false}
                                     />
                                 </div>
-                                <div className="flex-shrink-0">
-                                    {filterAction}
-                                </div>
+                                <div className="shrink-0">{filterAction}</div>
                             </div>
                         </div>
                     </div>
@@ -275,23 +337,17 @@ export const RtoAllStudents = () => {
                                         itemPerPage={itemPerPage}
                                         student={filteredStudents}
                                         setItemPerPage={setItemPerPage}
-                                        filter={filter}
                                     />
                                 )
                             )
                         ) : null}
 
                         {!filteredDataLength && (
-                            <TabNavigation tabs={tabs}>
-                                {({ header, element }: any) => {
-                                    return (
-                                        <div>
-                                            <div>{header}</div>
-                                            <div className="p-4">{element}</div>
-                                        </div>
-                                    )
-                                }}
-                            </TabNavigation>
+                            <ConfigTabs
+                                defaultValue={mainTabs[1].value}
+                                tabs={mainTabs}
+                                props={{ filter, count }}
+                            />
                         )}
                     </div>
                 </Card>

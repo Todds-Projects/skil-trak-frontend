@@ -69,6 +69,16 @@ export const EsignTabsView = ({
                         s?.responses[0]
                     )
 
+                    const radioGroupHasResponse =
+                        s?.type === FieldsTypeEnum.Radio &&
+                        s?.columnName &&
+                        customFieldsData.some(
+                            (f: any) =>
+                                f?.columnName === s?.columnName &&
+                                f?.type === FieldsTypeEnum.Radio &&
+                                f?.responses?.length > 0
+                        )
+
                     return s?.number === index + 1 ? (
                         <foreignObject
                             x={x}
@@ -77,18 +87,18 @@ export const EsignTabsView = ({
                                 s?.type === FieldsTypeEnum.Checkbox
                                     ? 13
                                     : s?.type === FieldsTypeEnum.Date
-                                    ? String(Number(width) + 10)
-                                    : width
+                                      ? String(Number(width) + 10)
+                                      : width
                             }
                             height={
                                 s?.type === FieldsTypeEnum.Checkbox
                                     ? 13
                                     : s?.type === FieldsTypeEnum.Date
-                                    ? String(Number(height) + 10)
-                                    : height
+                                      ? String(Number(height) + 10)
+                                      : height
                             }
                         >
-                            {!s?.responses?.length ? (
+                            {!s?.responses?.length && !radioGroupHasResponse ? (
                                 s?.type === FieldsTypeEnum.Text &&
                                 s?.isCustom ? (
                                     <input
@@ -155,7 +165,7 @@ export const EsignTabsView = ({
                                                 selectedFillDataField === s?.id
                                                     ? 'border-primary border-2'
                                                     : 'border-gray-500 border'
-                                            } !w-full !h-full rounded-sm text-sm p-1 outline-none`}
+                                            } w-full! h-full! rounded-sm text-sm p-1 outline-none`}
                                             placeholder={s?.label}
                                             onChange={(e: any) => {
                                                 onAddCustomFieldsData({
@@ -172,14 +182,16 @@ export const EsignTabsView = ({
                                         )}
                                     </div>
                                 ) : s?.type === FieldsTypeEnum.Radio ? (
-                                    <div className="flex items-center gap-x-2">
+                                    <div className="flex items-center gap-x-1.5 w-full h-full">
                                         <input
                                             onKeyDown={onHandleKeyDown}
                                             type={FieldsTypeEnum.Radio}
                                             name={s?.columnName}
                                             id={`tabs-view-${s?.id}`}
-                                            value={s?.fieldValue}
-                                            className="border rounded-md border-gray-500 text-sm p-1 outline-none"
+                                            value={
+                                                s?.placeholder || s?.fieldValue
+                                            }
+                                            className="border rounded-full border-gray-500 text-sm outline-none cursor-pointer flex-shrink-0"
                                             placeholder={s?.label}
                                             onChange={(e: any) => {
                                                 onAddCustomFieldsData({
@@ -189,9 +201,16 @@ export const EsignTabsView = ({
                                                 })
                                             }}
                                         />
-                                        {/* <label className="text-xs capitalize">
-                                {s?.label}
-                            </label> */}
+                                        {s?.placeholder &&
+                                            s?.placeholder !==
+                                                'Radio Button' && (
+                                                <label
+                                                    htmlFor={`tabs-view-${s?.id}`}
+                                                    className="text-[8px] truncate cursor-pointer"
+                                                >
+                                                    {s?.placeholder}
+                                                </label>
+                                            )}
                                     </div>
                                 ) : s?.type === FieldsTypeEnum.Dropdown ? (
                                     <select

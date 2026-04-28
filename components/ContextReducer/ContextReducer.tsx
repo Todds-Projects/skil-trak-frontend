@@ -23,7 +23,7 @@ import AOS from 'aos'
 import { ReactNode, useEffect } from 'react'
 import { Provider } from 'react-redux'
 import { ErrorBoundaryContext } from 'react-use-error-boundary'
-import { store } from 'redux/store'
+import { store } from '@redux/store'
 
 // styles
 import 'aos/dist/aos.css'
@@ -56,7 +56,7 @@ export const ContextReducer = ({ children }: { children: ReactNode }) => {
     return (
         <>
             <GoogleAnalyticsScript />
-            <div className={`${poppins.className} `}>
+            <div className={`${poppins.className} `} suppressHydrationWarning>
                 <Provider store={store}>
                     <ModalProvider>
                         {/* <AutoLogoutProvider> */}

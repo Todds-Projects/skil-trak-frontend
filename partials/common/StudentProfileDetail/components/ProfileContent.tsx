@@ -1,12 +1,11 @@
-import { StudentProfileNotes } from '@partials/common/Notes'
-import { ProfileIds } from '../types'
-import { Workplace } from './Workplace'
-import { AssessmentSubmissions } from './AssessmentsSubmission'
-import { MailsCommunication } from './MailsCommunication'
 import { UserRoles } from '@constants'
 import { ProfileAppointments } from '@partials/common/ProfileAppointments'
-import { Tickets } from './Tickets'
+import { ProfileIds } from '../types'
+import { AssessmentSubmissions } from './AssessmentsSubmission'
+import { MailsCommunication } from './MailsCommunication'
 import { Schedule } from './Schedule'
+import { Tickets } from './Tickets'
+import { Workplace } from './Workplace'
 
 export const WorkplaceNotesSection: React.FC<any> = ({
     profile,
@@ -67,7 +66,7 @@ export const CommunicationSection: React.FC<any> = ({
             ProfileIds['All Communications']
         )}`}
     >
-        <div className="!h-[99%] col-span-2">
+        <div className="h-[99%]! col-span-2">
             <MailsCommunication user={profile} />
         </div>
     </div>
@@ -101,7 +100,7 @@ export const AppointmentsTicketsSection: React.FC<any> = ({
                 id={`student-profile-${ProfileIds.Appointments}`}
                 className={`${getActiveBorder(
                     ProfileIds.Appointments
-                )} !h-[99%] overflow-hidden`}
+                )} h-[99%]! overflow-hidden`}
             >
                 <ProfileAppointments
                     link={getAppointmentLink()}
@@ -112,7 +111,7 @@ export const AppointmentsTicketsSection: React.FC<any> = ({
                 id={`student-profile-${ProfileIds.Tickets}`}
                 className={`${getActiveBorder(
                     ProfileIds.Tickets
-                )} !h-[99%] overflow-hidden`}
+                )} h-[99%]! overflow-hidden`}
             >
                 <Tickets studentId={profile?.id} />
             </div>

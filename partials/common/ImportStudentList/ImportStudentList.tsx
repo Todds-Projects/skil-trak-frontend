@@ -7,7 +7,7 @@ import { PageHeading } from '@components/headings'
 import { ImportStudentForm, SpecifyColumns } from '@partials/admin/rto/students'
 import { AdminApi } from '@queries'
 import { ImportStudentFormType } from '@types'
-import { trimText } from '@utils'
+import { ellipsisText, trimText } from '@utils'
 
 export const ImportStudentList = ({
     onSubmit,
@@ -32,7 +32,7 @@ export const ImportStudentList = ({
     const [emailExistList, setEmailExistList] = useState<any | null>(null)
 
     const [checkMails, checkMailsResult] =
-        AdminApi.Rtos.useRtoStudentAccountCheck()
+        AdminApi.Rtos.useUserExistingEmailCheck()
 
     useEffect(() => {
         navBar.setTitle('RTO Detail')
@@ -52,6 +52,7 @@ export const ImportStudentList = ({
         email: 'email',
         contact: 'contact',
         address: 'address',
+        suburb: 'suburb',
         // state: 'state',
         // zipcode: 'zipcode',
     })
@@ -165,6 +166,7 @@ export const ImportStudentList = ({
                                                         <th>Email</th>
                                                         <th>Contact</th>
                                                         <th>Address</th>
+                                                        <th>Suburb</th>
                                                         {/* <th>State</th> */}
                                                         {/* <th>Zip Code</th> */}
                                                     </tr>
@@ -264,7 +266,12 @@ export const ImportStudentList = ({
                                         {result.data?.created.map(
                                             (student: any, i: number) => (
                                                 <tr key={i}>
-                                                    <td>{student.studentId}</td>
+                                                    <td>
+                                                        {ellipsisText(
+                                                            student.studentId,
+                                                            8
+                                                        )}
+                                                    </td>
                                                     <td>{student.user.name}</td>
                                                     <td>
                                                         {student.user.email}

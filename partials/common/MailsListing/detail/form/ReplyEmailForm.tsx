@@ -1,7 +1,7 @@
 import {
     Button,
-    InputContentEditor,
-    inputEditorErrorMessage,
+    InputRichTextEditor,
+    inputRichTextEditorErrorMessage,
 } from '@components'
 import React from 'react'
 import * as Yup from 'yup'
@@ -15,14 +15,14 @@ export const ReplyEmailForm = ({
     onSubmit: (values: any) => void
     result: any
 }) => {
-    const validationSchema = Yup.object({
-        reply: Yup.mixed().test('Message', 'Must Provide Reply', (value) =>
-            inputEditorErrorMessage(value)
-        ),
+    const validationSchema = Yup.object().shape({
+        reply: Yup.string()
+            .ensure()
+            .test('Message', 'Must Provide Reply', inputRichTextEditorErrorMessage),
     })
 
-    const methods = useForm({
-        resolver: yupResolver(validationSchema),
+    const methods = useForm<any>({
+        resolver: yupResolver(validationSchema as any),
         mode: 'all',
     })
     return (
@@ -32,7 +32,7 @@ export const ReplyEmailForm = ({
                     className="mt-2 w-full"
                     onSubmit={methods.handleSubmit(onSubmit)}
                 >
-                    <InputContentEditor name={'reply'} label={'Reply'} />
+                    <InputRichTextEditor name={'reply'} label={'Reply'} />
 
                     <div className="mt-4 flex items-center justify-between">
                         <Button

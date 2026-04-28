@@ -4,9 +4,9 @@ import React, {
     ReactElement,
     MouseEventHandler,
 } from 'react'
-import { LoadingAnimation, NoData, Typography } from '@components'
+import { LoadingAnimation, NoData, Permissions, Typography } from '@components'
 import { Button } from '@components/buttons'
-import { getUserCredentials } from '@utils'
+import { ellipsisText, getUserCredentials } from '@utils'
 import moment from 'moment'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
@@ -17,7 +17,13 @@ import { IoLocationSharp, IoTime } from 'react-icons/io5'
 import { CommonApi } from '@queries'
 import { RiShieldUserFill } from 'react-icons/ri'
 import { AppointmentViewModal } from '@components/Appointment/AppointmentModal'
-import { Appointment, Industry, User, appointmentWithUser } from '@types'
+import {
+    Appointment,
+    Industry,
+    PermissionType,
+    User,
+    appointmentWithUser,
+} from '@types'
 import { useMediaQuery } from 'react-responsive'
 import { MediaQueries } from '@constants'
 
@@ -50,8 +56,8 @@ export const RecentAppointment = ({
         ? appointment?.appointmentFor?.id === userId
             ? 'appointmentFor'
             : appointment?.appointmentFor?.id === id
-            ? 'appointmentBy'
-            : 'appointmentFor'
+              ? 'appointmentBy'
+              : 'appointmentFor'
         : ''
 
     const appointmentUser: any = appointment
@@ -96,7 +102,7 @@ export const RecentAppointment = ({
                     className={`${
                         appointment?.isCancelled
                             ? 'bg-error-dark'
-                            : 'bg-gradient-to-r from-[#3883F3] to-[#5D1BE0]'
+                            : 'bg-linear-to-r from-[#3883F3] to-[#5D1BE0]'
                     }  rounded-2xl p-4`}
                 >
                     <div className="flex gap-x-16 justify-between items-center mb-1.5">
@@ -118,20 +124,26 @@ export const RecentAppointment = ({
                         </div>
                         {appointment && link && (
                             <div>
-                                <Button
-                                    variant={'secondary'}
-                                    rounded
-                                    onClick={(e: any) => {
-                                        if (link) {
-                                            e.stopPropagation()
-                                            router.push(link)
-                                        }
-                                    }}
+                                <Permissions
+                                    permission={[
+                                        PermissionType.MANAGE_APPOINTMENTS,
+                                    ]}
                                 >
-                                    <span className="text-[#3883F3]">
-                                        View All
-                                    </span>
-                                </Button>
+                                    <Button
+                                        variant={'secondary'}
+                                        rounded
+                                        onClick={(e: any) => {
+                                            if (link) {
+                                                e.stopPropagation()
+                                                router.push(link)
+                                            }
+                                        }}
+                                    >
+                                        <span className="text-[#3883F3]">
+                                            View All
+                                        </span>
+                                    </Button>
+                                </Permissions>
                             </div>
                         )}
                     </div>
@@ -166,7 +178,10 @@ export const RecentAppointment = ({
                                                     }
                                                     semibold
                                                 >
-                                                    {profile?.studentId}
+                                                    {ellipsisText(
+                                                        profile?.studentId,
+                                                        8
+                                                    )}
                                                 </Typography>
                                             </div>
                                         )}

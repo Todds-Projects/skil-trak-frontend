@@ -56,7 +56,7 @@ const Login: NextPage = () => {
             case UserRoles.RTO:
                 chkRoleAndUrl(role)
                     ? router.push(autoLogoutUrl.url as URL)
-                    : router.push('/portals/rto')
+                    : router.push('/portals/rto/dashboard')
                 break
             case UserRoles.STUDENT:
                 chkRoleAndUrl(role)
@@ -138,7 +138,6 @@ const Login: NextPage = () => {
             }
         } catch (error) {
             setIsLoading(false)
-            console.error('Sign in error:', error)
         }
     }
 
@@ -164,7 +163,6 @@ const Login: NextPage = () => {
             {rejected && <AccountStatus status={UserStatus.Rejected} />}
             {archived && <AccountStatus status={UserStatus.Archived} />}
             {blocked && <AccountStatus status={UserStatus.Blocked} />}
-
             <Head>
                 <title>Login</title>
                 <meta
@@ -211,6 +209,10 @@ const Login: NextPage = () => {
                                         alt="Skiltrak App"
                                         width={106}
                                         height={34}
+                                        style={{
+                                            width: 'auto',
+                                            height: 'auto',
+                                        }}
                                     />
                                 </div>
                             </Link>
@@ -224,6 +226,10 @@ const Login: NextPage = () => {
                                         alt="Skiltrak App"
                                         width={106}
                                         height={34}
+                                        style={{
+                                            width: 'auto',
+                                            height: 'auto',
+                                        }}
                                     />
                                 </div>
                             </Link>
@@ -245,18 +251,22 @@ const Login: NextPage = () => {
                                 alt="Twitter"
                                 width={535}
                                 height={500}
+                                priority
                                 className="hidden md:block"
+                                style={{ width: 'auto', height: 'auto' }}
                             />
                             <Image
                                 src={'/images/our-story/mobile-screens.png'}
                                 alt="Twitter"
                                 width={535}
                                 height={500}
+                                priority
                                 className="block md:hidden"
+                                style={{ width: 'auto', height: 'auto' }}
                             />
                         </div>
                     </div>
-                    <div className="flex flex-col flex-grow mt-8 md:w-1/2 md:px-12 px-4">
+                    <div className="flex flex-col grow mt-8 md:w-1/2 md:px-12 px-4">
                         <Link href={'/'} className="mb-10">
                             <Image
                                 src="/images/auth/skiltrak-logo.png"
@@ -293,10 +303,11 @@ const Login: NextPage = () => {
                             <div className="mt-16">
                                 <Typography variant="small" medium>
                                     Don&apos;t have account?{' '}
-                                    <Link legacyBehavior href="/auth/signup">
-                                        <a className="text-link">
-                                            Create Account
-                                        </a>
+                                    <Link
+                                        href="/auth/signup"
+                                        className="text-link"
+                                    >
+                                        Create Account
                                     </Link>
                                 </Typography>
                             </div>

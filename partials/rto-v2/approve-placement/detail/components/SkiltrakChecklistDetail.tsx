@@ -1,6 +1,7 @@
-import { Badge, Button, Card, LoadingAnimation, NoData } from '@components'
-import { DocumentsView } from '@hooks'
+import { Badge, Button, Card, NoData, ViewDocumentModal, ViewImageModal } from '@components'
+import { Skeleton } from '@components/ui/skeleton'
 import { RtoV2Api } from '@queries'
+import { RootState } from '@redux/store'
 import { ellipsisText } from '@utils'
 import {
     CheckCircle2,
@@ -8,15 +9,38 @@ import {
     ExternalLink,
     FileText,
 } from 'lucide-react'
+import { useState } from 'react'
+import { useSelector } from 'react-redux'
 
 export const SkiltrakChecklistDetail = ({
     courseId,
     industryUserId,
+    industryName,
 }: {
+    industryName: string
     courseId: number
     industryUserId: number
 }) => {
-    const { documentsViewModal, onFileClicked } = DocumentsView()
+    const { studentDetail } = useSelector((state: RootState) => state.student)
+    const [viewDocument, setViewDocument] = useState<{
+        url: string
+        title: string
+        isOpen: boolean
+    }>({
+        url: '',
+        title: '',
+        isOpen: false,
+    })
+
+    const [viewImage, setViewImage] = useState<{
+        url: string
+        title: string
+        isOpen: boolean
+    }>({
+        url: '',
+        title: '',
+        isOpen: false,
+    })
 
     const getSkiltrakCourseChecklist =
         RtoV2Api.ApprovalRequest.getSkiltrakCourseChecklist(
@@ -58,9 +82,57 @@ export const SkiltrakChecklistDetail = ({
 
     const colors = getColorClasses('blue')
 
+    const file =
+        getSkiltrakCourseChecklist?.data?.file?.file ||
+        getSkiltrakCourseChecklist?.data?.file
+
+    const extension = file
+        ? file?.split('.')?.pop()?.split('?')?.[0]
+        : undefined
+
+    const signer = getSkiltrakCourseChecklist?.data?.document?.signers?.[0]
+
+    const handleViewFile = (fileUrl: string, fileName: string) => {
+        const ext = fileUrl?.split('.')?.pop()?.split('?')?.[0]?.toLowerCase()
+
+        if (ext === 'pdf') {
+            setViewDocument({
+                url: fileUrl,
+                title: fileName,
+                isOpen: true,
+            })
+        } else if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext || '')) {
+            setViewImage({
+                url: fileUrl,
+                title: fileName,
+                isOpen: true,
+            })
+        } else {
+            window.open(fileUrl, '_blank')
+        }
+    }
+
     return (
         <>
-            {documentsViewModal}
+            <ViewDocumentModal
+                open={viewDocument.isOpen}
+                onOpenChange={(open) =>
+                    setViewDocument((prev) => ({ ...prev, isOpen: open }))
+                }
+                fileUrl={viewDocument.url}
+                title={viewDocument.title}
+                student={studentDetail}
+            />
+
+            <ViewImageModal
+                open={viewImage.isOpen}
+                onOpenChange={(open) =>
+                    setViewImage((prev) => ({ ...prev, isOpen: open }))
+                }
+                fileUrl={viewImage.url}
+                title={viewImage.title}
+            />
+
             <Card
                 className={`border-2 ${colors.border} hover:shadow-lg transition-all`}
             >
@@ -81,9 +153,7 @@ export const SkiltrakChecklistDetail = ({
                                 <Badge
                                     Icon={CheckCircle2}
                                     text={
-                                        getSkiltrakCourseChecklist?.data
-                                            ?.document?.signers?.[0]?.status ===
-                                        'signed'
+                                        signer?.status === 'signed' || file
                                             ? 'Signed & Complete'
                                             : 'Pending'
                                     }
@@ -95,7 +165,10 @@ export const SkiltrakChecklistDetail = ({
                 </div>
 
                 {getSkiltrakCourseChecklist?.isLoading ? (
-                    <LoadingAnimation />
+                    <div className="space-y-4">
+                        <Skeleton className="h-16 w-full rounded-lg bg-slate-50" />
+                        <Skeleton className="h-20 w-full rounded-xl bg-slate-50" />
+                    </div>
                 ) : getSkiltrakCourseChecklist?.data ? (
                     <div className="space-y-4">
                         <div
@@ -107,23 +180,13 @@ export const SkiltrakChecklistDetail = ({
                                         Signed By
                                     </div>
                                     <div className={colors.text}>
-                                        {getSkiltrakCourseChecklist?.data
-                                            ?.document?.signers?.[0]?.user
-                                            ?.name || '---'}
+                                        {signer?.user?.name || industryName}
                                     </div>
                                 </div>
-                                {/* <div>
-                                    <div className="text-xs text-slate-600 mb-1">
-                                        Date
-                                    </div>
-                                    <div className={colors.text}>
-                                        {'checklist.signedDate'}
-                                    </div>
-                                </div> */}
                             </div>
                         </div>
 
-                        {getSkiltrakCourseChecklist?.data?.file && (
+                        {file && (
                             <div className="mt-4 p-5 bg-gradient-to-br from-slate-50 to-white rounded-xl border-2 border-slate-200 hover:border-[#044866]/30 hover:shadow-md transition-all group">
                                 <div className="flex items-center justify-between gap-4 flex-wrap">
                                     <div className="flex items-center gap-4 flex-1 min-w-0">
@@ -132,15 +195,11 @@ export const SkiltrakChecklistDetail = ({
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="text-sm text-slate-900 truncate mb-1">
-                                                {ellipsisText(
-                                                    getSkiltrakCourseChecklist
-                                                        ?.data?.file?.file,
-                                                    35
-                                                )}
+                                                {ellipsisText(file, 35)}
                                             </div>
                                             <div className="flex items-center gap-2 text-xs text-slate-500">
-                                                <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded">
-                                                    PDF
+                                                <span className="px-2 py-0.5 uppercase bg-red-100 text-red-700 rounded">
+                                                    {extension}
                                                 </span>
                                                 <span>
                                                     Available for review
@@ -150,38 +209,18 @@ export const SkiltrakChecklistDetail = ({
                                     </div>
                                     <div className="flex gap-2 flex-shrink-0">
                                         <Button
-                                            onClick={() => {
-                                                console.log(
-                                                    'Saad',
-                                                    getSkiltrakCourseChecklist
-                                                        ?.data?.file?.file
+                                            onClick={() =>
+                                                handleViewFile(
+                                                    file,
+                                                    'SkilTrak Facility Checklist'
                                                 )
-                                                onFileClicked({
-                                                    file: getSkiltrakCourseChecklist
-                                                        ?.data?.file?.file,
-                                                    extension:
-                                                        getSkiltrakCourseChecklist
-                                                            ?.data?.file?.file
-                                                            ? getSkiltrakCourseChecklist.data?.file?.file
-                                                                  ?.split('.')
-                                                                  ?.pop()
-                                                                  ?.split(
-                                                                      '?'
-                                                                  )[0]
-                                                            : undefined,
-                                                    type: 'all',
-                                                })
-                                            }}
+                                            }
                                             outline
                                             variant="primaryNew"
                                         >
                                             <ExternalLink className="w-3.5 h-3.5" />
                                             View
                                         </Button>
-                                        {/* <Button variant="primaryNew">
-                                    <Download className="w-3.5 h-3.5" />
-                                    Download
-                                </Button> */}
                                     </div>
                                 </div>
                             </div>

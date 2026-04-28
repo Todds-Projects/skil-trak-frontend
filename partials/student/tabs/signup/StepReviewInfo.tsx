@@ -11,16 +11,14 @@ import {
 import { UserRoles } from '@constants'
 import { useNotification } from '@hooks'
 import { InfoboxCard } from '@partials/common'
-import { PackageView } from '@partials/rto/components'
 import { AuthApi, RtoApi, usePayAsNewUserMutation } from '@queries'
 import { Elements } from '@stripe/react-stripe-js'
 import { loadStripe } from '@stripe/stripe-js'
-import { OptionType, RtoFormData, StudentFormType } from '@types'
+import { OptionType, StudentFormType } from '@types'
 import { AuthUtils, SignUpUtils } from '@utils'
-import moment from 'moment'
 import { useRouter } from 'next/router'
 import { ReactElement, useEffect, useState } from 'react'
-import { uuid } from 'uuidv4'
+import { v4 as uuid } from 'uuid'
 
 const stripePromise = loadStripe(
     process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
@@ -46,11 +44,16 @@ export const StepReviewInfo = () => {
     const onCancel = () => {
         setModal(null)
     }
+
+    const sectorResponse = AuthApi.useSectorsByRto(Number(id), {
+        skip: !id,
+    })
+
     // rtos/id
     const onEditData = () => {
         SignUpUtils.setEditingMode(true)
         // navigate to form
-        router.push({ query: { step: 'account-info' } })
+        router.push({ query: { ...router.query, step: 'account-info' } })
     }
 
     const onSubmitData = () => {
@@ -59,7 +62,7 @@ export const StepReviewInfo = () => {
 
         // set-up account type from here
         if (!data?.allowStudentSelfPayment || !(formData?.rtoInfo !== '')) {
-            router.push({ query: { step: 'requested' } })
+            router.push({ query: { ...router.query, step: 'requested' } })
         }
     }
 
@@ -144,7 +147,7 @@ export const StepReviewInfo = () => {
         }
         if (registerResult.isError) {
             SignUpUtils.setEditingMode(true)
-            router.push({ query: { step: 'account-info' } })
+            router.push({ query: { ...router.query, step: 'account-info' } })
         }
     }, [registerResult])
 
@@ -194,6 +197,21 @@ export const StepReviewInfo = () => {
         )
     }
 
+    // Map course IDs to full course objects using sectorResponse data
+    const mappedCourses =
+        sectorResponse?.data
+            ?.filter(
+                (course: any) =>
+                    formData?.courses?.includes(course?.id) ||
+                    formData?.courses?.some(
+                        (c: any) => (c?.value || c) === course?.id
+                    )
+            )
+            ?.map((course: any) => ({
+                label: course?.title,
+                value: course?.id,
+            })) || []
+
     return (
         <>
             {modal && modal}
@@ -211,7 +229,7 @@ export const StepReviewInfo = () => {
             ) : isLoading ? (
                 <LoadingAnimation />
             ) : (
-                <div className="max-w-screen-xl mx-auto mt-4 px-2 xl:px-0">
+                <div className="max-w-7xl mx-auto mt-4 px-2 xl:px-0">
                     <div>
                         <p className="font-semibold text-lg">
                             Please Review Your Information
@@ -226,7 +244,7 @@ export const StepReviewInfo = () => {
                         <div className="w-full pb-10 lg:pr-10">
                             <div className="">
                                 {/* RTO Information */}
-                                <div className="flex-grow">
+                                <div className="grow">
                                     <div className="border-b  border-secondary-dark mt-8">
                                         <Typography
                                             variant={'xs'}
@@ -280,7 +298,7 @@ export const StepReviewInfo = () => {
                                 </div>
 
                                 {/* Profile Information */}
-                                <div className="flex-grow">
+                                <div className="grow">
                                     <div className="border-b  border-secondary-dark mt-8">
                                         <Typography
                                             variant={'xs'}
@@ -348,20 +366,20 @@ export const StepReviewInfo = () => {
                                                         (
                                                             sector: OptionType
                                                         ) => (
-                                                            <InfoboxCard>
-                                                                <div
-                                                                    className=""
-                                                                    key={Number(
-                                                                        sector.value
-                                                                    )}
-                                                                >
+                                                            <InfoboxCard
+                                                                key={Number(
+                                                                    sector?.value ||
+                                                                        sector
+                                                                )}
+                                                            >
+                                                                <div className="">
                                                                     <Typography
                                                                         variant={
                                                                             'label'
                                                                         }
                                                                     >
                                                                         {
-                                                                            sector.label
+                                                                            sector?.label
                                                                         }
                                                                     </Typography>
                                                                 </div>
@@ -370,42 +388,43 @@ export const StepReviewInfo = () => {
                                                     )}
                                                 </div>
                                             </Card>
-                                            <Card>
-                                                <div className="mb-2">
-                                                    <Typography
-                                                        variant={'xs'}
-                                                        color={'text-gray-500'}
-                                                    >
-                                                        Course(s)
-                                                    </Typography>
-                                                </div>
-                                                <div className="flex flex-col gap-y-1">
-                                                    {formData?.courses?.map(
-                                                        (
-                                                            course: OptionType
-                                                        ) => (
-                                                            <InfoboxCard>
-                                                                <div
-                                                                    className=""
+                                            {mappedCourses?.length > 0 && (
+                                                <Card>
+                                                    <div className="mb-2">
+                                                        <Typography
+                                                            variant={'xs'}
+                                                            color={
+                                                                'text-gray-500'
+                                                            }
+                                                        >
+                                                            Course(s)
+                                                        </Typography>
+                                                    </div>
+                                                    <div className="flex flex-col gap-y-1">
+                                                        {mappedCourses?.map(
+                                                            (course: any) => (
+                                                                <InfoboxCard
                                                                     key={Number(
                                                                         course.value
                                                                     )}
                                                                 >
-                                                                    <Typography
-                                                                        variant={
-                                                                            'label'
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            course.label
-                                                                        }
-                                                                    </Typography>
-                                                                </div>
-                                                            </InfoboxCard>
-                                                        )
-                                                    )}
-                                                </div>
-                                            </Card>
+                                                                    <div className="">
+                                                                        <Typography
+                                                                            variant={
+                                                                                'label'
+                                                                            }
+                                                                        >
+                                                                            {
+                                                                                course?.label
+                                                                            }
+                                                                        </Typography>
+                                                                    </div>
+                                                                </InfoboxCard>
+                                                            )
+                                                        )}
+                                                    </div>
+                                                </Card>
+                                            )}
                                         </div>
                                     </>
                                 ) : (

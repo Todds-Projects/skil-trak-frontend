@@ -269,8 +269,8 @@ export const StudentProfileForm = ({
                 isInternational
                     ? 'international'
                     : isInternational === false
-                    ? 'domestic'
-                    : ''
+                      ? 'domestic'
+                      : ''
             )
             setSelectedRto(profile?.data?.rto?.id)
             setSelectedAge(profile?.data?.age)
@@ -413,10 +413,14 @@ export const StudentProfileForm = ({
                                         name={'gender'}
                                         label={'Gender'}
                                         options={[
-                                            { label: 'Male', value: 'M' },
+                                            { label: 'Male', value: 'Male' },
                                             {
                                                 label: 'Female',
-                                                value: 'F',
+                                                value: 'Female',
+                                            },
+                                            {
+                                                label: 'Other',
+                                                value: 'Other',
                                             },
                                         ]}
                                     />
@@ -752,12 +756,7 @@ export const StudentProfileForm = ({
                                                                 state
                                                             )
                                                         }
-                                                    } catch (error) {
-                                                        console.error(
-                                                            'Error fetching postal code:',
-                                                            error
-                                                        )
-                                                    }
+                                                    } catch (error) {}
                                                 }
                                             }}
                                         />

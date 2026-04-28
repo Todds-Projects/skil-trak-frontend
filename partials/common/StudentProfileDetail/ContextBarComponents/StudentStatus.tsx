@@ -1,12 +1,16 @@
-import { ShowErrorNotifications, Typography } from '@components'
+import {
+    OutsideClickHandler,
+    ShowErrorNotifications,
+    Typography,
+} from '@components'
 import { UserRoles } from '@constants'
 import { useNotification } from '@hooks'
 import { SubAdminApi } from '@queries'
 import { StudentStatusEnum } from '@types'
 import { getUserCredentials } from '@utils'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { IoIosArrowDown } from 'react-icons/io'
-import OutsideClickHandler from 'react-outside-click-handler'
+
 import { PuffLoader } from 'react-spinners'
 
 export const StudentStatus = ({

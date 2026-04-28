@@ -38,6 +38,26 @@ export const TextTypeQuestions = ({
         refetchOnMountOrArgChange: true,
         skip: role !== UserRoles.STUDENT,
     })
+
+    useEffect(() => {
+        const address =
+            student?.data?.addressLine1 || studentProfile?.data?.addressLine1
+        const zip = student?.data?.zipCode || studentProfile?.data?.zipCode
+
+        if (address) {
+            formMethods.setValue('suburb', address, {
+                shouldValidate: true,
+                shouldDirty: true,
+            })
+        }
+        if (zip) {
+            formMethods.setValue('zip', zip, {
+                shouldValidate: true,
+                shouldDirty: true,
+            })
+        }
+    }, [student?.data, studentProfile?.data])
+
     const getDateAfterDays = (daysAhead: number) => {
         const date = new Date()
         date.setDate(date.getDate() + daysAhead)
@@ -77,10 +97,11 @@ export const TextTypeQuestions = ({
                                 : 'lg:grid-cols-1'
                         }  gap-3`}
                     >
-                        {ques?.inputValues?.map((inp: any) => {
+                        {ques?.inputValues?.map((inp: any, i: number) => {
                             return inp?.name === 'suburb' ||
                                 inp?.name === 'zip' ? (
                                 <TextInput
+                                    key={i}
                                     name={inp?.name}
                                     label={inp?.label}
                                     placeholder={inp?.placeholder}
@@ -123,7 +144,11 @@ export const TextTypeQuestions = ({
                                                                             ) {
                                                                                 formMethods.setValue(
                                                                                     'zip',
-                                                                                    component.long_name
+                                                                                    component.long_name,
+                                                                                    {
+                                                                                        shouldValidate: true,
+                                                                                        shouldDirty: true,
+                                                                                    }
                                                                                 )
 
                                                                                 break
@@ -132,32 +157,38 @@ export const TextTypeQuestions = ({
                                                                     }
                                                                 )
                                                                 .catch(
-                                                                    (error) => {
-                                                                        console.error(
-                                                                            {
-                                                                                error,
-                                                                            }
-                                                                        )
-                                                                    }
+                                                                    (
+                                                                        error
+                                                                    ) => {}
                                                                 )
                                                         }
                                                     )
                                                     .catch(console.error)
                                             }
                                         }
+
+                                        formMethods.setValue(
+                                            inp?.name,
+                                            e?.target?.value,
+                                            {
+                                                shouldValidate: true,
+                                                shouldDirty: true,
+                                            }
+                                        )
                                     }}
                                     defaultValue={
                                         inp.name === 'suburb'
                                             ? student?.data?.addressLine1 ||
                                               studentProfile?.data?.addressLine1
                                             : inp.name === 'zip'
-                                            ? student?.data?.zipCode ||
-                                              studentProfile?.data?.zipCode
-                                            : ''
+                                              ? student?.data?.zipCode ||
+                                                studentProfile?.data?.zipCode
+                                              : ''
                                     }
                                 />
                             ) : inp.type === 'date' ? (
                                 <TextInput
+                                    key={i}
                                     name={inp?.name}
                                     label={inp?.label}
                                     placeholder={inp?.placeholder}
@@ -167,6 +198,7 @@ export const TextTypeQuestions = ({
                                 />
                             ) : (
                                 <TextInput
+                                    key={i}
                                     name={inp?.name}
                                     label={inp?.label}
                                     placeholder={inp?.placeholder}
@@ -209,7 +241,11 @@ export const TextTypeQuestions = ({
                                                                             ) {
                                                                                 formMethods.setValue(
                                                                                     'zip',
-                                                                                    component.long_name
+                                                                                    component.long_name,
+                                                                                    {
+                                                                                        shouldValidate: true,
+                                                                                        shouldDirty: true,
+                                                                                    }
                                                                                 )
 
                                                                                 break
@@ -231,6 +267,15 @@ export const TextTypeQuestions = ({
                                                     .catch(console.error)
                                             }
                                         }
+
+                                        formMethods.setValue(
+                                            inp?.name,
+                                            e?.target?.value,
+                                            {
+                                                shouldValidate: true,
+                                                shouldDirty: true,
+                                            }
+                                        )
                                     }}
                                 />
                             )
@@ -238,9 +283,6 @@ export const TextTypeQuestions = ({
                     </div>
                 ) : null}
             </div>
-            {textTypeLength % 2 === 1 && index === textTypeLength - 1 ? (
-                <div />
-            ) : null}
         </>
     )
 }

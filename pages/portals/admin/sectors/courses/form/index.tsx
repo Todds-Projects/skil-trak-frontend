@@ -4,7 +4,6 @@ import {
     BackButton,
     Card,
     ShowErrorNotifications,
-    draftToHtmlText,
 } from '@components'
 import { PageHeading } from '@components/headings'
 import { useAlert, useNavbar } from '@hooks'
@@ -31,10 +30,10 @@ const CourseAddPage: NextPageWithLayout = () => {
     }, [])
 
     const onSubmit = async (values: any) => {
-        const requirements = draftToHtmlText(values?.requirements)
+        // const requirements = draftToHtmlText(values?.requirements)
         const body = {
             ...values,
-            requirements,
+            // requirements,
         }
         await add(body)
     }
@@ -64,8 +63,6 @@ const CourseAddPage: NextPageWithLayout = () => {
                     <CourseForm
                         result={addResult}
                         onSubmit={onSubmit}
-                        requirementFile={requirementFile}
-                        setRequirementFile={setRequirementFile}
                     />
                 </Card>
             </div>

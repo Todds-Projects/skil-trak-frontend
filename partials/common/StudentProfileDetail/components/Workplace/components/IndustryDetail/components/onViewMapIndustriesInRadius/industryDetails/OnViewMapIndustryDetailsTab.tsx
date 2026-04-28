@@ -3,15 +3,10 @@ import {
     LoadingAnimation,
     NoData,
     ShowErrorNotifications,
-    useIsRestricted
+    useIsRestricted,
 } from '@components'
 import { SubAdminApi, useAddExistingIndustriesMutation } from '@queries'
-import {
-    CheckCircle2,
-    MapPin,
-    Phone,
-    Sparkles
-} from 'lucide-react'
+import { CheckCircle2, MapPin, Phone, Sparkles } from 'lucide-react'
 import { ReactElement, useEffect, useState } from 'react'
 import { IoDocumentTextOutline } from 'react-icons/io5'
 
@@ -34,6 +29,7 @@ import {
 } from '../../../../../modals'
 import { CallStatus } from './CallStatus'
 import { OnViewMapCallAnswer } from './OnViewMapCallAnswer'
+import moment from 'moment'
 
 export const OnViewMapIndustryDetailsTab = ({
     selectedBox,
@@ -94,7 +90,7 @@ export const OnViewMapIndustryDetailsTab = ({
                 industryUserId={industryDetails?.data?.user?.id}
                 industryUserName={industryDetails?.data?.user?.name}
                 industryCapacity={industryDetails?.data?.studentCapacity}
-                industryId={selectedBox?.id}
+                industryId={selectedBox?.activeBranch?.id || selectedBox?.id}
                 workplaceId={workplaceId}
                 onCancel={(cancel?: boolean) => {
                     onModalCancelClicked()
@@ -102,6 +98,11 @@ export const OnViewMapIndustryDetailsTab = ({
                         onCancel()
                     }
                 }}
+                type={
+                    selectedBox?.activeBranch?.id && selectedBox?.isBranch
+                        ? 'branch'
+                        : ''
+                }
             />
         )
     }
@@ -221,8 +222,8 @@ export const OnViewMapIndustryDetailsTab = ({
                                 className={`h-8 w-8 rounded-lg flex items-center justify-center shadow-sm ${
                                     // industry.contacted
                                     true
-                                        ? 'bg-gradient-to-br from-emerald-500 to-emerald-600'
-                                        : 'bg-gradient-to-br from-[#044866] to-[#0D5468]'
+                                        ? 'bg-linear-to-br from-emerald-500 to-emerald-600'
+                                        : 'bg-linear-to-br from-[#044866] to-[#0D5468]'
                                 }`}
                             >
                                 {true ? (
@@ -245,11 +246,14 @@ export const OnViewMapIndustryDetailsTab = ({
                                 >
                                     {industryDetails?.data?.user?.name ?? 'NA'}
                                 </h3>
-                                {industryDetails?.data?.user?.emails?.length >
-                                    0 && (
+                                {industryDetails?.data?.emails?.length > 0 && (
                                     <div className="flex items-center gap-x-2 text-xs font-medium text-indigo-600 bg-indigo-100 border border-indigo-200 rounded-full px-3 py-1.5 mt-1 w-fit">
                                         <div className="w-2 h-2 rounded-full bg-indigo-600" />
                                         <span>Email Sent</span>
+                                        {moment(
+                                            industryDetails?.data?.emails?.[0]
+                                                ?.updatedAt
+                                        ).format('DD MMM YYYY, hh:mm A')}
                                     </div>
                                 )}
                                 <CallStatus
@@ -306,7 +310,7 @@ export const OnViewMapIndustryDetailsTab = ({
                     {/* Call */}
                     {call && (
                         <div className="cursor-not-allowed">
-                            <div className="h-[1px] mt-4 mb-1 w-full bg-gray-300" />
+                            <div className="h-px mt-4 mb-1 w-full bg-gray-300" />
                             <div className="bg-gray-50 p-3 rounded-lg">
                                 <div className="flex items-center gap-2 mb-2">
                                     <Phone className="h-3 w-3 text-emerald-600" />

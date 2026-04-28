@@ -1,4 +1,5 @@
 import { ReactElement, ReactNode, useEffect, useRef } from 'react'
+import { PiHeadsetBold, PiMicrosoftTeamsLogo } from 'react-icons/pi'
 
 // components
 import {
@@ -138,6 +139,7 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
             router.events.off('routeChangeComplete', handleRouteChange)
         }
     }, [router])
+
     const checkIsHod = subadmin?.data?.departmentMember?.isHod
 
     const routesData: RouteNavLink[] = [
@@ -181,6 +183,24 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
             visible: checkIsHod,
         },
         {
+            text: 'Marketing',
+            path: getRoutePath('/marketing'),
+            Icon: FaUsers,
+            visible: role === UserRoles.ADMIN,
+        },
+        {
+            text: 'Observers',
+            path: getRoutePath('/rto-observer'),
+            Icon: TbEyeSearch,
+            visible: role === UserRoles.ADMIN,
+        },
+        {
+            text: 'Permissions',
+            path: getRoutePath('/permissions'),
+            Icon: RiShieldUserFill,
+            visible: role === UserRoles.ADMIN,
+        },
+        {
             type: 'divider',
         },
         {
@@ -193,12 +213,18 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
             Icon: TbClockCheck,
             visible: checkIsHod,
         },
-        // {
-        //     text: 'Premium Features',
-        //     path: getRoutePath('/premium-features'),
-        //     Icon: IoDiamond,
-        //     visible: checkIsHod,
-        // },
+        {
+            text: 'Teams',
+            path: getRoutePath('/teams'),
+            Icon: PiMicrosoftTeamsLogo,
+            // visible: checkIsHod,
+        },
+        {
+            text: 'Support Tickets',
+            path: getRoutePath('/support-tickets?tab=active'),
+            Icon: PiMicrosoftTeamsLogo,
+            // visible: checkIsHod,
+        },
         {
             text: 'Talent Pool',
             path: getRoutePath('/talent-pool?tab=all'),
@@ -227,6 +253,12 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
             visible: subadmin?.data?.allowIndustryListing,
         },
         {
+            text: 'Industry Forecast',
+            path: getRoutePath('/industry-readiness?tab=forecast'),
+            Icon: MdFindInPage,
+            visible: subadmin?.data?.allowIndustryListing,
+        },
+        {
             text: 'Rto Listing',
             path: getRoutePath('/rto-listing?tab=all&page=1&pageSize=50'),
             Icon: MdFindInPage,
@@ -241,6 +273,11 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
             text: 'Sectors',
             path: getRoutePath('/sectors?tab=sectors&page=1&pageSize=50'),
             Icon: FaClipboardList,
+        },
+        {
+            text: 'Sector Documents',
+            path: getRoutePath('/sector-documents'),
+            Icon: HiOutlineDocumentText,
         },
         {
             text: 'Countries & States',
@@ -328,11 +365,6 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
             Icon: MdHistory,
         },
         {
-            text: 'Rto Observer',
-            path: getRoutePath('/rto-observer'),
-            Icon: TbEyeSearch,
-        },
-        {
             type: 'divider',
         },
         {
@@ -349,6 +381,16 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
             path: getRoutePath('/e-mails?tab=all'),
             Icon: MdEmail,
         },
+        {
+            text: 'AI Calls',
+            path: getRoutePath('/call-management'),
+            Icon: PiHeadsetBold,
+        },
+        // {
+        //     text: 'AI Voice Calls',
+        //     path: getRoutePath('/ai-voice-calls'),
+        //     Icon: RiVoiceRecognitionLine,
+        // },
         {
             text: 'Notes Templates',
             path: getRoutePath('/note-template?tab=statusCheckLabelNotes'),
@@ -395,12 +437,13 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
                 <div className="flex w-full h-screen overflow-hidden bg-layout">
                     <SideBar portalType={UserRoles.ADMIN} routes={routes} />
                     {/* <div className="flex-grow flex flex-col justify-between"> */}
-                    <div className="flex-grow w-[calc(100vh-224px)]  justify-between">
+                    <div className="grow w-[calc(100vh-224px)]  justify-between">
                         <div className="border-b border-gray-200 bg-white">
                             <AdminNavbar />
                         </div>
                         <div className="flex h-full bg-[#F8FAFC]">
                             <div
+                                id="main-content-scroll"
                                 className={`h-full overflow-scroll remove-scrollbar w-full relative`}
                                 ref={childrenRef}
                             >

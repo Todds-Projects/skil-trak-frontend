@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import {
     Appointment,
     AppointmentAvailableSlots,
@@ -66,7 +66,7 @@ export const appointmentsEndpoints = (
             url: `${PREFIX}/cancel/${id}`,
             method: 'PATCH',
         }),
-        invalidatesTags: ['Appointments'],
+        invalidatesTags: ['Appointments', 'RTOAppointment'],
     }),
     addNoteOnAppointment: builder.mutation<Appointment, any>({
         query: (body) => ({
@@ -136,5 +136,34 @@ export const appointmentsEndpoints = (
             body,
         }),
         invalidatesTags: ['Appointments', 'SubAdminStudents'],
+    }),
+    addScheduleOnAppointmentStatus: builder.mutation<any, any>({
+        query: ({ body, params }) => ({
+            url: `students/workplace-requests/appointment/schedule-add`,
+            method: 'POST',
+            body,
+            params,
+        }),
+        invalidatesTags: ['Appointments'],
+    }),
+    getAppointmentCompletionStatus: builder.query<any, any>({
+        query: (params) => ({
+            url: `appointments/get/v2/for-student`,
+            params,
+        }),
+        providesTags: ['Appointments', 'SubAdminStudents'],
+    }),
+    getStudentAgreementAndScheduleStatus: builder.query<any, void>({
+        query: () => ({
+            url: `students/get/schedule-validation`,
+        }),
+        providesTags: ['Appointments', 'SubAdminStudents'],
+    }),
+    getAppointmentCompletionStatusIndustry: builder.query<any, any>({
+        query: (params) => ({
+            url: `appointments/get/v2/for-industry`,
+            params,
+        }),
+        providesTags: ['Appointments', 'SubAdminStudents'],
     }),
 })

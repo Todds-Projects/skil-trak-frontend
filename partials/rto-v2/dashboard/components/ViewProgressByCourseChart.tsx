@@ -19,9 +19,14 @@ export const ViewProgressByCourseChart = ({
     showBullets?: boolean
 }) => {
     const { data, isLoading, isError, isSuccess } =
-        RtoApi.Rto.useRtoProgressByCourse({
-            courseId: selectedCourse,
-        })
+        RtoApi.Rto.useRtoProgressByCourse(
+            {
+                courseId: selectedCourse,
+            },
+            {
+                skip: !selectedCourse,
+            }
+        )
 
     const COLORS: { [key: string]: string } = {
         'Total Students': '#0ea5e9',
@@ -57,12 +62,12 @@ export const ViewProgressByCourseChart = ({
 
     return (
         <div className="w-full max-w-4xl mx-auto space-y-2.5">
-            <div className="w-full h-[20rem] bg-white rounded-lg p-4 shadow-sm">
+            <div className="w-full h-80 bg-white rounded-lg p-4 shadow-sm">
                 {isError && <NoData isError text={'Something went wrong!'} />}
                 {isLoading ? (
                     <LoadingAnimation size={40} />
                 ) : isSuccess && data ? (
-                    <ResponsiveContainer width="100%" height="100%">
+                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                         <BarChart
                             data={initialData}
                             margin={{

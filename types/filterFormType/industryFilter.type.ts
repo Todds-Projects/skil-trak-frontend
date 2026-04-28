@@ -4,6 +4,7 @@ export interface AdminIndustryFormFilter {
     name: string
     email: string
     phone: string
+    placementReady: string
     abn: string
     status: UserStatus
     address: string
@@ -13,6 +14,7 @@ export interface AdminIndustryFormFilter {
     suburb: string
     isPartner: boolean
     wpType: number
+    favoriteBy: number
     isHiring: boolean | undefined
     isSnoozed: boolean | undefined
     feature: any

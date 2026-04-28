@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 
 import {
     Course,
@@ -194,6 +194,7 @@ export const industryEndpoints = (
             'RequestToAddCourse',
             'SubAdminCourses',
             'Industries',
+            'RTOIndustries',
         ],
     }),
 
@@ -231,5 +232,31 @@ export const industryEndpoints = (
             method: 'DELETE',
         }),
         invalidatesTags: ['Industry-Course-Program'],
+    }),
+
+    // /update/onboarding/:id
+    onBoardingSubmission: builder.mutation<any, any>({
+        query: ({ id, body }) => ({
+            url: `industries/update/onboarding/${id}`,
+            method: 'PATCH',
+            body,
+        }),
+        invalidatesTags: ['Industries'],
+    }),
+
+    //
+    industryWaitingStudents: builder.query<any, any>({
+        query: ({ params, industryId }) => ({
+            url: `industries/${industryId}/waiting-for-student-list`,
+            params,
+        }),
+        providesTags: ['Industries'],
+    }),
+    providedWorkplaceStudentsList: builder.query<any, any>({
+        query: ({ params, industryId, sectorId }) => ({
+            url: `industries/${industryId}/sector/${sectorId}/student-provided-workplace/students-list`,
+            params,
+        }),
+        providesTags: ['Industries'],
     }),
 })

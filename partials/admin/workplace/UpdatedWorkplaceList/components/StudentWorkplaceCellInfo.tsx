@@ -9,13 +9,19 @@ import { FiPhoneOff } from 'react-icons/fi'
 import { LuFlagTriangleRight } from 'react-icons/lu'
 import { MdSnooze } from 'react-icons/md'
 
-export const StudentWorkplaceCellInfo = ({ student }: { student: Student }) => {
+export const StudentWorkplaceCellInfo = ({
+    student,
+    wpId,
+}: {
+    student: Student
+    wpId?: number
+}) => {
     const router = useRouter()
     return (
         <div>
             <div className="flex items-center gap-x-2">
                 <Typography variant="muted" color="text-gray-700">
-                    {student?.studentId ?? 'N/A'}
+                    {ellipsisText(student?.studentId, 8) ?? 'N/A'}
                 </Typography>
                 {student?.nonContactable && (
                     <div className="group relative bg-red-600 p-1 rounded-full flex items-center justify-center">
@@ -52,7 +58,12 @@ export const StudentWorkplaceCellInfo = ({ student }: { student: Student }) => {
                 {student?.isSnoozed ? (
                     <div className="w-5 h-5 flex items-center justify-center rounded relative group">
                         <MdSnooze size={20} className="text-red-500" />
-                        <Tooltip>Snoozed Student</Tooltip>
+                        <Tooltip>
+                            Snoozed Student
+                            {student?.snoozedBy?.name
+                                ? ` • Snoozed By: ${student.snoozedBy.name}`
+                                : ''}
+                        </Tooltip>
                     </div>
                 ) : null}
             </div>
@@ -60,18 +71,14 @@ export const StudentWorkplaceCellInfo = ({ student }: { student: Student }) => {
                 {student?.addressLine1 ?? 'N/A'}
             </Typography>
             <Link
-                legacyBehavior
-                href={`/portals/admin/student/${student?.id}/detail`}
+                href={`/portals/admin/workplaces/${wpId}/${student?.id}`}
                 className="text-blue-500 text-xs"
+                onClick={() => {
+                    setLink('student', router)
+                }}
             >
-                <a
-                    onClick={() => {
-                        setLink('student', router)
-                    }}
-                >
-                    {' '}
-                    View Details
-                </a>
+                {' '}
+                View Details
             </Link>
         </div>
     )

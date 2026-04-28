@@ -8,10 +8,8 @@ import {
     TableChildrenProps,
     TableSkeleton,
     TechnicalError,
-    TruncatedTextWithTooltip,
     Typography,
 } from '@components'
-import { PageHeading } from '@components/headings'
 import { ColumnDef } from '@tanstack/react-table'
 import { FaEdit, FaEye } from 'react-icons/fa'
 
@@ -189,10 +187,13 @@ export const ActiveSubAdmin = () => {
             cell: (info) => <RtoCell subAdmin={info.row.original} />,
         },
         {
-            accessorKey: 'studentCount',
-            header: () => <span>Students</span>,
+            accessorKey: 'totalIndustries',
+            header: () => <span>Total Industries</span>,
         },
-
+        {
+            accessorKey: 'placementReadyIndustries',
+            header: () => <span>Placement Ready</span>,
+        },
         {
             accessorKey: 'createdBy.role',
             header: () => <span>Created By</span>,
@@ -290,11 +291,6 @@ export const ActiveSubAdmin = () => {
             {modal}
             {passwordModal}
             <div className="flex flex-col gap-y-4 mb-32">
-                <PageHeading
-                    title={'Active Sub Admin'}
-                    subtitle={'List of Active Sub Admin'}
-                />
-
                 <Card noPadding>
                     {isError && <TechnicalError />}
                     {isLoading || isFetching ? (

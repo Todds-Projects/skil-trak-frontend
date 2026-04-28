@@ -6,8 +6,10 @@ import {
     EmptyData,
     LoadingAnimation,
     StudentExpiryDaysLeft,
+    StudentJobId,
     Table,
     TableAction,
+    TableActionOption,
     TableChildrenProps,
     TechnicalError,
     Typography,
@@ -32,6 +34,7 @@ import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
 import { MdBlock, MdPriorityHigh } from 'react-icons/md'
 import { RiLockPasswordFill } from 'react-icons/ri'
+import { Phone } from 'lucide-react'
 import { SectorCell, StudentCellInfo, StudentIndustries } from './components'
 import { AdminStudentModalType, getAdminStudentsModal } from './modals'
 
@@ -95,19 +98,30 @@ export const ApprovedStudent = () => {
             { refetchOnMountOrArgChange: 30 }
         )
 
-    const tableActionOptions = (student: any) => {
+    const tableActionOptions = (
+        student: Student
+    ): TableActionOption<Student>[] => {
         return [
             {
                 text: 'View',
-                onClick: (student: any) => {
+                onClick: (student) => {
                     router.push(`/portals/admin/student/${student?.id}/detail`)
                     setLink('student', router)
                 },
                 Icon: FaEye,
             },
+            // {
+            //     text: 'View Old Profile',
+            //     onClick: (student: Student) => {
+            //         router.push(
+            //             `/portals/admin/student/${student?.id}/old-profile`
+            //         )
+            //     },
+            //     Icon: FaEye,
+            // },
             {
                 text: 'Edit',
-                onClick: (student: Student) => {
+                onClick: (student) => {
                     router.push(
                         `/portals/admin/student/edit-student/${student?.id}`
                     )
@@ -115,8 +129,15 @@ export const ApprovedStudent = () => {
                 Icon: FaEdit,
             },
             {
+                text: 'AI Voice Call',
+                onClick: (student) => {
+                    handleOpenModal(AdminStudentModalType.AI_CALL, student)
+                },
+                Icon: () => <Phone className="w-3 h-3" />,
+            },
+            {
                 text: 'Change Status',
-                onClick: (student: Student) => {
+                onClick: (student) => {
                     // onChangeStatus(student)
                     handleOpenModal(
                         AdminStudentModalType.CHANGE_STATUS,
@@ -135,13 +156,12 @@ export const ApprovedStudent = () => {
             },
             {
                 text: 'View Password',
-                onClick: (student: Student) =>
-                    onViewPassword({ user: student?.user }),
+                onClick: (student) => onViewPassword({ user: student?.user }),
                 Icon: RiLockPasswordFill,
             },
             {
                 text: 'Block',
-                onClick: (student: Student) => {
+                onClick: (student) => {
                     // onBlockClicked(student)
                     handleOpenModal(AdminStudentModalType.BLOCK, student)
                 },
@@ -164,7 +184,7 @@ export const ApprovedStudent = () => {
             },
             {
                 text: 'Archive',
-                onClick: (student: Student) => {
+                onClick: (student) => {
                     // onArchiveClicked(student)
                     handleOpenModal(AdminStudentModalType.ARCHIVE, student)
                 },
@@ -175,6 +195,13 @@ export const ApprovedStudent = () => {
     }
 
     const columns: ColumnDef<Student>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId studentJobId={row.original?.studentMaskedId} />
+            ),
+        },
         {
             accessorKey: 'user.name',
             cell: (info) => (
@@ -224,13 +251,51 @@ export const ApprovedStudent = () => {
             },
         },
         {
-            accessorKey: 'expiry',
-            header: () => <span>Expiry Countdown</span>,
-            cell: (info) => (
-                <StudentExpiryDaysLeft
-                    expiryDate={info.row.original?.expiryDate}
-                />
-            ),
+            accessorKey: 'lastContactedAt',
+            header: () => <span>Last Contacted At</span>,
+            cell: (info) => {
+                const lastContactedAt = info?.row?.original?.lastContactedAt
+
+                if (!lastContactedAt)
+                    return (
+                        <Typography variant="small" color={'text-red-500'}>
+                            <span className="font-semibold whitespace-pre">
+                                Never
+                            </span>
+                        </Typography>
+                    )
+
+                const now = moment()
+                const last = moment(lastContactedAt)
+
+                const diffHours = now.diff(last, 'hours')
+                const diffDays = now.diff(last, 'days')
+
+                const isOld = diffHours > 24
+
+                return (
+                    <>
+                        <Typography
+                            variant="small"
+                            color={isOld ? 'text-red-500' : 'text-gray-600'}
+                        >
+                            <span className="font-semibold whitespace-pre">
+                                {isOld
+                                    ? `${diffDays} day${diffDays > 1 ? 's' : ''} ago`
+                                    : last.format('Do MMM YYYY')}
+                            </span>
+                        </Typography>
+
+                        {!isOld && (
+                            <Typography variant="small" color="text-gray-600">
+                                <span className="font-semibold whitespace-pre">
+                                    {last.format('hh:mm:ss a')}
+                                </span>
+                            </Typography>
+                        )}
+                    </>
+                )
+            },
         },
         {
             accessorKey: 'progress',
@@ -262,6 +327,15 @@ export const ApprovedStudent = () => {
                     </>
                 )
             },
+        },
+        {
+            accessorKey: 'expiry',
+            header: () => <span>Expiry Countdown</span>,
+            cell: (info) => (
+                <StudentExpiryDaysLeft
+                    expiryDate={info.row.original?.expiryDate}
+                />
+            ),
         },
         {
             accessorKey: 'action',
@@ -320,6 +394,17 @@ export const ApprovedStudent = () => {
                         }}
                     >
                         Block
+                    </ActionButton>
+                    <ActionButton
+                        Icon={Phone as any}
+                        onClick={() => {
+                            handleOpenModal(
+                                AdminStudentModalType.AI_CALL,
+                                student
+                            )
+                        }}
+                    >
+                        AI Call
                     </ActionButton>
                 </div>
             )

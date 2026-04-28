@@ -1,16 +1,16 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import {
     AddCommentEnum,
     AgreementFileType,
     ArchiveAssessmentType,
     AssessmentAddCommentType,
-    AssessmentCourseType,
     AssessmentEvidenceDetailType,
     AssessmentEvidenceResponse,
     AssessmentEvidenceType,
     AssessmentFinalCommentFormType,
     AssessmentSubmissionsCount,
+    Course,
     FileType,
     PaginatedResponse,
     PaginationWithSearch,
@@ -165,8 +165,19 @@ export const assessmentEvidenceEndpoints = (
         }),
         invalidatesTags: ['AssessmentEvidence', 'SubAdminStudents'],
     }),
-    studentAssessmentCourses: builder.query<AssessmentCourseType[], number>({
+    studentAssessmentCourses: builder.query<Course[], number>({
         query: (id) => `${PREFIX}/student/course/${id}`,
+        keepUnusedDataFor: 0,
+        providesTags: [
+            'AssessmentEvidence',
+            'SubAdminStudents',
+            'Agreement',
+            'SubAdminWorkplace',
+        ],
+    }),
+    studentAllCoursesList: builder.query<Course[], number>({
+        query: (id) => `${PREFIX}/student/course/${id}/data/list`,
+        keepUnusedDataFor: 0,
         providesTags: [
             'AssessmentEvidence',
             'SubAdminStudents',
@@ -209,7 +220,12 @@ export const assessmentEvidenceEndpoints = (
             method: 'POST',
             body,
         }),
-        invalidatesTags: ['AssessmentEvidence', 'SubAdminStudents'],
+        invalidatesTags: [
+            'AssessmentEvidence',
+            'StudentAssessmentEvidence',
+            'SubAdminStudents',
+            'Workplace',
+        ],
     }),
     getDocuSignStatus: builder.query<any, any>({
         query: (id) => `docusign/envelope/get-info/${id}`,

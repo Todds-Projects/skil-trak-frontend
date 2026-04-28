@@ -6,7 +6,6 @@ import { NoteTemplateForm } from '@partials'
 import {
     BackButton,
     Card,
-    draftToHtmlText,
     LoadingAnimation,
     Popup,
     ShowErrorNotifications,
@@ -28,20 +27,9 @@ const EditNoteTemplate = () => {
     const [update, updateResult] = AdminApi.NotesTemplates.updateNoteTemplate()
 
     const onSubmit = async (values: any) => {
-        let successContent = ''
-        let failureContent = ''
-        if (values?.successContent) {
-            successContent = draftToHtmlText(values?.successContent)
-        }
-        if (values?.failureContent) {
-            failureContent = draftToHtmlText(values?.failureContent)
-        }
-
         const res: any = await update({
             ...values,
             id: Number(router.query?.id),
-            successContent,
-            failureContent,
         })
 
         if (res?.data) {

@@ -2,19 +2,12 @@ import { ReactElement } from 'react'
 
 //Layouts
 import { SubAdminLayout } from '@layouts'
-import { NextPageWithLayout } from '@types'
-import { StudentProfileDetail } from '@partials/common'
+import { RtoStudentDetail } from '@partials'
+import { NextPageWithLayout, PermissionType } from '@types'
+import { withPermission } from '@components'
 
 const StudentsProfileDetail: NextPageWithLayout = () => {
-    return (
-        <div
-        // style={{
-        //     fontSize: '88%',
-        // }}
-        >
-            <StudentProfileDetail />
-        </div>
-    )
+    return <RtoStudentDetail />
 }
 StudentsProfileDetail.getLayout = (page: ReactElement) => {
     return (
@@ -24,4 +17,6 @@ StudentsProfileDetail.getLayout = (page: ReactElement) => {
     )
 }
 
-export default StudentsProfileDetail
+export default withPermission(StudentsProfileDetail, {
+    permissions: [PermissionType.CAN_VIEW_STUDENT_DETAIL],
+})

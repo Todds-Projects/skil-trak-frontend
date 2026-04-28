@@ -11,7 +11,7 @@ import {
     getStudentWorkplaceAppliedIndustry,
 } from '@utils'
 import { ReactElement, useState } from 'react'
-import { WorkplaceWorkIndustriesType } from 'redux/queryTypes'
+import { WorkplaceWorkIndustriesType } from '@redux/queryTypes'
 
 export const CaseOfficerAssignedStudent = ({
     student,
@@ -68,7 +68,7 @@ export const CaseOfficerAssignedStudent = ({
     const appliedIndustry = getStudentWorkplaceAppliedIndustry(
         updatedWorkplace?.industries as WorkplaceWorkIndustriesType[]
     )
-    const updatedAlliedIndustry = {
+    const updatedAppliedIndustry = {
         ...appliedIndustry,
         appliedDate:
             appliedIndustry?.appliedDate || updatedWorkplace?.createdAt,
@@ -86,40 +86,40 @@ export const CaseOfficerAssignedStudent = ({
 
     const WorkplaceStatus = [
         {
-            text: 'Request Sent',
-            date: updatedAlliedIndustry?.appliedDate,
+            text: 'Industry sourcing',
+            date: updatedAppliedIndustry?.appliedDate,
         },
         {
-            text: 'Coordinator Assigned',
+            text: 'Industry sourcing',
             date: appliedIndustry?.caseOfficerAssignedDate,
         },
         {
-            text: 'Interview',
-            date: updatedAlliedIndustry?.interviewDate,
+            text: 'Industry sourcing',
+            date: updatedAppliedIndustry?.interviewDate,
         },
         {
             text: 'Meeting',
-            date: updatedAlliedIndustry?.appointmentBookedDate,
+            date: updatedAppliedIndustry?.appointmentBookedDate,
         },
         {
             text: 'Awaiting Workplace Responce',
-            date: updatedAlliedIndustry?.awaitingWorkplaceResponseDate,
+            date: updatedAppliedIndustry?.awaitingWorkplaceResponseDate,
         },
         {
             text: 'Agreement and Eligibility Pending',
-            date: updatedAlliedIndustry?.awaitingAgreementSignedDate,
+            date: updatedAppliedIndustry?.awaitingAgreementSignedDate,
         },
         {
             text: 'Agreement Signed',
-            date: updatedAlliedIndustry?.AgreementSignedDate,
+            date: updatedAppliedIndustry?.AgreementSignedDate,
         },
         {
             text: 'Placement Started',
-            date: updatedAlliedIndustry?.placementStartedDate,
+            date: updatedAppliedIndustry?.placementStartedDate,
         },
         {
             text: 'Schedule Completed',
-            date: updatedAlliedIndustry?.isCompletedDate,
+            date: updatedAppliedIndustry?.isCompletedDate,
         },
     ]
 
@@ -133,12 +133,11 @@ export const CaseOfficerAssignedStudent = ({
             : false
 
     return (
-        <div className="w-[280px]">
+        <div className="w-70">
             {modal}
             {workplaceFilter ? (
                 <ProgressCell
-                    appliedIndustry={updatedAlliedIndustry}
-                    studentId={student?.id}
+                    appliedIndustry={updatedAppliedIndustry}
                     assigned={updatedWorkplace?.assignedTo || student?.subadmin}
                     step={steps > 17 ? 17 : steps < 1 ? 1 : steps}
                     studentProvidedWorkplace={
@@ -150,8 +149,7 @@ export const CaseOfficerAssignedStudent = ({
                 />
             ) : student?.workplace && student?.workplace?.length > 0 ? (
                 <ProgressCell
-                    appliedIndustry={updatedAlliedIndustry}
-                    studentId={student?.id}
+                    appliedIndustry={updatedAppliedIndustry}
                     assigned={updatedWorkplace?.assignedTo || student?.subadmin}
                     step={steps > 17 ? 17 : steps < 1 ? 1 : steps}
                     studentProvidedWorkplace={
@@ -174,7 +172,7 @@ export const CaseOfficerAssignedStudent = ({
                             ? 4
                             : studentStatus
                     }
-                    appliedIndustry={updatedAlliedIndustry}
+                    appliedIndustry={updatedAppliedIndustry}
                     studentProvidedWorkplace={
                         updatedWorkplace?.studentProvidedWorkplace ||
                         updatedWorkplace?.byExistingAbn
@@ -184,9 +182,8 @@ export const CaseOfficerAssignedStudent = ({
             ) : student?.user?.status === UserStatus.Archived ? (
                 updatedWorkplace?.assignedTo || student?.subadmin ? (
                     <ProgressCell
-                        appliedIndustry={updatedAlliedIndustry}
-                        studentId={student?.id}
-                        step={3}
+                        appliedIndustry={updatedAppliedIndustry}
+                        step={steps > 17 ? 17 : steps < 1 ? 1 : steps}
                         assigned={
                             updatedWorkplace?.assignedTo || student?.subadmin
                         }
@@ -199,8 +196,7 @@ export const CaseOfficerAssignedStudent = ({
                     />
                 ) : (
                     <ProgressCell
-                        appliedIndustry={updatedAlliedIndustry}
-                        studentId={student?.id}
+                        appliedIndustry={updatedAppliedIndustry}
                         assigned={
                             updatedWorkplace?.assignedTo || student?.subadmin
                         }
@@ -225,7 +221,7 @@ export const CaseOfficerAssignedStudent = ({
             //             ? 4
             //             : studentStatus
             //     }
-            //     appliedIndustry={updatedAlliedIndustry}
+            //     appliedIndustry={updatedAppliedIndustry}
             //     studentProvidedWorkplace={
             //         updatedWorkplace?.studentProvidedWorkplace ||
             //         updatedWorkplace?.byExistingAbn
@@ -234,9 +230,8 @@ export const CaseOfficerAssignedStudent = ({
             // />
             student?.subadmin ? (
                 <ProgressCell
-                    appliedIndustry={updatedAlliedIndustry}
-                    studentId={student?.id}
-                    step={3}
+                    appliedIndustry={updatedAppliedIndustry}
+                    step={steps > 17 ? 17 : steps < 1 ? 1 : steps}
                     assigned={updatedWorkplace?.assignedTo || student?.subadmin}
                     studentProvidedWorkplace={
                         updatedWorkplace?.studentProvidedWorkplace ||
@@ -247,8 +242,7 @@ export const CaseOfficerAssignedStudent = ({
                 />
             ) : (
                 <ProgressCell
-                    appliedIndustry={updatedAlliedIndustry}
-                    studentId={student?.id}
+                    appliedIndustry={updatedAppliedIndustry}
                     step={1}
                     assigned={updatedWorkplace?.assignedTo || student?.subadmin}
                     studentProvidedWorkplace={
@@ -259,7 +253,7 @@ export const CaseOfficerAssignedStudent = ({
                     wpCreatedAt={updatedWorkplace?.createdAt}
                 />
             )}
-            <div className="flex items-center justify-between gap-x-2 mt-1">
+            <div className="flex items-center justify-between gap-x-2 mt-1 relative z-100">
                 {secondWorkplace && checkKeysLength(secondWorkplace) ? (
                     <div
                         className="bg-indigo-300 px-2 py-0.5 rounded-md cursor-pointer"

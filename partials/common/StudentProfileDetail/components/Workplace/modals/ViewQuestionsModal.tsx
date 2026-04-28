@@ -1,19 +1,27 @@
-import { Badge, LoadingAnimation, Modal, NoData, Typography } from '@components'
 import {
-    WorkplaceAnswerEnum,
+    Badge,
+    LoadingAnimation,
+    Modal,
+    NoData,
+    Typography,
+    useWorldwideStudentDataRestriction,
+} from '@components'
+import {
     WorkplaceQuestionCard,
     workplaceQuestions,
     workplaceQuestionsKeys,
 } from '@partials/common/workplace'
 import { SubAdminApi } from '@queries'
-import moment from 'moment'
-import React, { ReactNode } from 'react'
-import { WorkplaceQuestionType } from 'redux/queryTypes'
+import { useAppSelector } from '@redux'
+import { WorkplaceQuestionType } from '@redux/queryTypes'
+import { ReactNode } from 'react'
 
 export const ViewQuestionsModal = ({
     wpId,
     onCancel,
+    rtoUserId,
 }: {
+    rtoUserId?: number
     wpId: number
     onCancel: () => void
 }) => {
@@ -23,6 +31,13 @@ export const ViewQuestionsModal = ({
             skip: !wpId,
         }
     )
+
+    const rtoUserDataId = useAppSelector(
+        (state) => state.rto.rtoDetail?.user?.id
+    )
+    const { hasPermission } = useWorldwideStudentDataRestriction({
+        userId: rtoUserDataId || rtoUserId,
+    })
 
     const WorkplaceQuestionUpdatedCard = ({
         data,
@@ -78,30 +93,43 @@ export const ViewQuestionsModal = ({
                                         <WorkplaceQuestionUpdatedCard
                                             data={data}
                                             index={i}
+                                            key={i}
                                         >
                                             <div className="flex items-center gap-x-1">
                                                 <Typography variant={'label'}>
                                                     Answer:
                                                 </Typography>
                                                 {Object.entries(suburb)?.map(
-                                                    ([key, value]: any) => (
-                                                        <div className="flex items-center gap-x-1">
-                                                            <Typography
-                                                                variant={
-                                                                    'small'
-                                                                }
-                                                                capitalize
+                                                    (
+                                                        [key, value]: any,
+                                                        ind: number
+                                                    ) => {
+                                                        return (
+                                                            <div
+                                                                key={ind}
+                                                                className="flex items-center gap-x-1"
                                                             >
-                                                                {key}:
-                                                            </Typography>
-                                                            <Badge
-                                                                text={value}
-                                                                variant={
-                                                                    'success'
-                                                                }
-                                                            />
-                                                        </div>
-                                                    )
+                                                                <Typography
+                                                                    variant={
+                                                                        'small'
+                                                                    }
+                                                                    capitalize
+                                                                >
+                                                                    {key}:
+                                                                </Typography>
+                                                                <Badge
+                                                                    text={
+                                                                        hasPermission
+                                                                            ? value
+                                                                            : '---'
+                                                                    }
+                                                                    variant={
+                                                                        'success'
+                                                                    }
+                                                                />
+                                                            </div>
+                                                        )
+                                                    }
                                                 )}
                                             </div>
                                         </WorkplaceQuestionUpdatedCard>
@@ -127,6 +155,7 @@ export const ViewQuestionsModal = ({
                                         <WorkplaceQuestionUpdatedCard
                                             data={data}
                                             index={i}
+                                            key={i}
                                         >
                                             <div className="flex items-start gap-x-3">
                                                 <Typography variant={'label'}>
@@ -175,12 +204,13 @@ export const ViewQuestionsModal = ({
                                         <WorkplaceQuestionUpdatedCard
                                             data={data}
                                             index={i}
+                                            key={i}
                                         >
                                             <div className="flex items-start gap-x-1.5">
                                                 <Typography variant={'label'}>
                                                     Answer:
                                                 </Typography>
-                                                <div className="flex-grow flex flex-wrap gap-1">
+                                                <div className="grow flex flex-wrap gap-1">
                                                     {data?.answer
                                                         ?.split(',')
                                                         ?.map(
@@ -206,6 +236,7 @@ export const ViewQuestionsModal = ({
                                     <WorkplaceQuestionUpdatedCard
                                         data={data}
                                         index={i}
+                                        key={i}
                                     />
                                 )
                             }

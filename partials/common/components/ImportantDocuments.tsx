@@ -9,7 +9,6 @@ import classNames from 'classnames'
 // query
 import { useNotification } from '@hooks'
 import { CommonApi } from '@queries'
-import jsPDF from 'jspdf'
 import Image from 'next/image'
 import { ReactElement, useState, useEffect } from 'react'
 export const ImportantDocuments = ({
@@ -54,10 +53,11 @@ export const ImportantDocuments = ({
     const plainText = contentUrl?.replace(/<[^>]+>/g, '')
 
     // pdf
-    const downloadPdf = () => {
+    const downloadPdf = async () => {
         const text = plainText
 
         // Create a new jsPDF instance
+        const { default: jsPDF } = await import('jspdf')
         const pdf = new jsPDF()
 
         const maxWidth = 180
@@ -80,11 +80,13 @@ export const ImportantDocuments = ({
 
         // Create a download link
         const link = document.createElement('a')
-        link.href = URL.createObjectURL(blob)
+        const url = URL.createObjectURL(blob)
+        link.href = url
         link.download = 'important-documents.pdf'
 
         // Simulate a click on the link to trigger the download
         link.click()
+        URL.revokeObjectURL(url)
     }
 
     const onDocumentView = (docType: string) => {
@@ -127,8 +129,8 @@ export const ImportantDocuments = ({
                                 />
                             </div>
                         ) : ['mp4', 'mkv', 'avi', 'mpeg'].includes(
-                              extension.toLowerCase()
-                          ) ? (
+                            extension.toLowerCase()
+                        ) ? (
                             <VideoPlayModal
                                 downloadUrl={document?.file}
                                 url={document?.file}

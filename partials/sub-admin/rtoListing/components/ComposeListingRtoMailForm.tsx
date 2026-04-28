@@ -1,22 +1,20 @@
 import {
     Button,
-    InputContentEditor,
-    inputEditorErrorMessage,
+    InputRichTextEditor,
+    inputRichTextEditorErrorMessage
 } from '@components'
+import { FileUpload } from '@hoc'
 import { yupResolver } from '@hookform/resolvers/yup'
-import { convertToRaw } from 'draft-js'
-import draftToHtml from 'draftjs-to-html'
+import { InputErrorMessage } from '@partials/common/MailsListing'
+import { Attachment } from '@partials/common/Notifications'
+import { useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import * as Yup from 'yup'
-import { useEffect, useState } from 'react'
-import { InputErrorMessage } from '@partials/common/MailsListing'
-import { FileUpload } from '@hoc'
-import { Attachment } from '@partials/common/Notifications'
 
 type FormValues = {
     receiver: string
     subject: string
-    body?: any
+    body: string
 }
 export const ComposeListingRtoMailForm = ({
     result,
@@ -30,14 +28,14 @@ export const ComposeListingRtoMailForm = ({
     const [attachmentFiles, setAttachmentFiles] = useState<any>([])
     const inputClasses =
         'placeholder:text-[#686868] border-b border-secondary-dark outline-none h-8 placeholder:text-[11px] px-1.5 text-[13px] text-gray-700'
-    const validationSchema = Yup.object({
+    const validationSchema = Yup.object().shape({
         receiver: Yup.string()
             .email('Invalid Email')
             .required('Must provide email'),
         subject: Yup.string().required('Must provide subject'),
-        // body: Yup.mixed().test('body', 'Must Provide Body', (value) =>
-        //     inputEditorErrorMessage(value)
-        // ),
+        body: Yup.string()
+            .ensure()
+            .test('body', 'Must Provide Body', inputRichTextEditorErrorMessage),
     })
     const methods = useForm<FormValues>({
         resolver: yupResolver(validationSchema),
@@ -98,14 +96,8 @@ export const ComposeListingRtoMailForm = ({
                         <InputErrorMessage name="subject" />
 
                         <div className="mt-2">
-                            <InputContentEditor
+                            <InputRichTextEditor
                                 name={'body'}
-                                onChange={(e: any) => {
-                                    const mail = draftToHtml(
-                                        convertToRaw(e.getCurrentContent())
-                                    )
-                                    // setMailContent(mail)
-                                }}
                                 showError={false}
                                 height="h-80"
                             />

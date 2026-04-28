@@ -9,9 +9,7 @@ import * as yup from 'yup'
 import { useNotification, useSectorsAndCoursesOptions } from '@hooks'
 import { AuthApi, CommonApi } from '@queries'
 import {
-    CourseSelectOption,
     SignUpUtils,
-    formatOptionLabel,
     isEmailValid,
     onlyAlphabets,
     onlyNumbersAcceptedInYup,
@@ -23,12 +21,13 @@ import {
     Button,
     Checkbox,
     Select,
-    SelectOption,
     TextInput,
     Typography,
 } from '@components'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { FormProvider, useForm } from 'react-hook-form'
+import { OptionType } from '@types'
+import { IndustryDetailConfirmationModal } from '../../common/FindWorkplaces/modal/IndustryDetailConfirmationModal'
 
 export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
     const router = useRouter()
@@ -40,10 +39,13 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
     const [checkEmailExists, emailCheckResult] = AuthApi.useEmailCheck()
     const [checkAbnExist, checkAbnExistResult] = AuthApi.useAbn()
 
-    // const [sectorOptions, setSectorOptions] = useState<any>([])
-    // const [selectedSector, setSelectedSector] = useState<any>(null)
-    // const [courseOptions, setCourseOptions] = useState([])
-    // const [courseLoading, setCourseLoading] = useState(false)
+    const [
+        getAbnDetails,
+        { data: abnData, isFetching: isAbnFetching, isLoading: isAbnLoading },
+    ] = CommonApi.FindWorkplace.useLazyGetAbnDetails()
+    const [showAbnDialog, setShowAbnDialog] = useState(false)
+    const [abnConfirmed, setAbnConfirmed] = useState(false)
+    const [abnError, setAbnError] = useState<any>(null)
 
     const [onSuburbClicked, setOnSuburbClicked] = useState<boolean>(true)
 
@@ -70,25 +72,14 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
         }, 300)()
     }
 
-    // const onAbnChange = (e: any) => {
-    //     _debounce(() => {
-    //         // Regex for email, only valid mail should be sent
-    //         const abn = e.target.value
-    //         if (abn) {
-    //             checkAbnExist({ abn })
-    //             setLastEnteredAbn(abn)
-    //         }
-    //     }, 300)()
-    // }
-
-    // ...
-
     const onAbnChange = (e: any) => {
         _debounce(() => {
             const abn = e.target.value
             const suburbValue = formMethods.getValues('suburb')
 
             removeEmptySpaces(formMethods, abn)
+            setAbnConfirmed(false)
+            setAbnError(null)
 
             if (abn && suburbValue) {
                 checkAbnExist({ abn, suburb: suburbValue })
@@ -97,48 +88,12 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
             }
         }, 300)()
     }
-
-    // const onSectorChanged = (sectors: any) => {
-    //     setSelectedSector(sectors)
-    //     setCourseLoading(true)
-    //     const filteredCourses = sectors?.map((selectedSector: any) => {
-    //         const sectorExisting = sectorResponse?.data?.find(
-    //             (sector: any) => sector.id === selectedSector.value
-    //         )
-    //         if (sectorExisting && sectorExisting?.courses?.length) {
-    //             return sectorExisting.courses
-    //         }
-    //     })
-
-    //     const newCourseOptions: any = []
-    //     filteredCourses.map((courseList: any) => {
-    //         if (courseList && courseList.length) {
-    //             return courseList.map((course: any) =>
-    //                 newCourseOptions.push({
-    //                     item: course,
-    //                     value: course.id,
-    //                     label: course.title,
-    //                 })
-    //             )
-    //         }
-    //     })
-
-    //     setCourseOptions(newCourseOptions)
-    //     setCourseLoading(false)
-    // }
-
     const {
-        courseLoading,
-        courseOptions,
-        courseValues,
-        onCourseChange,
         onSectorChanged,
         sectorOptions,
         selectedSector,
         setSelectedSector,
-        setCourseOptions,
         sectorLoading,
-        setSelectedCourses,
     } = useSectorsAndCoursesOptions()
 
     const validationSchema = yup.object({
@@ -162,7 +117,7 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
             .required('Must provide password'),
         confirmPassword: yup
             .string()
-            .oneOf([yup.ref('password'), null], 'Passwords must match')
+            .oneOf([yup.ref('password')], 'Passwords must match')
             .required('Must confirm entered password'),
 
         // Business Information
@@ -171,22 +126,7 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
 
         // Sector Information
         sectors: yup.array().min(1, 'Must select at least 1 sector').required(),
-        courses: yup.array().min(1, 'Must select at least 1 course').required(),
-        // country and state
-        // country: yup
-        //     .object({
-        //         label: yup.string().required('Required '),
-        //         value: yup.number().required('Required '),
-        //     })
-        //     .typeError('Must provide country')
-        //     .required('Must provide country'),
-        // region: yup
-        //     .object({
-        //         label: yup.string().required('Required '),
-        //         value: yup.number().required('Required '),
-        //     })
-        //     .typeError('Must provide country')
-        //     .required('Must provide country'),
+        // courses: yup.array().min(1, 'Must select at least 1 course').required(),
 
         // Contact Person Information
         contactPerson: yup
@@ -218,21 +158,10 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
             ),
     })
 
-    // useEffect(() => {
-    //     if (sectorResponse.data?.length) {
-    //         const options = sectorResponse.data?.map((sector: any) => ({
-    //             label: sector?.name,
-    //             value: sector?.id,
-    //         }))
-    //         setSectorOptions(options)
-    //     }
-    // }, [sectorResponse?.data])
-
     useEffect(() => {
         if (SignUpUtils.getEditingMode()) {
             const values = SignUpUtils.getValuesFromStorage()
             setStoredData(values)
-            setCourseOptions(values.courses)
         }
     }, [])
 
@@ -273,8 +202,8 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
             : {}
 
         const sectors = selectedRowData?.sector?.map((s: any) => ({
-            label: s?.name,
-            value: s?.id,
+            label: s?.name ?? s?.label,
+            value: s?.id ?? s?.value,
         }))
 
         formMethods.setValue('name', selectedRowData?.businessName || '')
@@ -301,13 +230,35 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
         }
     }, [selectedSector])
 
-    const onHandleSubmit = (values: any) => {
+    const handleConfirmABN = () => {
+        setAbnConfirmed(true)
+        setShowAbnDialog(false)
+        formMethods.handleSubmit(onHandleSubmit)()
+    }
+
+    const onHandleSubmit = async (values: any) => {
         if (!onSuburbClicked) {
             notification.error({
                 title: 'You must select on Address Dropdown',
                 description: 'You must select on Address Dropdown',
             })
-        } else if (onSuburbClicked) {
+            return
+        }
+
+        if (values.abn && values.abn.length === 11 && !abnConfirmed) {
+            try {
+                setAbnError(null)
+                await getAbnDetails(values.abn).unwrap()
+                setShowAbnDialog(true)
+                return
+            } catch (error) {
+                setAbnError(error)
+                setShowAbnDialog(true)
+                return
+            }
+        }
+
+        if (onSuburbClicked) {
             onSubmit({ ...values, suburb: values?.suburb || 'NA', state: 'NA' })
         }
     }
@@ -410,7 +361,7 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
                         Sector Information
                     </Typography>
                     <p className="text-gray-400 text-sm leading-6">
-                        Select your eligible sectors, and related courses.
+                        Select your eligible sectors.
                     </p>
                 </div>
                 <div className="flex flex-col lg:flex-row gap-x-16 border-t py-4">
@@ -432,31 +383,6 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
                                 disabled={sectorResponse.isLoading}
                                 onChange={onSectorChanged}
                                 validationIcons
-                            />
-                        </div>
-                        <div>
-                            <Select
-                                label={'Courses'}
-                                name={'courses'}
-                                value={courseValues}
-                                defaultValue={courseOptions}
-                                options={courseOptions}
-                                multi
-                                onChange={(e: SelectOption[]) => {
-                                    onCourseChange(
-                                        e?.map(
-                                            (course: SelectOption) =>
-                                                course?.value
-                                        )
-                                    )
-                                }}
-                                loading={courseLoading}
-                                components={{
-                                    Option: CourseSelectOption,
-                                }}
-                                disabled={courseOptions.length === 0}
-                                validationIcons
-                                formatOptionLabel={formatOptionLabel}
                             />
                         </div>
                     </div>
@@ -517,6 +443,48 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
                 </div>
                 <div className="flex flex-col lg:flex-row gap-x-16 border-t pt-4 lg:pt-0">
                     <div className="w-full mt-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+                            <Select
+                                name="country"
+                                label={'Country'}
+                                options={
+                                    country?.data?.map((country: any) => ({
+                                        label: country.name,
+                                        value: country.id,
+                                    })) || []
+                                }
+                                loading={country.isLoading}
+                                onChange={(e: any) => {
+                                    setCountryId(e?.value)
+                                }}
+                                value={country?.data?.find(
+                                    (c: OptionType) => c?.value === countryId
+                                )}
+                                // onlyValue
+                                validationIcons
+                            />
+                            <Select
+                                name="region"
+                                label={'State'}
+                                options={states?.map((state: any) => ({
+                                    label: state.name,
+                                    value: state.id,
+                                }))}
+                                placeholder={'Select State...'}
+                                onChange={(e: any) => {
+                                    formMethods.setValue('state', e?.label)
+                                    setOnStateSelect(e?.value)
+                                }}
+                                loading={statesLoading}
+                                disabled={!countryId}
+                                // onlyValue
+                                validationIcons
+                                value={states?.find(
+                                    (state: OptionType) =>
+                                        state?.value === onStateSelect
+                                )}
+                            />
+                        </div>
                         <div className="grid grid-cols-4 gap-x-3">
                             <div className="col-span-3">
                                 <AddressFieldInput
@@ -535,25 +503,6 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
                                 placeholder={'Zip Code...'}
                                 validationIcons
                             />
-                            {/* <Select
-                                name="country"
-                                label={'Country'}
-                                options={
-                                    country?.data?.map((country: any) => ({
-                                        label: country.name,
-                                        value: country.id,
-                                    })) || []
-                                }
-                                loading={country.isLoading}
-                                onChange={(e: any) => {
-                                    setCountryId(e?.value)
-                                }}
-                                value={country?.data?.find(
-                                    (c: OptionType) => c?.value === countryId
-                                )}
-                                // onlyValue
-                                validationIcons
-                            /> */}
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-8">
@@ -572,27 +521,6 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
                                     setIsPlaceSelected: setOnSuburbClicked,
                                 }}
                             /> */}
-
-                            {/* <Select
-                                name="region"
-                                label={'State'}
-                                options={states?.map((state: any) => ({
-                                    label: state.name,
-                                    value: state.id,
-                                }))}
-                                onChange={(e: any) => {
-                                    formMethods.setValue('state', e?.label)
-                                    setOnStateSelect(e?.value)
-                                }}
-                                loading={statesLoading}
-                                disabled={!countryId}
-                                // onlyValue
-                                validationIcons
-                                value={states?.find(
-                                    (state: OptionType) =>
-                                        state?.value === onStateSelect
-                                )}
-                            /> */}
                         </div>
                     </div>
                 </div>
@@ -605,16 +533,17 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
                                 <>
                                     I agree with{' '}
                                     <Link
-                                        legacyBehavior
                                         href="/terms-and-conditions"
+                                        className="text-link"
                                     >
-                                        <a className="text-link">Terms</a>
+                                        Terms
                                     </Link>{' '}
                                     {'&'}{' '}
-                                    <Link legacyBehavior href="/privacy-policy">
-                                        <a className="text-link">
-                                            Privacy Policy
-                                        </a>
+                                    <Link
+                                        href="/privacy-policy"
+                                        className="text-link"
+                                    >
+                                        Privacy Policy
                                     </Link>
                                 </>
                             }
@@ -622,7 +551,12 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
                     </div>
 
                     <div className="flex gap-x-4">
-                        <Button text={'Continue'} submit />
+                        <Button
+                            text={'Continue'}
+                            submit
+                            loading={isAbnFetching || isAbnLoading}
+                            disabled={isAbnFetching || isAbnLoading}
+                        />
                         {SignUpUtils.getEditingMode() && (
                             <Button
                                 onClick={onBackToReview}
@@ -633,6 +567,13 @@ export const IndustrySignUpForm = ({ onSubmit }: { onSubmit: any }) => {
                     </div>
                 </div>
             </form>
+            <IndustryDetailConfirmationModal
+                showAbnDialog={showAbnDialog}
+                setShowAbnDialog={setShowAbnDialog}
+                abnResult={abnData}
+                error={abnError}
+                handleConfirmABN={handleConfirmABN}
+            />
         </FormProvider>
     )
 }

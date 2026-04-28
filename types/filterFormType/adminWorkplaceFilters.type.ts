@@ -2,6 +2,7 @@ import { UserStatus } from 'types/user.type'
 
 export interface AdminWorkplaceFiltersType {
     studentId: string
+    studentMaskedId: string
     name: string
     email: string
     location: string
@@ -11,4 +12,5 @@ export interface AdminWorkplaceFiltersType {
     industryId: number
     depId: number
     courseId: number
+    nowp: string
 }

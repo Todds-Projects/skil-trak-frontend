@@ -1,47 +1,28 @@
 import {
     ActionButton,
-    Button,
     Card,
-    CaseOfficerAssignedStudent,
     EmptyData,
-    LoadingAnimation,
-    StudentExpiryDaysLeft,
+    StudentJobId,
     Table,
     TableAction,
-    TableActionOption,
+    TableSkeleton,
     TechnicalError,
     Typography,
     UserCreatedAt,
 } from '@components'
-import { PageHeading } from '@components/headings'
 import { ColumnDef } from '@tanstack/react-table'
-import { FaCheckCircle, FaEdit, FaEye } from 'react-icons/fa'
+import { FaEdit, FaEye } from 'react-icons/fa'
 
-import { EditTimer } from '@components/StudentTimer/EditTimer'
-import { ChangeStudentStatusModal } from '@partials/sub-admin/students/modals'
-import { RtoApi, RtoV2Api } from '@queries'
-import { Student, StudentIssue } from '@types'
+import { Badge } from '@components/ui/badge'
+import { StudentCellInfo } from '@partials/rto/student/components'
+import { RtoV2Api } from '@queries'
+import { Student } from '@types'
+import { BookOpen } from 'lucide-react'
 import { useRouter } from 'next/router'
-import { ReactElement, useEffect, useState } from 'react'
+import { ReactElement, useState } from 'react'
 import { MdBlock } from 'react-icons/md'
-import {
-    AlertTriangle,
-    Building2,
-    Calendar,
-    Clock,
-    Flag,
-    GraduationCap,
-    User,
-} from 'lucide-react'
-import { CountCard } from '@partials/rto-v2/cards/CountCard'
-import { PriorityBadge, ResolveIssuesCompletedModal } from '@partials/rto-v2'
-import { FaRegCheckCircle } from 'react-icons/fa'
-import moment from 'moment'
-import { ellipsisText, studentsListWorkplace } from '@utils'
-import { SectorCell, StudentCellInfo } from '@partials/rto/student/components'
-import { SubadminStudentIndustries } from '@partials/sub-admin/students'
-import { CreateStudentNote } from '@partials/common/Notes/forms'
-import { LuMessageSquare } from 'react-icons/lu'
+import { statusConfig } from '../components/placementHelpers'
+import { WorkplaceCurrentStatus } from '@utils'
 
 export const StudentProvidedWorkplaceTab = () => {
     const router = useRouter()
@@ -49,42 +30,15 @@ export const StudentProvidedWorkplaceTab = () => {
 
     const [itemPerPage, setItemPerPage] = useState(50)
     const [page, setPage] = useState(1)
-    // RtoV2Api.PlacementRequests.useStudentPlacementRequestList()
+
     const { isLoading, data, isError, refetch } =
         RtoV2Api.PlacementRequests.useStudentPlacementRequestList({
             search: `studentProvidedWorkplace:${true}`,
             skip: itemPerPage * page - itemPerPage,
             limit: itemPerPage,
         })
-    const count = RtoApi.Students.useRtoResolveIssuesStudentsCount()
-    const onModalCancelClicked = () => setModal(null)
-    const onChangeStatus = (student: Student) => {
-        setModal(
-            <ChangeStudentStatusModal
-                student={student}
-                onCancel={onModalCancelClicked}
-            />
-        )
-    }
-    const onAddNote = (student: Student) => {
-        setModal(
-            <div
-                className={`bg-[#00000050]  w-[calc(100%-80%)]
-                     h-full flex items-center justify-center gap-x-2 fixed top-[4.4rem] right-0 z-40`}
-            >
-                <CreateStudentNote
-                    studentId={student?.id}
-                    onCancel={onModalCancelClicked}
-                    receiverId={student?.user?.id}
-                />
-            </div>
-        )
-    }
 
-
-
-
-    const tableActionOptions = (student: Student) => [
+    const tableActionOptions = [
         {
             text: 'View',
             onClick: (student: Student) => {
@@ -94,128 +48,117 @@ export const StudentProvidedWorkplaceTab = () => {
             },
             Icon: FaEye,
         },
-        // {
-        //     text: 'Edit',
-        //     onClick: (student: Student) =>
-        //         router.push(`/portals/rto/students/${student.id}/edit-student`),
-        //     Icon: FaEye,
-        // },
-        // {
-        //     text: student?.rtoCoordinator
-        //         ? 'Change Coordinator'
-        //         : 'Assign Coordinator',
-        //     onClick: (student: Student) => onAssignCoordinatorClicked(student),
-        //     Icon: FaUserPlus,
-        // },
-        // {
-        //     text: 'Block',
-        //     onClick: (student: Student) => onBlockClicked(student),
-        //     Icon: MdBlock,
-        //     color: 'text-red-500 hover:bg-red-100 hover:border-red-200',
-        // },
-        {
-            text: 'Change Status',
-            onClick: (student: Student) => onChangeStatus(student),
-            Icon: FaEdit,
-        },
-        {
-            text: 'Add Note',
-            onClick: (student: Student) => onAddNote(student),
-            Icon: LuMessageSquare,
-        },
     ]
 
-    const columns: ColumnDef<Student>[] = [
+    const columns: ColumnDef<any>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId
+                    studentJobId={
+                        row.original?.student?.studentMaskedId || '---'
+                    }
+                />
+            ),
+        },
         {
             accessorKey: 'user.name',
             cell: (info) => (
                 <StudentCellInfo
-                    link={`/portals/rto/students-and-placements/placement-requests/${info?.row?.original?.id}/detail`}
-                    student={info.row.original}
+                    link={`/portals/rto/students-and-placements/placement-requests/${info?.row?.original?.id}/${info?.row?.original?.student?.id}`}
+                    student={info?.row?.original?.student}
                     call
                 />
             ),
             header: () => <span>Student</span>,
         },
-        {
-            accessorKey: 'progress',
-            header: () => <span>Status</span>,
-            cell: ({ row }) => (
-                <CaseOfficerAssignedStudent student={row.original} />
-            ),
-        },
-        {
-            accessorKey: 'sectors',
-            header: () => <span>Sectors</span>,
-            cell: (info) => <SectorCell student={info.row.original} />,
-        },
+
         {
             accessorKey: 'industry',
             header: () => <span>Industry</span>,
             cell: (info: any) => {
-                const industry = info.row.original?.industries
+                const industries = info?.row?.original?.industries
+                const studentApproval =
+                    info?.row?.original?.studentProvidedWorkplaceRequestApproval
 
-                const appliedIndustry = studentsListWorkplace(
-                    info.row.original?.workplace
-                )
+                const industryUserName =
+                    industries?.length > 0
+                        ? industries[0]?.industry?.user?.name
+                        : studentApproval?.industry?.user?.name
 
-                return industry && industry?.length > 0 ? (
-                    <SubadminStudentIndustries
-                        workplace={info.row.original?.workplace}
-                        industries={info.row.original?.industries}
-                    />
-                ) : info.row.original?.workplace &&
-                    info.row.original?.workplace?.length > 0 &&
-                    appliedIndustry ? (
-                    <SubadminStudentIndustries
-                        workplace={info.row.original?.workplace}
-                        industries={info.row.original?.industries}
-                    />
-                ) : (
-                    <Typography center>---</Typography>
+                return (
+                    <>
+                        {industryUserName ? (
+                            <>{industryUserName}</>
+                        ) : (
+                            <Typography center>---</Typography>
+                        )}
+                    </>
                 )
             },
         },
-
-        // {
-        //     accessorKey: 'expiry',
-        //     header: () => <span>Day Left</span>,
-        //     cell: (info) => (
-        //         <StudentExpiryDaysLeft
-        //             expiryDate={info.row.original?.expiryDate}
-        //         />
-        //     ),
-        // },
-        // {
-        //     accessorKey: 'batch',
-        //     header: () => <span>Batch</span>,
-        //     cell: ({ row }) => (
-        //         <Typography whiteSpacePre variant="small" medium>
-        //             {' '}
-        //             {row?.original?.batch}{' '}
-        //         </Typography>
-        //     ),
-        // },
-
         {
-            accessorKey: 'assigned',
-            header: () => <span>Assigned Coordinator</span>,
-            cell: ({ row }: any) =>
-                row.original?.rtoCoordinator ? (
-                    <div>
-                        <Typography variant="label">
-                            {row.original?.rtoCoordinator?.user?.name}
-                        </Typography>
-                        <Typography variant="small" color={'text-gray-400'}>
-                            {row.original?.rtoCoordinator?.user?.email}
-                        </Typography>
-                        <Typography variant="small" color={'text-gray-400'}>
-                            {row.original?.rtoCoordinator?.phone}
-                        </Typography>
-                    </div>
-                ) : (
-                    '----'
-                ),
+            accessorKey: 'Course',
+            header: () => (
+                <div className="flex items-center gap-x-2">
+                    <BookOpen className="h-3.5 w-3.5 text-primaryNew/60" />
+                    <span className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">
+                        Course
+                    </span>
+                </div>
+            ),
+            cell: ({ row }: any) => (
+                <div className="flex flex-col gap-1.5 min-w-0 col-span-1 sm:col-span-1 lg:col-span-1">
+                    <span
+                        className="text-sm font-semibold text-foreground/90 leading-tight truncate"
+                        title={row?.original?.courses?.[0]?.title}
+                    >
+                        {row?.original?.courses?.[0]?.title}
+                    </span>
+                </div>
+            ),
+        },
+        {
+            accessorKey: 'progress',
+            header: () => <span>Status</span>,
+            cell: ({ row }) => {
+                const getStatus = () => {
+                    if (
+                        [
+                            WorkplaceCurrentStatus.CaseOfficerAssigned,
+                            WorkplaceCurrentStatus.Applied,
+                            WorkplaceCurrentStatus.Interview,
+                        ].includes(row?.original?.currentStatus)
+                    ) {
+                        return WorkplaceCurrentStatus.IndustryEligibility
+                    }
+                    return row?.original?.currentStatus
+                }
+
+                const status = getStatus()
+                const config = statusConfig[status]
+
+                if (!config) {
+                    return (
+                        <Badge className="bg-muted text-muted-foreground border px-2.5 py-1 text-xs">
+                            --
+                        </Badge>
+                    )
+                }
+                const StatusIcon = config.icon
+
+                return (
+                    <Badge
+                        className={`${config.bgColor} ${config.color} ${config.borderColor} border-2 whitespace-nowrap px-2.5 py-1 shadow-sm font-semibold text-xs w-fit`}
+                    >
+                        {StatusIcon && (
+                            <StatusIcon className="h-3.5 w-3.5 mr-1.5" />
+                        )}
+                        {config?.label}
+                    </Badge>
+                )
+            },
         },
         {
             accessorKey: 'createdAt',
@@ -227,23 +170,20 @@ export const StudentProvidedWorkplaceTab = () => {
         {
             accessorKey: 'action',
             header: () => <span>Action</span>,
-            cell: (info) => {
-                const tableActionOption = tableActionOptions(info.row.original)
-                return (
-                    <div className="flex gap-x-1 items-center">
-                        <TableAction
-                            options={tableActionOption}
-                            rowItem={info.row.original}
-                        />
-                    </div>
-                )
-            },
+            cell: (info) => (
+                <div className="flex gap-x-1 items-center">
+                    <TableAction
+                        options={tableActionOptions}
+                        rowItem={info.row.original}
+                    />
+                </div>
+            ),
         },
     ]
 
     const quickActionsElements = {
         id: 'id',
-        individual: (id: Student) => (
+        individual: (id: any) => (
             <div className="flex gap-x-2">
                 <ActionButton Icon={FaEdit}>Edit</ActionButton>
                 <ActionButton>Sub Admins</ActionButton>
@@ -252,13 +192,12 @@ export const StudentProvidedWorkplaceTab = () => {
                 </ActionButton>
             </div>
         ),
-        common: (ids: Student[]) => (
+        common: (ids: any[]) => (
             <ActionButton Icon={MdBlock} variant="error">
                 Block
             </ActionButton>
         ),
     }
-
 
     return (
         <>
@@ -267,13 +206,13 @@ export const StudentProvidedWorkplaceTab = () => {
                 <Card noPadding>
                     {isError && <TechnicalError />}
                     {isLoading ? (
-                        <LoadingAnimation height="h-[60vh]" />
+                        <TableSkeleton arrayLength={8} />
                     ) : data && data?.data.length ? (
                         <Table
                             columns={columns}
                             data={data.data}
                             quickActions={quickActionsElements}
-                        // enableRowSelection
+                            // enableRowSelection
                         >
                             {({
                                 table,

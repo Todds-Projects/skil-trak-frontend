@@ -1,8 +1,14 @@
-import { LoadingAnimation, NoData, TechnicalError } from '@components'
+import {
+    LoadingAnimation,
+    NoData,
+    TechnicalError,
+    withPermission,
+} from '@components'
 import { RtoLayoutV2 } from '@layouts'
 import { ActionRequiredHeader } from '@partials'
 import { CourseHeader } from '@partials/rto-v2/courses'
 import { RtoApi } from '@queries'
+import { PermissionType } from '@types'
 import { GraduationCap, Info } from 'lucide-react'
 import { ReactElement } from 'react'
 
@@ -14,9 +20,7 @@ export const Courses = () => {
                 icon={GraduationCap}
                 title="Course Setup & Configuration"
                 description="Configure placement requirements, documents, and workplace eligibility for each course"
-                urgentCount={0}
                 UrgentIcon={GraduationCap}
-                urgentLabel="Total Students"
                 warningMessage="<strong>Important:</strong> All courses must be 100% configured before automation matching can begin. Review TGA requirements and ensure all documents are uploaded."
                 gradientFrom="primaryNew"
                 gradientTo="primaryNew"
@@ -36,7 +40,19 @@ export const Courses = () => {
 }
 
 Courses.getLayout = (page: ReactElement) => {
-    return <RtoLayoutV2>{page}</RtoLayoutV2>
+    return (
+        <RtoLayoutV2
+            titleProps={{
+                Icon: GraduationCap,
+                title: 'Courses',
+                description: 'Manage your courses',
+            }}
+        >
+            {page}
+        </RtoLayoutV2>
+    )
 }
 
-export default Courses
+export default withPermission(Courses, {
+    permissions: [PermissionType.COURSES],
+})

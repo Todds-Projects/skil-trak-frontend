@@ -17,12 +17,22 @@ export const SubAdminIndustryFilter = ({
     // query
     const getCourses = CommonApi.Filter.useCourses()
     const getPremiumFeaturesList = CommonApi.Industries.usePremiumFeaturesList()
+    const getWpTypes = AdminApi.WpTypes.wpTypes({
+        search: '',
+        skip: 0,
+        limit: 1000,
+    })
 
     const coursesOptions = getCourses?.data?.map((course: any) => ({
         item: course,
         value: course?.id,
         label: course?.title,
     }))
+    const { isLoading, data, isError } = CommonApi.Countries.useStatesList({
+        skip: 0,
+        limit: 20,
+    })
+
     const isPartnerOptions = [
         {
             label: 'Is Partner',
@@ -33,6 +43,12 @@ export const SubAdminIndustryFilter = ({
             value: false,
         },
     ]
+
+    const stateOptions = data?.data?.map((state: any) => ({
+        value: state?.id,
+        label: state?.name,
+    }))
+
     const coordinators = AdminApi.SubAdmins.useSubAdminsFilterList()
     const coordinatorsOptions = coordinators.data?.map((coordinator: any) => ({
         value: coordinator?.id,
@@ -49,6 +65,16 @@ export const SubAdminIndustryFilter = ({
     const stateCodes = State.getStatesOfCountry('AU')?.map((state) => ({
         value: state?.name,
         label: state?.name,
+    }))
+
+    const readinessOptions = [
+        { value: 'ready', label: 'Ready' },
+        { value: 'notReady', label: 'Not Ready' },
+    ]
+
+    const wpTypesOptions = getWpTypes?.data?.data?.map((wpType: any) => ({
+        value: wpType?.id,
+        label: wpType?.name,
     }))
 
     return (
@@ -97,7 +123,7 @@ export const SubAdminIndustryFilter = ({
                     }}
                     showError={false}
                 />
-                <Select
+                {/* <Select
                     label={'Is Partner'}
                     name={'isPartner'}
                     options={isPartnerOptions}
@@ -105,7 +131,7 @@ export const SubAdminIndustryFilter = ({
                         onFilterChange({ ...filter, isPartner: e?.value })
                     }
                     showError={false}
-                />
+                /> */}
                 <Select
                     label={'Premium Features'}
                     name={'feature'}
@@ -122,7 +148,7 @@ export const SubAdminIndustryFilter = ({
                     }}
                     showError={false}
                 />
-                <Select
+                {/* <Select
                     label={'Is Hiring'}
                     name={'isHiring'}
                     options={[
@@ -135,7 +161,7 @@ export const SubAdminIndustryFilter = ({
                         onFilterChange({ ...filter, isHiring: e?.value })
                     }
                     showError={false}
-                />
+                /> */}
                 <TextInput
                     label={'Address'}
                     name={'address'}
@@ -146,11 +172,21 @@ export const SubAdminIndustryFilter = ({
                     }}
                     showError={false}
                 />
+                <TextInput
+                    label={'Suburb'}
+                    name={'suburb'}
+                    value={filter?.suburb}
+                    placeholder={'Search By Suburb...'}
+                    onChange={(e: any) => {
+                        onFilterChange({ ...filter, suburb: e.target.value })
+                    }}
+                    showError={false}
+                />
 
                 <Select
                     label={'State'}
                     name={'state'}
-                    options={stateCodes}
+                    options={stateOptions}
                     onlyValue
                     value={filter?.state}
                     placeholder={'Select State...'}
@@ -183,6 +219,39 @@ export const SubAdminIndustryFilter = ({
                     showError={false}
                 />
                 <Select
+                    name="placementReady"
+                    label="Placement Readiness"
+                    options={readinessOptions}
+                    value={readinessOptions.find(
+                        (opt) => opt.value === filter?.placementReady
+                    )}
+                    onChange={(option: any) =>
+                        onFilterChange({
+                            ...filter,
+                            placementReady: option?.value,
+                        })
+                    }
+                    placeholder="Readiness"
+                    showError={false}
+                />
+                <Select
+                    label={'Search by Workplace Type'}
+                    name={'wpType'}
+                    options={wpTypesOptions}
+                    placeholder={'Select Workplace Type...'}
+                    value={wpTypesOptions?.find(
+                        (wpType: OptionType) =>
+                            wpType?.value === Number(filter?.wpType)
+                    )}
+                    onChange={(e: any) => {
+                        onFilterChange({ ...filter, wpType: e })
+                    }}
+                    loading={getWpTypes.isLoading}
+                    disabled={getWpTypes.isLoading}
+                    onlyValue
+                    showError={false}
+                />
+                {/* <Select
                     label={'Filter by Coordinator'}
                     name={'coordinator'}
                     options={coordinatorsOptions}
@@ -195,7 +264,7 @@ export const SubAdminIndustryFilter = ({
                     onChange={(e: any) =>
                         onFilterChange({ ...filter, subAdminId: e?.value })
                     }
-                />
+                /> */}
             </div>
         </>
     )

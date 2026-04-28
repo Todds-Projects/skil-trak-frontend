@@ -8,7 +8,7 @@ import {
 } from '@components'
 import { StudentApi } from '@queries'
 import Image from 'next/image'
-import { useState } from 'react'
+import { ReactElement, useState } from 'react'
 import { MdCancel } from 'react-icons/md'
 import { DocUpload, WorkplaceEmploymentDocument } from '../components'
 import { useNotification } from '@hooks'
@@ -34,6 +34,7 @@ export const EmployerDocuments = ({
     answer: any
 }) => {
     const router = useRouter()
+    const [modal, setModal] = useState<ReactElement | null>(null)
 
     const [files, setFiles] = useState({})
 
@@ -44,23 +45,31 @@ export const EmployerDocuments = ({
     const [upload, uploadResult] = StudentApi.Workplace.uploadWPContract()
 
     const onProceed = async () => {
-        if (uploadResult?.data) {
-            const res: any = await action(uploadResult?.data)
-            if (res?.data) {
-                onCancel()
-                setActive(4)
-            }
-        } else {
-            notification.error({
-                title: 'Upload File',
+        const payload = uploadResult?.data ?? null
+
+        if (!uploadResult?.data) {
+            notification.info({
+                title: 'Proceeding without documents',
                 description:
-                    'Please Upload one of the following file to proceed!',
+                    'You can upload employer documents later from your profile.',
             })
+        }
+
+        const res: any = await action(payload)
+
+        if (res?.data) {
+            onCancel()
+            // router.push(
+            //     `/portals/student/workplace/my-workplace/have-workplace/provided-industry-onboarding/${res?.data?.industry?.id}`
+            // )
+
+            setActive(4)
         }
     }
 
     const onUploadFile = async (e: any) => {
         const formData = new FormData()
+
         Object.entries(e)?.forEach(([key, value]: any) => {
             formData.append(
                 key === 'name' ? 'workplaceDocumentType' : key,
@@ -68,7 +77,11 @@ export const EmployerDocuments = ({
             )
         })
 
-        if (role === UserRoles.SUBADMIN) {
+        if (
+            role === UserRoles.SUBADMIN ||
+            role === UserRoles.ADMIN ||
+            role === UserRoles.RTO
+        ) {
             formData.append('student', router?.query?.id + '')
         }
 
@@ -102,7 +115,7 @@ export const EmployerDocuments = ({
                             />
                             <Typography variant="title" normal>
                                 Please upload one of the following employer
-                                documents to add the workplace
+                                documents to add the workplace (optional)
                             </Typography>
                         </div>
 

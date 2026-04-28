@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import * as yup from 'yup'
 import _debounce from 'lodash/debounce'
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form'
 
-import { AuthApi } from '@queries'
+import { AuthApi, CommonApi } from '@queries'
 import { useNotification } from '@hooks'
 import {
     CourseSelectOption,
@@ -21,6 +21,7 @@ import {
 } from '@utils'
 
 import {
+    AddressFieldInput,
     BackButton,
     Button,
     Card,
@@ -30,7 +31,7 @@ import {
     Typography,
 } from '@components'
 import { yupResolver } from '@hookform/resolvers/yup'
-import { Course, ProvideIndustryDetail } from '@types'
+import { Course, OptionType, ProvideIndustryDetail } from '@types'
 import { WorkplaceProgress } from '@partials/student'
 
 export const AddCustomIndustryForm = ({
@@ -63,6 +64,15 @@ export const AddCustomIndustryForm = ({
     const [onSuburbClicked, setOnSuburbClicked] = useState<boolean>(true)
 
     const [lastEnteredEmail, setLastEnteredEmail] = useState('')
+
+    const [countryId, setCountryId] = useState(null)
+    const [onStateSelect, setOnStateSelect] = useState()
+    const country = CommonApi.Countries.useCountriesList()
+
+    const { data: states, isLoading: statesLoading } =
+        CommonApi.Countries.useCountryStatesList(countryId, {
+            skip: !countryId,
+        })
 
     const onEmailChange = (e: any) => {
         _debounce(() => {
@@ -109,7 +119,8 @@ export const AddCustomIndustryForm = ({
 
         // Address Information
         addressLine1: yup.string().required('Must provide address'),
-        // state: yup.string().required('Must provide name of state'),
+        // region: yup.number().required('Must provide name of state'),
+        // country: yup.string().required('Must provide country'),
         // suburb: yup.string().required('Must provide suburb name'),
         zipCode: yup.string().required('Must provide zip code for your state'),
 
@@ -157,12 +168,22 @@ export const AddCustomIndustryForm = ({
         } else if (onSuburbClicked) {
             onSubmit({
                 ...values,
-                state: 'NA',
-                suburb: 'NA',
+                state: values.state,
+                suburb: values?.suburb || 'N/A',
+                country: values.country,
                 isAddressUpdated: true,
             })
         }
     }
+
+    const countryOptions = useMemo(
+        () =>
+            country?.data?.map((country: any) => ({
+                label: country.name,
+                value: country.id,
+            })),
+        [country?.data]
+    )
 
     return (
         <>
@@ -280,9 +301,52 @@ export const AddCustomIndustryForm = ({
                             {/* Address Information */}
 
                             <div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 mb-4">
+                                    <Select
+                                        name="country"
+                                        label={'Country'}
+                                        options={countryOptions || []}
+                                        loading={country.isLoading}
+                                        onChange={(e: any) => {
+                                            setCountryId(e)
+                                        }}
+                                        onlyValue
+                                        validationIcons
+                                        required
+                                    />
+                                    <Select
+                                        name="region"
+                                        label={'State'}
+                                        options={states?.map((state: any) => ({
+                                            label: state.name,
+                                            value: state.id,
+                                        }))}
+                                        onlyValue
+                                        placeholder={'Select State...'}
+                                        loading={statesLoading}
+                                        disabled={!countryId}
+                                        validationIcons
+                                        required
+                                        value={states?.find(
+                                            (state: OptionType) =>
+                                                state?.value === onStateSelect
+                                        )}
+                                    />
+                                </div>
                                 <div className="grid grid-cols-4 gap-x-8">
                                     <div className="col-span-3">
-                                        <TextInput
+                                        <AddressFieldInput
+                                            placesSuggetions={{
+                                                placesSuggetions:
+                                                    onSuburbClicked,
+                                                setIsPlaceSelected:
+                                                    setOnSuburbClicked,
+                                            }}
+                                            onChange={() => {
+                                                setOnSuburbClicked(false)
+                                            }}
+                                        />
+                                        {/* <TextInput
                                             label={'Primary Address'}
                                             name={'addressLine1'}
                                             placeholder={
@@ -325,7 +389,7 @@ export const AddCustomIndustryForm = ({
                                                 setIsPlaceSelected:
                                                     setOnSuburbClicked,
                                             }}
-                                        />
+                                        /> */}
                                     </div>
                                     <TextInput
                                         label={'Zip Code'}
@@ -369,21 +433,17 @@ export const AddCustomIndustryForm = ({
                                             <>
                                                 I agree with{' '}
                                                 <Link
-                                                    legacyBehavior
                                                     href="/terms-and-conditions"
+                                                    className="text-link"
                                                 >
-                                                    <a className="text-link">
-                                                        Terms
-                                                    </a>
+                                                    Terms
                                                 </Link>{' '}
                                                 {'&'}{' '}
                                                 <Link
-                                                    legacyBehavior
                                                     href="/privacy-policy"
+                                                    className="text-link"
                                                 >
-                                                    <a className="text-link">
-                                                        Privacy Policy
-                                                    </a>
+                                                    Privacy Policy
                                                 </Link>
                                             </>
                                         }

@@ -1,6 +1,9 @@
+import { Result } from '@constants'
 import { AssessmentEvidenceFolder } from './assessment-evidence.type'
 import { BaseResponse } from './base.type'
+import { ConfirmationSource } from './confirmation.type'
 import { Folder } from './folder.type'
+import { Industry, Student, User } from './user.type'
 
 export interface CourseExtraHours extends BaseResponse {
     id: number
@@ -30,9 +33,57 @@ export interface WorkplaceTypes extends BaseResponse {
     workplaceType: WorkplaceType
 }
 
+export interface IndustrySectorApproval extends BaseResponse {
+    id: number
+    status: 'approved' | 'pending' | 'rejected'
+    note: string
+    rejectedAt: string
+}
+
 export interface CourseInfo extends BaseResponse {
     id: number
     info: string
+}
+
+export interface IndustryHighlightedTasks extends BaseResponse {
+    id: number
+    isConfirmed: boolean
+    confirmedBy: User
+    confirmationSource: ConfirmationSource
+}
+
+export interface IndustryCourseApproval extends BaseResponse {
+    id: number
+    status: 'pending' | 'approved' | 'rejected'
+    description: string
+    hodComment: string
+    isVerifiedByHod: boolean
+    deletedBy: User
+    isContentVerified: boolean
+    note: string
+    file: string
+    reference: string[]
+    isPreviousCourse: boolean
+    isCoordinatorAdded: boolean
+    addedBy: User
+    actionBy: User
+    course: Course
+    industry?: Industry
+    isDisabled: boolean
+    actionAt: string
+}
+
+export interface AssessmentResult extends BaseResponse {
+    id: number
+    finalComment: string
+    isSubmitted: boolean
+    isManualSubmission: boolean
+    isAssessed: boolean
+    totalSubmission: number
+    result: Result
+    assessor: User
+    student: Student
+    comments: string[]
 }
 
 export interface Course extends BaseResponse {
@@ -49,13 +100,18 @@ export interface Course extends BaseResponse {
     sector: Sector
     keywords: string[]
     folders: Folder[]
-    results: any
+    results: AssessmentResult[]
     timing: any
+    students: Student[]
     isSuperseded: boolean
     extraHours: CourseExtraHours[]
     assessmentEvidence: AssessmentEvidenceFolder[]
     workplaceTypes: WorkplaceTypes[]
     courseInfo: CourseInfo[]
+    approvals: IndustryCourseApproval[]
+    highlightedTasks?: { id?: number; statement: string }[]
+    industryHighlightedTasks: IndustryHighlightedTasks[]
+    changedHighlightedTaskIds?: number[]
 }
 
 export interface Sector extends BaseResponse {
@@ -64,6 +120,7 @@ export interface Sector extends BaseResponse {
     name: string
     keywords?: string[]
     courses: Course[]
+    industryApproval: IndustrySectorApproval[]
 }
 
 export interface GetSectorsType {
@@ -100,4 +157,13 @@ export interface IndustrySectorCapacity extends BaseResponse {
     id: number
     capacity: string
     enrolled: string
+}
+
+export interface DefaultDocumentsType extends BaseResponse {
+    id: number
+    name: string
+    capacity: number
+    type: string
+    description: string
+    link: string
 }

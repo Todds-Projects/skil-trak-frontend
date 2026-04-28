@@ -3,6 +3,7 @@ import {
     AuthorizedUserComponent,
     ShowErrorNotifications,
     Typography,
+    useWorldwideStudentDataRestriction,
 } from '@components'
 import { UserRoles } from '@constants'
 import { useNotification } from '@hooks'
@@ -19,6 +20,7 @@ import { PuffLoader } from 'react-spinners'
 import { HtmlToPlainText, playAudioSound, stopAudioSound } from '@utils'
 import { TextToSpeech } from '@pages/api/openai/textToSpeech'
 import { HiMiniSpeakerWave, HiMiniSpeakerXMark } from 'react-icons/hi2'
+import { useAppSelector } from '@redux'
 
 export const NoteCard = ({ note }: { note: NoteType | any }) => {
     const { notification } = useNotification()
@@ -26,6 +28,20 @@ export const NoteCard = ({ note }: { note: NoteType | any }) => {
     const [audioLoading, setAudioLoading] = useState<boolean>(false)
     const [audioUrl, setAudioUrl] = useState<string>('')
     const [isPlaying, setIsPlaying] = useState<boolean>(false)
+
+    const rtoUserId = useAppSelector((state) => state.rto?.rtoDetail?.user?.id)
+
+    const { hasPermission } = useWorldwideStudentDataRestriction({
+        userId: rtoUserId,
+    })
+
+    useEffect(() => {
+        return () => {
+            if (audioUrl) {
+                URL.revokeObjectURL(audioUrl)
+            }
+        }
+    }, [audioUrl])
 
     const [statusChange, statusChangeResult] = CommonApi.Notes.useStatusChange()
     const togglePin = async () => {
@@ -99,7 +115,6 @@ export const NoteCard = ({ note }: { note: NoteType | any }) => {
                 })
             }
         } catch (err: any) {
-            console.log({ err })
         } finally {
             setAudioLoading(false)
         }
@@ -112,6 +127,12 @@ export const NoteCard = ({ note }: { note: NoteType | any }) => {
         }
     }
 
+    const author = note?.author ?? note?.assignedTo
+
+    const authorName =
+        author?.role === UserRoles.STUDENT && !hasPermission
+            ? 'Student'
+            : author?.name
     return (
         <>
             <ShowErrorNotifications result={removeResult} />
@@ -125,12 +146,12 @@ export const NoteCard = ({ note }: { note: NoteType | any }) => {
                     note?.isInternal
                         ? 'bg-[#F5F5F5]'
                         : note?.author?.role === UserRoles.RTO
-                        ? 'bg-[#bfe7f6]'
-                        : note?.isPinned
-                        ? 'bg-[#FFDCDC]'
-                        : note?.isSuccess === false
-                        ? 'bg-error'
-                        : 'bg-[#FEF6E6] '
+                          ? 'bg-[#bfe7f6]'
+                          : note?.isPinned
+                            ? 'bg-[#FFDCDC]'
+                            : note?.isSuccess === false
+                              ? 'bg-error'
+                              : 'bg-[#FEF6E6] '
                 } p-4 rounded-xl shadow-lg `}
             >
                 <div className={`${isDeleting ? 'blur' : ''}`}>
@@ -218,7 +239,7 @@ export const NoteCard = ({ note }: { note: NoteType | any }) => {
                     <div>
                         <div className={`text-sm mt-1 mb-2`}>
                             <span
-                                className="block remove-text-bg customTailwingStyles-inline-style customTailwingStyles"
+                                className="block remove-text-bg customTailwingStyles-inline-style customTailwingStyles whitespace-pre-wrap"
                                 dangerouslySetInnerHTML={{
                                     __html: note?.body ?? note?.message,
                                 }}
@@ -234,8 +255,7 @@ export const NoteCard = ({ note }: { note: NoteType | any }) => {
                                             : 'text-gray-500'
                                     } capitalize`}
                                 >
-                                    {note?.author?.name ??
-                                        note?.assignedTo?.name}{' '}
+                                    {authorName}
                                     <span className="text-[11px] font-medium capitalize">
                                         (
                                         {note?.author?.role ??
@@ -248,9 +268,9 @@ export const NoteCard = ({ note }: { note: NoteType | any }) => {
                                         note.isPinned
                                             ? 'text-red-800'
                                             : note?.isSuccess ||
-                                              note?.isSuccess !== false
-                                            ? 'text-[#BFBF80]'
-                                            : 'text-white'
+                                                note?.isSuccess !== false
+                                              ? 'text-[#BFBF80]'
+                                              : 'text-white'
                                     } `}
                                 >
                                     {moment(

@@ -1,7 +1,7 @@
 import {
     IWorkplaceIndustries,
     WorkplaceWorkIndustriesType,
-} from 'redux/queryTypes'
+} from '@redux/queryTypes'
 
 export enum WorkplaceCurrentStatus {
     NotRequested = 'notRequested',
@@ -21,7 +21,36 @@ export enum WorkplaceCurrentStatus {
     NoResponse = 'noResponse',
     Rejected = 'rejected',
     Terminated = 'terminated',
+    RejectedByStudent = 'rejected-by-student',
+    RejectedByIndustry = 'rejected-by-industry',
+    RejectedByRto = 'rejected-by-rto',
 }
+
+export const WorkplaceStatusLabels: Record<WorkplaceCurrentStatus, string> = {
+    [WorkplaceCurrentStatus.NotRequested]: 'Not Requested',
+    [WorkplaceCurrentStatus.Applied]: 'Industry sourcing',
+    [WorkplaceCurrentStatus.CaseOfficerAssigned]: 'Industry sourcing',
+    [WorkplaceCurrentStatus.Interview]: 'Industry Sourcing',
+    [WorkplaceCurrentStatus.IndustryEligibility]: 'Industry Eligibility Check',
+    [WorkplaceCurrentStatus.AwaitingWorkplaceResponse]: 'Waiting For Industry',
+    [WorkplaceCurrentStatus.AwaitingStudentResponse]: 'Waiting For Student',
+    [WorkplaceCurrentStatus.AwaitingRtoResponse]: 'Waiting For RTO',
+    [WorkplaceCurrentStatus.AppointmentBooked]: 'Appointment',
+    [WorkplaceCurrentStatus.AwaitingAgreementSigned]:
+        'Agreement & Eligibility (Pending)',
+    [WorkplaceCurrentStatus.AgreementSigned]:
+        'Agreement & Eligibility (Signed)',
+    [WorkplaceCurrentStatus.PlacementStarted]: 'Placement Started',
+    [WorkplaceCurrentStatus.Cancelled]: 'Cancelled',
+    [WorkplaceCurrentStatus.Completed]: 'Schedule Completed',
+    [WorkplaceCurrentStatus.NoResponse]: 'No Response',
+    [WorkplaceCurrentStatus.Rejected]: 'Rejected',
+    [WorkplaceCurrentStatus.Terminated]: 'Terminated',
+    [WorkplaceCurrentStatus.RejectedByStudent]: 'Rejected by Student',
+    [WorkplaceCurrentStatus.RejectedByIndustry]: 'Rejected by Industry',
+    [WorkplaceCurrentStatus.RejectedByRto]: 'Rejected by RTO',
+}
+
 export const checkWorkplaceStatus = (currentStatus: WorkplaceCurrentStatus) => {
     const requestTypeActions = [
         'notRequested',
@@ -99,4 +128,43 @@ export const studentsListWorkplace = (workplace: IWorkplaceIndustries[]) => {
     )?.industry
 
     return appliedIndustry
+}
+export const getWorkplaceIndustry = (workplace: IWorkplaceIndustries) => {
+    const studentProvided = workplace?.studentProvidedWorkplaceRequestApproval
+    const latestPending = workplace?.latestPendingApproval
+    const appliedIndustry = workplace?.industries?.find((i) => i.applied)
+    const fallbackApproval = workplace?.workplaceApprovaleRequest?.[0]
+
+    if (studentProvided) {
+        return {
+            industry: studentProvided.industry,
+            isAutomated: false,
+        }
+    }
+
+    if (latestPending) {
+        return {
+            industry: latestPending.industry,
+            isAutomated: latestPending.isAutomated,
+        }
+    }
+
+    if (appliedIndustry) {
+        return {
+            industry: appliedIndustry.industry,
+            isAutomated: appliedIndustry.isAutomated,
+        }
+    }
+
+    if (fallbackApproval) {
+        return {
+            industry: fallbackApproval.industry,
+            isAutomated: fallbackApproval.isAutomated,
+        }
+    }
+
+    return {
+        industry: null,
+        isAutomated: false,
+    }
 }

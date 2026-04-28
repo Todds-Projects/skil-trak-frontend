@@ -1,7 +1,12 @@
 import { IndustryPlacementStatus } from '@partials/common'
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
-import { PaginationWithSearch, UserStatus } from '@types'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
+import {
+    Industry,
+    PaginatedResponse,
+    PaginationWithSearch,
+    UserStatus,
+} from '@types'
 
 const PREFIX = 'subadmin'
 export const subAdminIndustriesEndpoints = (
@@ -141,7 +146,7 @@ export const subAdminIndustriesEndpoints = (
             // body: { studentCapacity },
             method: 'PATCH',
         }),
-        invalidatesTags: ['SubAdminIndustries'],
+        invalidatesTags: ['SubAdminIndustries', 'RTOIndustries'],
     }),
     // confirm course
     confirmCourseDescription: builder.mutation<any, any>({
@@ -193,7 +198,7 @@ export const subAdminIndustriesEndpoints = (
     industryProgress: builder.query<any, number>({
         query: (industryId) =>
             `${PREFIX}/industries/${industryId}/profile-completion/progress`,
-        providesTags: ['SubAdminIndustries'],
+        providesTags: ['SubAdminIndustries', 'RTOIndustries'],
     }),
 
     industryAnsweredCall: builder.mutation<any, { id: number; status: string }>(
@@ -249,7 +254,7 @@ export const subAdminIndustriesEndpoints = (
             method: 'PATCH',
             body,
         }),
-        invalidatesTags: ['SubAdminIndustries'],
+        invalidatesTags: ['SubAdminIndustries', 'RTOIndustries'],
     }),
 
     //get indudstry students schedule
@@ -308,6 +313,22 @@ export const subAdminIndustriesEndpoints = (
             body,
         }),
         invalidatesTags: ['SubAdminIndustries', 'Industries'],
+    }),
+
+    assignChecklistToCourseApproval: builder.mutation<
+        any,
+        { approvalId: number; body: { file: string } }
+    >({
+        query: ({ approvalId, body }) => ({
+            url: `${PREFIX}/course-approval/${approvalId}/file/update`,
+            method: 'PATCH',
+            body,
+        }),
+        invalidatesTags: [
+            'RequestToAddCourse',
+            'SubAdminIndustries',
+            'Industries',
+        ],
     }),
 
     getRejectedDepartmentIndustry: builder.query<any, any>({
@@ -388,5 +409,46 @@ export const subAdminIndustriesEndpoints = (
             body,
         }),
         invalidatesTags: ['RequestToAddCourse', 'SubAdminCourses'],
+    }),
+
+    getAllSubAdminIndustriesList: builder.query<
+        PaginatedResponse<Industry>,
+        PaginationWithSearch
+    >({
+        query: (params) => ({
+            url: `${PREFIX}/assigned/industries/list`,
+            params,
+        }),
+        providesTags: ['SubAdminIndustries'],
+    }),
+
+    getAllStateWiseSubAdminIndustriesList: builder.query<
+        PaginatedResponse<Industry>,
+        PaginationWithSearch
+    >({
+        query: (params) => ({
+            url: `${PREFIX}/assigned/industries/list/by-state`,
+            params,
+        }),
+        providesTags: ['SubAdminIndustries'],
+    }),
+
+    getAllSubAdminIndustriesCount: builder.query<
+        {
+            partnerIndustries: number
+            nonPartnerIndustries: number
+            pendingCourseApprovals: number
+            monthlyCalled: number
+            snoozedIndustries: number
+            blockedIndustries: number
+            archivedIndustries: number
+            rejectedIndustries: number
+        },
+        void
+    >({
+        query: () => ({
+            url: `${PREFIX}/assigned/industries/count`,
+        }),
+        providesTags: ['SubAdminIndustries'],
     }),
 })

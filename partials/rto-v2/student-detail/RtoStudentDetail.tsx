@@ -1,161 +1,260 @@
 import {
-    StudentHeader,
-    ActionBanner,
-    PlacementRequest,
-    CourseOverview,
-    CourseProgress,
-    CurrentStatus,
-    WorkplaceBio,
-    WorkplaceDetails,
-    PlacementWorkflow,
-    Communications,
-    Schedule,
-    Documents,
     Appointments,
+    ChatResponses,
+    Communications,
+    PinnedNotesActionBanner,
+    RtoInfo,
+    StudentAssessmentDocuments,
+    StudentHeader,
+    StudentInfoMessage,
+    StudentOverview,
     Tickets,
 } from './components'
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@components/ui/tabs'
-import { AllWorkplaces } from './components/AllWorkplaces'
+import {
+    ConfigTabs,
+    EmptyData,
+    Permissions,
+    StatusHistoryTimeline,
+    TabConfig,
+    TechnicalError,
+    useAuthorizedUserComponent,
+    usePermissions,
+} from '@components'
+import { Skeleton } from '@components/ui/skeleton'
+import { UserRoles } from '@constants'
+import { ProfileSupportTickets } from '@partials/common'
+import { Schedule } from '@partials/common/StudentProfileDetail/components'
+import { useGetSubAdminStudentDetailQuery } from '@queries'
+import {
+    CommonApi,
+    SubAdminApi,
+    setAssessmentReSubmittedCount,
+    setAssessmentSubmittedCount,
+    setSelectedCourse,
+    setStudentDetail,
+} from '@redux'
+import { Course, PermissionType, Student } from '@types'
+import {
+    Book,
+    Building2,
+    CalendarCheck,
+    File,
+    History,
+    MessageSquare,
+    Ticket,
+} from 'lucide-react'
+import { useRouter } from 'next/router'
+import { ReactNode, useEffect, useMemo, useState } from 'react'
+import { useDispatch } from 'react-redux'
+import { AllWorkplaces } from './components/AllWorkplaces/AllWorkplaces'
+import {
+    StudentOverviewSkeleton,
+    StudentProfileHeaderSkeleton,
+    StudentTopBarSkeleton,
+} from './skeletonLoader'
+import { WorkplaceRequestTypeModal } from '.'
+import { getUserCredentials } from '@utils'
 
 export const RtoStudentDetail = () => {
-    const tabs = [
+    const [modal, setModal] = useState<ReactNode | null>(null)
+    const router = useRouter()
+    const hasPermission = usePermissions({
+        permission: [PermissionType.SHOW_MODAL],
+    })
+
+    const dispatch = useDispatch()
+
+    const studentId = Number(router.query?.id)
+    const profile = useGetSubAdminStudentDetailQuery(studentId, {
+        skip: !studentId,
+        refetchOnMountOrArgChange: 30,
+    })
+    // Track profile visitor
+    CommonApi.Industries.useAddProfileVisitor(Number(profile?.data?.user?.id), {
+        skip: !profile?.data,
+    })
+    SubAdminApi.Student.addLastVisitProfile(Number(profile?.data?.id), {
+        skip: !profile?.data,
+    })
+
+    useEffect(() => {
+        if (profile?.data) {
+            dispatch(setStudentDetail(profile?.data))
+        }
+        return () => {
+            dispatch(setAssessmentSubmittedCount(0))
+            dispatch(setAssessmentReSubmittedCount(0))
+            dispatch(setSelectedCourse(null as unknown as Course))
+        }
+    }, [profile?.data])
+
+    const SupportTicketsComponent = useMemo(
+        () => () => <ProfileSupportTickets userId={profile?.data?.user?.id!} />,
+        [profile?.data?.user?.id]
+    )
+    const role = getUserCredentials()?.role
+    const isRto = role === UserRoles.RTO
+
+    const tabs: TabConfig[] = [
         {
             value: 'overview',
             label: 'Overview',
-            content: (
-                <div className="space-y-[19.87px] mt-[19.87px]">
-                    <CourseOverview />
-                    <CourseProgress />
-                    <PlacementRequest />
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-[19.87px]">
-                        <WorkplaceBio />
-                        <CurrentStatus />
-                    </div>
-                </div>
-            ),
+            icon: Book,
+            component: () => <StudentOverview />,
         },
         {
             value: 'workplace',
+            icon: Building2,
             label: 'Workplace',
-            content: (
-                <div className="space-y-[19.87px] mt-[19.87px]">
-                    <AllWorkplaces />
-                    {/* <PlacementWorkflow /> */}
-                </div>
-            ),
+            component: () => <AllWorkplaces studentId={studentId} />,
         },
         {
             value: 'communications',
+            icon: MessageSquare,
             label: 'Communications',
-            content: (
-                <div className="mt-[19.87px]">
-                    <Communications />
-                </div>
+            component: () => (
+                <Communications student={profile?.data as Student} />
             ),
         },
         {
-            value: 'schedule',
             label: 'Schedule',
-            content: (
-                <div className="mt-[19.87px]">
-                    <Schedule />
-                </div>
+            value: 'schedule',
+            icon: CalendarCheck,
+            component: () => (
+                // <Schedule
+                //     selectedCourseId={
+                //         profile?.data?.courses?.[0]?.id?.toString() || ''
+                //     }
+                // />
+                <Schedule
+                    user={profile?.data?.user!}
+                    studentId={profile?.data?.id!}
+                    student={profile?.data}
+                />
             ),
         },
         {
+            icon: File,
             value: 'documents',
             label: 'Documents',
-            content: (
-                <div className="mt-[19.87px]">
-                    <Documents />
-                </div>
+            component: () => (
+                <StudentAssessmentDocuments
+                    student={profile?.data as Student}
+                />
             ),
         },
         {
             value: 'appointments',
+            icon: CalendarCheck,
             label: 'Appointments',
-            content: (
-                <div className="mt-[19.87px]">
-                    <Appointments />
-                </div>
+            component: () => (
+                <Appointments student={profile?.data as Student} />
             ),
+            permissions: [PermissionType.APPOINTMENTS],
         },
         {
             value: 'tickets',
             label: 'Tickets',
-            content: (
-                <div className="mt-[19.87px]">
-                    <Tickets />
+            icon: Ticket,
+            component: () => (
+                <div>
+                    <Tickets student={profile?.data as Student} />
                 </div>
+            ),
+            permissions: [PermissionType.VIEW_ALL_TICKETS],
+        },
+        {
+            value: 'support-tickets',
+            label: 'Support Tickets',
+            icon: Ticket,
+            component: SupportTicketsComponent,
+            hidden: useAuthorizedUserComponent({
+                roles: [UserRoles.RTO],
+            }),
+            permissions: [PermissionType.VIEW_SUPPORT_TICKETS],
+        },
+        {
+            value: 'history',
+            label: 'History',
+            icon: History,
+            component: () => (
+                <StatusHistoryTimeline
+                    history={profile?.data?.user?.statusChangeHistory || []}
+                    className="mt-4"
+                />
             ),
         },
     ]
+    useEffect(() => {
+        if (
+            !profile?.data?.workplaceType &&
+            profile?.data?.workplace?.length === 0 &&
+            hasPermission &&
+            isRto
+        ) {
+            setModal(
+                <WorkplaceRequestTypeModal
+                    onClose={() => setModal(null)}
+                    studentId={studentId}
+                />
+            )
+        }
+    }, [profile?.data, hasPermission, isRto])
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
-            {/* Header */}
-            <header className="bg-white/80 backdrop-blur-xl border-b border-slate-200/60 shadow-sm sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-[13.25px] sm:px-[19.87px] lg:px-[26.5px] py-[13.25px]">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-[9.94px]">
-                            <div className="w-[33.12px] h-[33.12px] rounded-xl bg-gradient-to-br from-[#044866] to-[#0D5468] flex items-center justify-center shadow-lg shadow-[#044866]/20">
-                                <span className="text-white text-[14.9px]">
-                                    📚
-                                </span>
+        <>
+            {modal && modal}
+            {profile?.isError ? <TechnicalError /> : null}
+            {profile?.isLoading ? (
+                <div className="bg-linear-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 min-h-screen">
+                    <StudentTopBarSkeleton />
+                    <main className="w-full mx-auto px-[13.25px] sm:px-[19.87px] lg:px-[26.5px] py-[19.87px] space-y-6">
+                        <StudentProfileHeaderSkeleton />
+                        <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
+                            <div className="flex gap-4 border-b border-slate-50 pb-4 mb-6">
+                                {[1, 2, 3, 4, 5, 6, 7].map((i) => (
+                                    <Skeleton
+                                        key={i}
+                                        className="h-10 w-32 rounded-lg"
+                                    />
+                                ))}
                             </div>
-                            <div>
-                                <h1 className="text-slate-900 text-[19.87px]">
-                                    ITEC International
-                                </h1>
-                                <p className="text-slate-600 text-[11.59px] mt-[1.66px]">
-                                    Training & Education Counsel
-                                </p>
-                            </div>
+                            <StudentOverviewSkeleton />
                         </div>
-                        <div className="flex items-center gap-[9.94px]">
-                            <div className="text-right">
-                                <p className="text-[11.59px] text-slate-600">
-                                    Coordinator
-                                </p>
-                                <p className="text-slate-900 text-[13.25px]">
-                                    Daniel
-                                </p>
-                            </div>
-                            <div className="w-[33.12px] h-[33.12px] rounded-xl bg-gradient-to-br from-[#044866] to-[#0D5468] flex items-center justify-center text-white shadow-lg shadow-[#044866]/20 ring-2 ring-white text-[13.25px]">
-                                DC
-                            </div>
-                        </div>
-                    </div>
+                    </main>
                 </div>
-            </header>
+            ) : profile?.data && profile?.isSuccess ? (
+                <div className="bg-linear-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
+                    {/* Header */}
+                    <RtoInfo />
 
-            <main className="max-w-7xl mx-auto px-[13.25px] sm:px-[19.87px] lg:px-[26.5px] py-[19.87px]">
-                <StudentHeader />
-                <ActionBanner />
+                    <main className="w-full mx-auto px-[13.25px] sm:px-[19.87px] lg:px-[26.5px] py-[19.87px] space-y-4">
+                        <StudentHeader student={profile?.data} />
+                        <StudentInfoMessage
+                            studentUserId={profile?.data?.user?.id}
+                        />
+                        {/* <PinnedNotesActionBanner
+                            userId={profile?.data?.user?.id}
+                        /> */}
+                        <Permissions
+                            permission={[
+                                PermissionType.STUDENT_PLACEMENT_SUMMARY,
+                            ]}
+                        >
+                            <ChatResponses />
+                        </Permissions>
 
-                <Tabs defaultValue={tabs[0].value} className="mt-[19.87px]">
-                    <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 shadow-xl shadow-slate-200/50 p-[6.62px] mb-[19.87px]">
-                        <TabsList className="grid w-full grid-cols-7 gap-[6.62px] bg-transparent p-0">
-                            {tabs.map((tab) => (
-                                <TabsTrigger
-                                    key={tab.value}
-                                    value={tab.value}
-                                    className="relative rounded-xl px-[13.25px] py-[9.94px] text-[11.59px] transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#044866] data-[state=active]:to-[#0D5468] data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:shadow-[#044866]/30 hover:bg-slate-50 flex items-center justify-center gap-[6.62px] group"
-                                >
-                                    <div className="w-[6.62px] h-[6.62px] rounded-full bg-emerald-500 group-data-[state=active]:bg-white opacity-0 group-data-[state=active]:opacity-100 transition-opacity"></div>
-                                    {tab.label}
-                                </TabsTrigger>
-                            ))}
-                        </TabsList>
-                    </div>
-                    {tabs.map((tab) => (
-                        <TabsContent key={tab.value} value={tab.value}>
-                            {tab.content}
-                        </TabsContent>
-                    ))}
-                </Tabs>
-            </main>
-        </div>
+                        <ConfigTabs
+                            tabs={tabs}
+                            tabsClasses="bg-white"
+                            tabsTriggerClasses="!py-2 data-[state=active]:!bg-primaryNew data-[state=active]:!text-white !text-[13px]"
+                        />
+                    </main>
+                </div>
+            ) : profile?.isSuccess ? (
+                <EmptyData />
+            ) : null}
+        </>
     )
 }

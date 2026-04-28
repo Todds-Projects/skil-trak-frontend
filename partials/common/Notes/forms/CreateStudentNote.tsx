@@ -2,30 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import * as Yup from 'yup'
 
-// const Editor = dynamic<EditorProps>(
-//     () => import('react-draft-wysiwyg').then((mod) => mod.Editor),
-//     {
-//         ssr: false,
-//     }
-// )
-
-const htmlToDraft =
-    typeof window === 'object' && require('html-to-draftjs').default
-
-import { EditorState } from 'draft-js'
-import 'react-draft-wysiwyg/dist/react-draft-wysiwyg.css'
-
 // components
 import {
     ActionButton,
     AuthorizedUserComponent,
-    Badge,
     Button,
     Checkbox,
-    draftToHtmlText,
-    htmlToDraftText,
-    InputContentEditor,
-    inputEditorErrorMessage,
+    InputRichTextEditor,
+    inputRichTextEditorErrorMessage,
     RadioGroup,
     Select,
     ShowErrorNotifications,
@@ -42,14 +26,13 @@ import { CommonApi, SubAdminApi } from '@queries'
 import { OptionType } from '@types'
 import { getUserCredentials, HtmlToPlainText } from '@utils'
 import ClickAwayListener from 'react-click-away-listener'
-import { FaTimes } from 'react-icons/fa'
+import { FaTimes, FaMinus } from 'react-icons/fa'
 import { IoCheckmark } from 'react-icons/io5'
-import { StudentNotesDropdown } from '../components'
-import { ReWritePhrase } from '@pages/api/openai/fixGrammer'
 import { RiShining2Fill } from 'react-icons/ri'
+import { StudentNotesDropdown } from '../components'
 interface onSubmitType {
     title: string
-    body: EditorState
+    body: string
     isPinned: boolean
 }
 
@@ -65,6 +48,8 @@ export const CreateStudentNote = ({
     editValues,
     setEditValues,
     onCancel,
+    onMinimize,
+    externalMethods,
 }: any) => {
     const { notification } = useNotification()
     const [noteContent, setNoteContent] = useState<any>(null)
@@ -184,29 +169,58 @@ export const CreateStudentNote = ({
         }
     }, [workplaceOptions])
 
+    const validationSchema = Yup.object().shape({
+        title: Yup.string().required('Title is required'),
+        body: Yup.string()
+            .ensure()
+            .test(
+                'Message',
+                'Must Provide Message',
+                inputRichTextEditorErrorMessage
+            ),
+    })
+
+    const localMethods = useForm<onSubmitType>({
+        mode: 'all',
+        resolver: yupResolver(validationSchema as any),
+        defaultValues: { ...editValues, body: editValues?.body || '' },
+    })
+
+    const methods = externalMethods || localMethods
+
+    // Sync noteContent from methods when mounting (for minimize/restore persistence)
+    useEffect(() => {
+        const values = methods.getValues()
+
+        if (values?.body && !noteContent) {
+            setNoteContent(values.body)
+        }
+        if (values?.type && !selectedType) {
+            setSelectedType(values.type)
+        }
+        if (values?.workplace && !selectedWorkplace) {
+            setSelectedWorkplace(values.workplace)
+        }
+        if (values?._persistedSelectedContent && !selectedContent) {
+            setSelectedContent(values._persistedSelectedContent)
+        }
+        // Restore status last as it depends on content often
+        if (values?.status && !selectedStatus) {
+            setSelectedStatus(values.status)
+        }
+    }, [])
+
     useEffect(() => {
         if (editValues) {
             setEditing(true)
         }
     }, [editValues])
 
-    const validationSchema = Yup.object({
-        title: Yup.string().required('Title is required'),
-        body: Yup.mixed().test('Message', 'Must Provide Message', (value) =>
-            inputEditorErrorMessage(value)
-        ),
-    })
-
-    const methods = useForm({
-        mode: 'all',
-        resolver: yupResolver(validationSchema),
-        // defaultValues: { ...editValues, body: bodyData },
-    })
-
-    const noteBodyWordsCount = noteContent
-        ? HtmlToPlainText(noteContent)?.trim()?.replace(/\s+/g, ' ')?.split(' ')
-              ?.length
-        : ''
+    const noteBodyWordsCount = useMemo(() => {
+        if (!noteContent) return 0
+        const plainText = HtmlToPlainText(noteContent).trim()
+        return plainText === '' ? 0 : plainText.split(/\s+/).length
+    }, [noteContent])
 
     const isBodyGreaterThen30 = noteBodyWordsCount > 30
 
@@ -217,7 +231,7 @@ export const CreateStudentNote = ({
             // const body = draftToHtml(
             //     convertToRaw(values?.body.getCurrentContent())
             // )
-            const body = draftToHtmlText(values?.body)
+            const body = values?.body
             if (selectedType !== 'custom' && role !== UserRoles.RTO) {
                 const noteRes: any = await changeNoteStatus({
                     id: Number(selectedContent?.value),
@@ -277,12 +291,12 @@ export const CreateStudentNote = ({
         }
     }
 
-    const onFixGrammerClick = async () => {
+    const onFixGrammarClick = async () => {
         const data = await onRewritePhrase(noteContent)
 
         if (data?.correctedText) {
             setNoteContent(data?.correctedText)
-            methods.setValue('body', htmlToDraftText(data?.correctedText))
+            methods.setValue('body', data?.correctedText)
         }
     }
 
@@ -303,7 +317,7 @@ export const CreateStudentNote = ({
             <ShowErrorNotifications result={changeNoteStatusResult} />
 
             <div
-                className={`mb-20 min-w-80  overflow-auto remove-scrollbar bg-white p-4`}
+                className={`mb-20 min-w-80 overflow-auto remove-scrollbar bg-white p-4`}
             >
                 <FormProvider {...methods}>
                     <form
@@ -315,12 +329,27 @@ export const CreateStudentNote = ({
                                 <Typography variant="subtitle">
                                     Add Note
                                 </Typography>
-                                <button
-                                    className="text-lg relative z-50"
-                                    onClick={onCancel}
-                                >
-                                    <FaTimes />
-                                </button>
+                                <div className="flex items-center gap-2">
+                                    {onMinimize && (
+                                        <button
+                                            className="text-lg relative z-50 text-gray-500 hover:text-gray-700"
+                                            onClick={(e) => {
+                                                e.preventDefault()
+                                                onMinimize()
+                                            }}
+                                            type="button"
+                                        >
+                                            <FaMinus />
+                                        </button>
+                                    )}
+                                    <button
+                                        className="text-lg relative z-50 text-gray-500 hover:text-gray-700"
+                                        onClick={onCancel}
+                                        type="button"
+                                    >
+                                        <FaTimes />
+                                    </button>
+                                </div>
                             </div>
                             <div>
                                 {workplaceRes && workplaceRes?.length > 1 && (
@@ -352,7 +381,7 @@ export const CreateStudentNote = ({
                                         UserRoles.SUBADMIN,
                                     ]}
                                 >
-                                    <div className="relative z-[49]">
+                                    <div className="relative z-49">
                                         <Select
                                             name="type"
                                             options={typeOptions}
@@ -366,13 +395,17 @@ export const CreateStudentNote = ({
                                                 setSelectedStatus(null)
                                                 setSelectedContent(null)
                                                 methods.setValue('body', '')
+                                                methods.setValue(
+                                                    '_persistedSelectedContent',
+                                                    null
+                                                )
                                             }}
                                         />
                                     </div>
                                 </AuthorizedUserComponent>
 
                                 {selectedType && selectedType !== 'custom' && (
-                                    <div className="w-full relative z-[48]">
+                                    <div className="w-full relative z-48">
                                         <StudentNotesDropdown
                                             title="Select Note Template"
                                             onClear={() => {
@@ -440,6 +473,10 @@ export const CreateStudentNote = ({
                                                                         )
                                                                     } else {
                                                                         setSelectedContent(
+                                                                            template
+                                                                        )
+                                                                        methods.setValue(
+                                                                            '_persistedSelectedContent',
                                                                             template
                                                                         )
                                                                     }
@@ -591,16 +628,12 @@ export const CreateStudentNote = ({
                                                 ) {
                                                     methods.setValue(
                                                         'body',
-                                                        htmlToDraftText(
-                                                            updatedContent?.successContent
-                                                        )
+                                                        updatedContent?.successContent
                                                     )
                                                 } else {
                                                     methods.setValue(
                                                         'body',
-                                                        htmlToDraftText(
-                                                            updatedContent?.failureContent
-                                                        )
+                                                        updatedContent?.failureContent
                                                     )
                                                 }
                                             }}
@@ -643,7 +676,7 @@ export const CreateStudentNote = ({
                                         Icon={RiShining2Fill}
                                         text="Rewrite with AI"
                                         onClick={() => {
-                                            onFixGrammerClick()
+                                            onFixGrammarClick()
                                         }}
                                         disabled={!noteContent?.trim()}
                                         loading={isLoading}
@@ -653,7 +686,7 @@ export const CreateStudentNote = ({
                                         Words Count: {noteBodyWordsCount}
                                     </Typography> */}
                                 </div>
-                                <div className="relative z-[47]">
+                                <div className="relative z-47">
                                     <ClickAwayListener
                                         onClickAway={(e: any) => {
                                             if (
@@ -667,16 +700,12 @@ export const CreateStudentNote = ({
                                             }
                                         }}
                                     >
-                                        <div className="mb-3">
-                                            <InputContentEditor
-                                                name={'body'}
-                                                onChange={(e: any) => {
-                                                    const note =
-                                                        draftToHtmlText(e)
-                                                    setNoteContent(note)
-                                                }}
-                                            />
-                                        </div>
+                                        <InputRichTextEditor
+                                            name={'body'}
+                                            onChange={(e: any) =>
+                                                setNoteContent(e)
+                                            }
+                                        />
                                     </ClickAwayListener>
                                 </div>
 

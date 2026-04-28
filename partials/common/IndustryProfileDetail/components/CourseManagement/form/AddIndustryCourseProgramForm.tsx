@@ -16,10 +16,12 @@ export const AddIndustryCourseProgramForm = ({
     course,
     industry,
     onCancel,
+    onSuccess,
 }: {
     course: Course
     industry: Industry
     onCancel: () => void
+    onSuccess?: () => void
 }) => {
     const coursePrograms = AdminApi.Courses.courseProgramList({
         id: course?.id,
@@ -30,8 +32,8 @@ export const AddIndustryCourseProgramForm = ({
     const validationSchema = yup.object({
         courseProgram: yup
             .string()
-            .required('Program is required')
-            .typeError('Program is required'),
+            .required('Stream (Block) is required')
+            .typeError('Stream (Block) is required'),
 
         deliveryMode: yup
             .array()
@@ -70,6 +72,7 @@ export const AddIndustryCourseProgramForm = ({
                 description: 'Keywords Added Successfully',
             })
             onCancel()
+            onSuccess?.()
             return
         }
         return
@@ -100,11 +103,11 @@ export const AddIndustryCourseProgramForm = ({
                         block
                         className="py-2 bg-gray-100 rounded-md w-full text-center"
                     >
-                        Add Course Program
+                        Add Course Stream (Block)
                     </Typography>
                     <Select
                         name={'courseProgram'}
-                        label={'Program'}
+                        label={'Stream (Block)'}
                         options={programOptions}
                         onlyValue
                         loading={coursePrograms?.isLoading}

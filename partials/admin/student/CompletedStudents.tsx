@@ -1,12 +1,13 @@
 import {
     Button,
     Card,
-    CaseOfficerAssignedStudent,
     EmptyData,
     LoadingAnimation,
+    StudentJobId,
     StudentStatusProgressCell,
     Table,
     TableAction,
+    TableActionOption,
     TableChildrenProps,
     TechnicalError,
     Typography,
@@ -73,10 +74,10 @@ export const CompletedStudents = () => {
         )
     }
 
-    const tableActionOptions = [
+    const tableActionOptions: TableActionOption<Student>[] = [
         {
             text: 'View',
-            onClick: (student: any) => {
+            onClick: (student) => {
                 router.push(`/portals/admin/student/${student?.id}/detail`)
                 setLink('student', router)
             },
@@ -84,7 +85,7 @@ export const CompletedStudents = () => {
         },
         {
             text: 'Edit',
-            onClick: (student: Student) => {
+            onClick: (student) => {
                 router.push(
                     `/portals/admin/student/edit-student/${student?.id}`
                 )
@@ -93,18 +94,24 @@ export const CompletedStudents = () => {
         },
         {
             text: 'Change Status',
-            onClick: (student: Student) => onChangeStatus(student),
+            onClick: (student) => onChangeStatus(student),
             Icon: FaEdit,
         },
         {
             text: 'View Password',
-            onClick: (student: Student) =>
-                onViewPassword({ user: student?.user }),
+            onClick: (student) => onViewPassword({ user: student?.user }),
             Icon: RiLockPasswordFill,
         },
     ]
 
     const columns: ColumnDef<Student>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId studentJobId={row.original?.studentMaskedId} />
+            ),
+        },
         {
             accessorKey: 'user.name',
             cell: (info) => {
@@ -164,7 +171,7 @@ export const CompletedStudents = () => {
                         studentId={student?.id}
                         step={
                             workplace?.currentStatus ===
-                                WorkplaceCurrentStatus.Cancelled
+                            WorkplaceCurrentStatus.Cancelled
                                 ? 4
                                 : studentStatus
                         }
@@ -266,18 +273,18 @@ export const CompletedStudents = () => {
                                         <div className="p-6 mb-2 flex justify-between">
                                             {pageSize
                                                 ? pageSize(
-                                                    itemPerPage,
-                                                    setItemPerPage,
-                                                    data?.data?.length
-                                                )
+                                                      itemPerPage,
+                                                      setItemPerPage,
+                                                      data?.data?.length
+                                                  )
                                                 : null}
                                             <div className="flex gap-x-2">
                                                 {quickActions}
                                                 {pagination
                                                     ? pagination(
-                                                        data?.pagination,
-                                                        setPage
-                                                    )
+                                                          data?.pagination,
+                                                          setPage
+                                                      )
                                                     : null}
                                             </div>
                                         </div>
@@ -293,18 +300,18 @@ export const CompletedStudents = () => {
                                             <div className="p-6 mb-2 flex justify-between">
                                                 {pageSize
                                                     ? pageSize(
-                                                        itemPerPage,
-                                                        setItemPerPage,
-                                                        data?.data?.length
-                                                    )
+                                                          itemPerPage,
+                                                          setItemPerPage,
+                                                          data?.data?.length
+                                                      )
                                                     : null}
                                                 <div className="flex gap-x-2">
                                                     {quickActions}
                                                     {pagination
                                                         ? pagination(
-                                                            data?.pagination,
-                                                            setPage
-                                                        )
+                                                              data?.pagination,
+                                                              setPage
+                                                          )
                                                         : null}
                                                 </div>
                                             </div>

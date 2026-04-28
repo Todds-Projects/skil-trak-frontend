@@ -7,6 +7,8 @@ import React from 'react'
 export const WelcomeCard = () => {
     const { data: rto } = RtoApi.Rto.useProfile()
     const counts = RtoV2Api.Dashboard.rtoDashboardCounts()
+    const { data: navBarCounts } = RtoV2Api.Dashboard.navBarCounts()
+
     return (
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primaryNew via-primaryNew to-primaryNew p-5 md:p-6 shadow-premium-xl animate-fade-in">
             {/* Animated background blobs - Optimized */}
@@ -26,23 +28,12 @@ export const WelcomeCard = () => {
                             {moment().format('dddd, MMM DD, YYYY')}
                         </span>
                     </div>
-
-                    <Badge
-                        variant="warning"
-                        Icon={() => <AlertCircle size={13} />}
-                        text="40 Critical Tasks"
-                        className="bg-gradient-to-r from-red-500 to-red-600 text-white"
-                    />
                 </div>
 
                 <div>
                     <h1 className="text-2xl md:text-3xl font-bold text-white mb-1.5 drop-shadow-2xl tracking-tight">
                         Welcome back, {rto?.user?.name}! 👋
                     </h1>
-                    <p className="text-white/95 text-sm max-w-2xl leading-relaxed">
-                        Complete 40 urgent tasks today to keep your students'
-                        placements on track
-                    </p>
                 </div>
 
                 {/* Quick stats bar */}
@@ -53,7 +44,7 @@ export const WelcomeCard = () => {
                             <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-accent"></span>
                         </div>
                         <span className="text-xs text-white/90 font-semibold">
-                            {counts?.data?.students || 0} Active Students
+                            {navBarCounts?.allStudents || 0} Active Students
                         </span>
                     </div>
                     <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10 backdrop-blur-sm">

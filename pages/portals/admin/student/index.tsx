@@ -21,6 +21,7 @@ import {
     CompletedStudents,
     FilteredStudents,
     FlaggedStudentsList,
+    NoWorkplaceStudents,
     PendingStudent,
     PlacementStartedStudents,
     RejectedStudent,
@@ -48,9 +49,11 @@ const filterKeys = [
     'courseId',
     'completed',
     'studentId',
+    'isReported',
     'industryId',
     'subadminId',
     'currentStatus',
+    'studentMaskedId'
 ]
 
 const StudentList: NextPageWithLayout = () => {
@@ -71,12 +74,9 @@ const StudentList: NextPageWithLayout = () => {
     const [page, setPage] = useState(1)
     const [itemPerPage, setItemPerPage] = useState(30)
 
-    const { isLoading, data } = AdminApi.Students.useCountQuery(
-        undefined,
-        {
-            refetchOnMountOrArgChange: true,
-        }
-    )
+    const { isLoading, data } = AdminApi.Students.useCountQuery(undefined, {
+        refetchOnMountOrArgChange: true,
+    })
 
     const filteredStudents = AdminApi.Students.useListQuery(
         {
@@ -143,6 +143,14 @@ const StudentList: NextPageWithLayout = () => {
                 loading: isLoading,
             },
             element: <ApprovedStudent />,
+        },
+        {
+            label: 'No Workplace Students',
+            href: {
+                pathname: 'student',
+                query: { tab: 'no-workplace-students', page: 1, pageSize: 50 },
+            },
+            element: <NoWorkplaceStudents />,
         },
         // VerifiedEmailStudent
         // {
@@ -265,14 +273,6 @@ const StudentList: NextPageWithLayout = () => {
             },
             element: <UnAssignedStudent />,
         },
-        {
-            label: 'All Students Report',
-            href: {
-                pathname: 'student',
-                query: { tab: 'all-students-report' },
-            },
-            element: <AllStudentsReport />,
-        },
     ]
 
     const delayedSearch = useCallback(
@@ -325,7 +325,7 @@ const StudentList: NextPageWithLayout = () => {
                             }}
                         />
                     </div>
-                    <div className="flex-shrink-0">{filterAction}</div>
+                    <div className="shrink-0">{filterAction}</div>
                 </div>
                 <Filter<StudentsFilterType>
                     setFilter={(f: StudentsFilterType) => {

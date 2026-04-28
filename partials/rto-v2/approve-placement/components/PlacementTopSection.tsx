@@ -1,7 +1,8 @@
-import { Badge } from '@components'
+import { Badge, StudentJobId } from '@components'
 import { Course } from '@types'
 import { Clock, GraduationCap, Sparkles, User } from 'lucide-react'
 import { PlacementActions } from './PlacementActions'
+import { ellipsisText } from '@utils'
 
 export const PlacementTopSection = ({ approval }: { approval: any }) => {
     const course: Course =
@@ -21,11 +22,14 @@ export const PlacementTopSection = ({ approval }: { approval: any }) => {
                                     {approval?.student?.user?.name}
                                 </h3>
                                 <Badge
-                                    text={approval?.student?.studentId}
+                                    text={ellipsisText(
+                                        approval?.student?.studentId,
+                                        8
+                                    )}
                                     shape="pill"
                                     outline
                                     variant="primaryNew"
-                                    className="!bg-transparent"
+                                    className="bg-transparent!"
                                 />
                                 {approval.daysWaiting >= 7 && (
                                     <Badge
@@ -47,6 +51,11 @@ export const PlacementTopSection = ({ approval }: { approval: any }) => {
                                         className="bg-primaryNew/20 !text-primaryNew"
                                     />
                                 )}
+                                <StudentJobId
+                                    studentJobId={
+                                        approval?.student?.studentMaskedId
+                                    }
+                                />
                             </div>
                             <div className="flex items-center gap-2 text-sm">
                                 <GraduationCap className="h-3.5 w-3.5 text-muted-foreground" />
@@ -61,7 +70,7 @@ export const PlacementTopSection = ({ approval }: { approval: any }) => {
                         </div>
                     </div>
                     {/* Actions */}
-                    <PlacementActions approval={approval} />
+                    {/* <PlacementActions approval={approval} /> */}
                 </div>
             </div>
         </>

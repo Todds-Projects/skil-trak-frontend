@@ -1,80 +1,127 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { Button, Badge, Typography } from '@components'
+import { Badge, Button, Typography } from '@components'
 import { Select } from '@components/inputs/Select'
+import { GlobalModal } from '@components/Modal/GlobalModal'
+import { ScrollArea } from '@components/ui/scroll-area'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip'
+import { ViewQuestionsModal } from '@partials/common/StudentProfileDetail/components'
+import { motion } from 'framer-motion'
 import {
     ArrowLeft,
-    XCircle,
-    Play,
-    Briefcase,
-    Zap,
-    Pause,
-    Ban,
-    StopCircle,
-    Plus,
     BookOpen,
-    Target,
+    Briefcase,
     CheckCircle2,
+    CircleCheckBig,
+    Play,
+    Plus,
     Sparkles,
+    Target,
+    XCircle,
 } from 'lucide-react'
-import { ScrollArea } from '@components/ui/scroll-area'
-import { GlobalModal } from '@components/Modal/GlobalModal'
-import { useState } from 'react'
+import { Student } from '@types'
+import { useRouter } from 'next/router'
+import { ReactElement, useState } from 'react'
+import { ManualNoteModal } from '@partials/rto-v2/placement-request-detail/modal/ManualNoteModal'
+import { CancelWpRequest } from '@partials/rto-v2/student-detail/components/AllWorkplaces/components/CancelWpRequest'
+import {
+    CancelWorkplaceModal,
+    CancelWorkplaceRequestModal,
+} from '@partials/rto-v2/student-detail/components/AllWorkplaces/modals'
+import { WorkplaceCurrentStatus } from '@utils'
 
 interface CleanHeaderProps {
     isCancelled: boolean
     isPlacementStarted: boolean
     workplaceType: 'needs' | 'provided' | null
-    canCancelRequest: () => boolean
-    handleQuickAction: (value: string) => void
-    setShowCancelDialog: (show: boolean) => void
-    setShowManualNoteDialog: (show: boolean) => void
-    isWorkflowOpen: boolean
-    setIsWorkflowOpen: (open: boolean) => void
+    onCancelSuccess: (reason: string) => void
     workflowStages: any[]
-    currentStatus: string
+    currentStatus: any
     getCurrentStageIndex: () => number
+    student: Student
+    wpCurrStatus: WorkplaceCurrentStatus
 }
 
 export function CleanHeader({
     isCancelled,
+    wpCurrStatus,
     isPlacementStarted,
     workplaceType,
-    canCancelRequest,
-    handleQuickAction,
-    setShowCancelDialog,
-    setShowManualNoteDialog,
-    isWorkflowOpen,
-    setIsWorkflowOpen,
+    onCancelSuccess,
     workflowStages,
     currentStatus,
     getCurrentStageIndex,
+    student,
 }: CleanHeaderProps) {
-    const quickActionOptions = [
-        { label: 'On Hold', value: 'On Hold' },
-        { label: 'Cancelled', value: 'Cancelled' },
-        { label: 'Terminated', value: 'Terminated' },
-    ]
+    const [modal, setModal] = useState<ReactElement | null>(null)
+
+    const [isWorkflowOpen, setIsWorkflowOpen] = useState(false)
+    const router = useRouter()
+    const wpId = router.query.id
+    const lastTrueIndex = workflowStages
+        ?.map((stage) => stage.completed)
+        .lastIndexOf(true)
+
+    const onViewAnswers = () => {
+        setModal(
+            <ViewQuestionsModal
+                onCancel={() => setModal(null)}
+                wpId={Number(wpId)}
+                rtoUserId={student?.rto?.user?.id!}
+            />
+        )
+    }
+
+    const onAddNote = () => {
+        setModal(<ManualNoteModal open={true} onClose={() => setModal(null)} />)
+    }
+
+    const onCancelClick = () => {
+        setModal(null)
+    }
+
+    const onCancelWPClicked = () => {
+        setModal(
+            <CancelWorkplaceModal
+                open={true}
+                onOpenChange={onCancelClick}
+                workplaceId={Number(wpId)}
+                onSuccess={(reason) => {
+                    onCancelSuccess(reason)
+                    setModal(null)
+                }}
+            />
+        )
+    }
+
+    const onCancelWPRequestClicked = () => {
+        setModal(
+            <CancelWorkplaceRequestModal
+                open={true}
+                onOpenChange={onCancelClick}
+                workplaceId={Number(wpId)}
+                onSuccess={(reason) => {
+                    onCancelSuccess(reason)
+                    setModal(null)
+                }}
+            />
+        )
+    }
+
+    const onShowGuide = () => {
+        setIsWorkflowOpen(true)
+    }
 
     return (
         <>
+            {modal}
             <motion.div
                 initial={{ y: -20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                className="bg-white border-b border-gray-200 sticky top-0 z-50"
+                className="bg-white border-b border-gray-200 sticky top-0 z-10"
             >
                 <div className="px-8 py-4">
                     <div className="flex items-center justify-between max-w-[1900px] mx-auto">
                         {/* Left Section */}
                         <div className="flex items-center gap-6">
-                            <Button
-                                variant="secondary"
-                                onClick={() => {}}
-                                Icon={ArrowLeft}
-                                text="Back"
-                                className="text-gray-600 hover:text-primaryNew"
-                            />
-
                             <div className="h-8 w-px bg-gray-200"></div>
 
                             <div>
@@ -84,21 +131,6 @@ export function CleanHeader({
                                 >
                                     Placement Management
                                 </Typography>
-                                <div className="flex items-center gap-2">
-                                    <Typography
-                                        variant="small"
-                                        className="font-semibold text-gray-900"
-                                    >
-                                        STU-2024-1089
-                                    </Typography>
-                                    <span className="text-gray-300">•</span>
-                                    <Typography
-                                        variant="small"
-                                        className="text-gray-500 text-xs"
-                                    >
-                                        Updated 7 Nov 2025
-                                    </Typography>
-                                </div>
                             </div>
                         </div>
 
@@ -134,11 +166,19 @@ export function CleanHeader({
                                             }
                                             variant="primaryNew"
                                             Icon={Briefcase}
-                                            className="h-8 px-3"
+                                            className="py-2"
+                                        />
+                                        <Button
+                                            variant={'info'}
+                                            text="View Answers"
+                                            disabled={
+                                                workplaceType === 'provided'
+                                            }
+                                            onClick={onViewAnswers}
                                         />
 
                                         {/* Quick Actions */}
-                                        <div className="w-[140px]">
+                                        {/* <div className="w-[140px]">
                                             <Select
                                                 name="quickActions"
                                                 options={quickActionOptions}
@@ -147,43 +187,29 @@ export function CleanHeader({
                                                 }
                                                 placeholder="Quick Actions"
                                             />
-                                        </div>
+                                        </div> */}
 
                                         {/* Cancel Request */}
-                                        {canCancelRequest() ? (
-                                            <Button
-                                                variant="error"
-                                                outline
-                                                onClick={() =>
-                                                    setShowCancelDialog(true)
+                                        {[
+                                            WorkplaceCurrentStatus.Applied,
+                                            WorkplaceCurrentStatus.CaseOfficerAssigned,
+                                            WorkplaceCurrentStatus.Interview,
+                                            WorkplaceCurrentStatus.IndustryEligibility,
+                                            WorkplaceCurrentStatus.AwaitingStudentResponse,
+                                            WorkplaceCurrentStatus.AwaitingRtoResponse,
+                                            WorkplaceCurrentStatus.AwaitingWorkplaceResponse,
+                                            WorkplaceCurrentStatus.AppointmentBooked,
+                                            WorkplaceCurrentStatus.AwaitingAgreementSigned,
+                                        ].includes(wpCurrStatus) && (
+                                            <CancelWpRequest
+                                                fullWidth={false}
+                                                onCancelWPClicked={
+                                                    onCancelWPClicked
                                                 }
-                                                Icon={XCircle}
-                                                text="Cancel"
-                                                className="h-8 border-red-400 text-red-400 hover:bg-red-50"
+                                                onCancelWPRequestClicked={
+                                                    onCancelWPRequestClicked
+                                                }
                                             />
-                                        ) : (
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <div>
-                                                        <Button
-                                                            variant="secondary"
-                                                            disabled
-                                                            Icon={XCircle}
-                                                            text="Cancel"
-                                                            className="h-8"
-                                                        />
-                                                    </div>
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <Typography
-                                                        variant="small"
-                                                        className="text-xs"
-                                                    >
-                                                        Only available within 48
-                                                        hours
-                                                    </Typography>
-                                                </TooltipContent>
-                                            </Tooltip>
                                         )}
                                     </>
                                 )}
@@ -192,7 +218,7 @@ export function CleanHeader({
                             <Button
                                 variant="secondary"
                                 outline
-                                onClick={() => setShowManualNoteDialog(true)}
+                                onClick={onAddNote}
                                 Icon={Plus}
                                 text="Note"
                                 className="h-8 border-gray-300 hover:border-primaryNew hover:bg-primaryNew/5 hover:text-primaryNew"
@@ -202,7 +228,7 @@ export function CleanHeader({
                             <Button
                                 variant="primaryNew"
                                 outline
-                                onClick={() => setIsWorkflowOpen(true)}
+                                onClick={onShowGuide}
                                 Icon={BookOpen}
                                 text="Guide"
                                 className="h-8"
@@ -216,7 +242,7 @@ export function CleanHeader({
             {isWorkflowOpen && (
                 <GlobalModal
                     onCancel={() => setIsWorkflowOpen(false)}
-                    className="max-w-[700px]"
+                    className="max-w-175"
                 >
                     <div className="p-6">
                         {/* Header */}
@@ -240,7 +266,7 @@ export function CleanHeader({
                             </div>
                         </div>
 
-                        <ScrollArea className="h-[600px] mt-6">
+                        <ScrollArea className="h-112.5 mt-6">
                             <div className="space-y-6 pr-4">
                                 {/* Current Workflow */}
                                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-200">
@@ -262,8 +288,8 @@ export function CleanHeader({
                                                 {workplaceType === 'provided'
                                                     ? 'Student Has Provided Workplace'
                                                     : workplaceType === 'needs'
-                                                    ? 'Student Needs Workplace'
-                                                    : 'Not Selected'}
+                                                      ? 'Student Needs Workplace'
+                                                      : 'Not Selected'}
                                             </Typography>
                                         </div>
                                     </div>
@@ -271,7 +297,7 @@ export function CleanHeader({
                                         <div className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg">
                                             <Badge
                                                 text={`Stage ${
-                                                    getCurrentStageIndex() + 1
+                                                    lastTrueIndex + 1
                                                 } of ${workflowStages.length}`}
                                                 variant="primaryNew"
                                                 size="xs"
@@ -280,7 +306,7 @@ export function CleanHeader({
                                                 variant="small"
                                                 className="text-gray-700"
                                             >
-                                                {currentStatus}
+                                                {currentStatus?.stage}
                                             </Typography>
                                         </div>
                                     )}
@@ -297,11 +323,9 @@ export function CleanHeader({
 
                                     <div className="space-y-2">
                                         {workflowStages.map((stage, index) => {
-                                            const Icon = stage.icon
                                             const isCurrent =
-                                                index === getCurrentStageIndex()
-                                            const isPast =
-                                                index < getCurrentStageIndex()
+                                                index === lastTrueIndex
+                                            const isPast = index < lastTrueIndex
 
                                             return (
                                                 <div
@@ -310,8 +334,8 @@ export function CleanHeader({
                                                         isCurrent
                                                             ? 'bg-primaryNew/5 border-primaryNew'
                                                             : isPast
-                                                            ? 'bg-emerald-50 border-emerald-200'
-                                                            : 'bg-white border-gray-200'
+                                                              ? 'bg-emerald-50 border-emerald-200'
+                                                              : 'bg-white border-gray-200'
                                                     }`}
                                                 >
                                                     <div className="flex items-center gap-3">
@@ -320,12 +344,13 @@ export function CleanHeader({
                                                                 isCurrent
                                                                     ? 'bg-primaryNew'
                                                                     : isPast
-                                                                    ? 'bg-emerald-500'
-                                                                    : 'bg-gray-300'
+                                                                      ? 'bg-emerald-500'
+                                                                      : 'bg-gray-300'
                                                             }`}
                                                         >
-                                                            <Icon className="h-4 w-4 text-white" />
+                                                            <CircleCheckBig className="h-4 w-4 text-white" />
                                                         </div>
+
                                                         <div className="flex-1 flex items-center justify-between">
                                                             <Typography
                                                                 variant="small"
@@ -333,13 +358,14 @@ export function CleanHeader({
                                                                     isCurrent
                                                                         ? 'text-primaryNew'
                                                                         : isPast
-                                                                        ? 'text-emerald-700'
-                                                                        : 'text-gray-600'
+                                                                          ? 'text-emerald-700'
+                                                                          : 'text-gray-600'
                                                                 }`}
                                                             >
                                                                 {index + 1}.{' '}
-                                                                {stage.name}
+                                                                {stage.stage}
                                                             </Typography>
+
                                                             {isCurrent && (
                                                                 <Badge
                                                                     text="Current"
@@ -347,6 +373,7 @@ export function CleanHeader({
                                                                     size="xs"
                                                                 />
                                                             )}
+
                                                             {isPast && (
                                                                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                                                             )}

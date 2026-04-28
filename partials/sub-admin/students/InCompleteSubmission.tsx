@@ -11,6 +11,7 @@ import {
     EmptyData,
     LoadingAnimation,
     StudentExpiryDaysLeft,
+    StudentJobId,
     Table,
     TableAction,
     TableActionOption,
@@ -37,7 +38,7 @@ import { SectorCell } from '@partials/admin/student/components'
 import { ColumnDef } from '@tanstack/react-table'
 import { getStudentWorkplaceAppliedIndustry, setLink } from '@utils'
 import moment from 'moment'
-import { WorkplaceWorkIndustriesType } from 'redux/queryTypes'
+import { WorkplaceWorkIndustriesType } from '@redux/queryTypes'
 import { isWorkplaceValid } from 'utils/workplaceRowBlinking'
 import { RTOCellInfo } from '../rto/components'
 import { InterviewModal } from '../workplace/modals'
@@ -361,6 +362,13 @@ export const InCompleteSubmission = () => {
     }
 
     const Columns: ColumnDef<Student>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId studentJobId={row.original?.studentMaskedId} />
+            ),
+        },
         {
             header: () => 'Name',
             accessorKey: 'user',

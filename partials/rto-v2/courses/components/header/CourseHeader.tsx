@@ -5,13 +5,14 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@components/ui/collapsible'
-import {
-    CourseHeaderStats,
-    CourseHeaderTitle,
-    PlacementRequirementsConfiguration,
-} from '@partials/rto-v2/courses'
+import { Separator } from '@components/ui/separator'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import { ViewAssessmentsModal } from '../assessment-tools'
+import { PlacementRequirementsConfiguration } from '../collapsible-content/placement-requirements-config'
+import { CourseApproval } from './CourseApproval'
+import { CourseHeaderStats } from './CourseHeaderStats'
+import { CourseHeaderTitle } from './CourseHeaderTitle'
 
 export const CourseHeader = ({ coursesData }: any) => {
     const [expandedCourses, setExpandedCourses] = useState<string[]>([
@@ -46,17 +47,29 @@ export const CourseHeader = ({ coursesData }: any) => {
                                             <CourseHeaderTitle
                                                 course={course}
                                             />
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="h-9 w-9 rounded-full shrink-0 mt-1"
-                                            >
-                                                {isExpanded ? (
-                                                    <ChevronDown className="h-5 w-5" />
-                                                ) : (
-                                                    <ChevronRight className="h-5 w-5" />
-                                                )}
-                                            </Button>
+                                            <div className="flex items-center gap-2 shrink-0 mt-1">
+                                                <div
+                                                    onClick={(e) =>
+                                                        e.stopPropagation()
+                                                    }
+                                                >
+                                                    <ViewAssessmentsModal
+                                                        course={course}
+                                                    />
+                                                </div>
+
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-9 w-9 rounded-full"
+                                                >
+                                                    {isExpanded ? (
+                                                        <ChevronDown className="h-5 w-5" />
+                                                    ) : (
+                                                        <ChevronRight className="h-5 w-5" />
+                                                    )}
+                                                </Button>
+                                            </div>
                                         </div>
 
                                         {/* Stats Grid */}
@@ -68,6 +81,9 @@ export const CourseHeader = ({ coursesData }: any) => {
                                 <PlacementRequirementsConfiguration
                                     course={course}
                                 />
+
+                                <Separator className="my-6 mt-8" />
+                                <CourseApproval course={course} />
                             </CollapsibleContent>
                         </Collapsible>
                     </Card>

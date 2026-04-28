@@ -16,6 +16,7 @@ import Joyride from 'react-joyride'
 import { UserLayout } from './UserLayout'
 import Head from 'next/head'
 import { UserRoles } from '@constants'
+import { SubAdminLayoutSkeleton } from '@partials/sub-admin/skeletonLoader/SubAdminLayoutSkeleton'
 
 interface SubAdminLayoutProps {
     pageTitle?: PageTitleProps
@@ -119,28 +120,14 @@ export const SubAdminLayout = ({
 
     const getRoutePath = (path: string) => `${getBasePath}${path}`
 
-    const urlsData = {
-        canAccessRtoProfile: [
-            getRoutePath('/users/rtos/[id]'),
-            getRoutePath('/users/rtos/[id]/detail'),
-        ],
-        canViewRtoList: getRoutePath('/users/rtos'),
-    }
-
     const urls = () => {
         let updatedUrl: string[] = []
-        if (subadmin?.data && subadmin?.isSuccess) {
-            Object.keys(urlsData as any)?.forEach((key: any) => {
-                if (!(subadmin?.data as any)?.[key]) {
-                    if (Array.isArray((urlsData as any)?.[key])) {
-                        updatedUrl.push(...(urlsData as any)?.[key])
-                    } else {
-                        updatedUrl.push((urlsData as any)?.[key])
-                    }
-                }
-            })
-        }
+
         return updatedUrl
+    }
+
+    if (!mounted || subadmin.isLoading) {
+        return <SubAdminLayoutSkeleton />
     }
 
     return (
@@ -174,7 +161,7 @@ export const SubAdminLayout = ({
                                     />
                                 </div>
                             )}
-                            <div>{children}</div>
+                            <div id="main-content-scroll">{children}</div>
                         </div>
                         {mounted && (
                             <Joyride

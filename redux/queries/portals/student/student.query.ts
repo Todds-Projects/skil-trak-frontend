@@ -29,7 +29,7 @@ export const studentApi = apiSlice.injectEndpoints({
         ...studentsScheduleEndpoints(build),
         ...studentAssessmentEvidenceEndpoints(build),
     }),
-    // overrideExisting: true,
+    overrideExisting: true,
 })
 
 export const {
@@ -75,7 +75,7 @@ export const {
 
     // ---- WORKPLACE ---- //
     useGetWpIndustryChecksQuery,
-    useRejectIndustryFromEmailQuery,
+    useRejectIndustryFromEmailMutation,
     useGetStudentIndustriesQuery,
     useGetCourseDocumentsQuery,
     useGetWorkplaceIndustriesQuery,
@@ -93,6 +93,8 @@ export const {
     useUploadWPContractMutation,
     useChangeStatusWpApprrovalReqQuery,
     useApplyWorkplaceWithAbnIndustryMutation,
+    useGetWpApprovalRequestIndustryChecksQuery,
+    useCompleteWorkplaceApprovalRequestMutation,
 
     // ----- SCHEDULE ----- //
     useRescheduleShiftMutation,
@@ -120,6 +122,8 @@ export const {
     useUpdateTalentPoolProfileMutation,
     useGetIndustryRequestCountQuery,
     useReadIndustryRequestMutation,
+    useGetStudentWorkplaceQuestionsQuery,
+    useUpdateStudentWorkplaceQuestionMutation,
     useGetTalentPoolConnectionRequestCountQuery,
 } = studentApi
 
@@ -166,7 +170,7 @@ export const StudentApi = {
     Workplace: {
         useGetStudentIndustriesQuery,
         getWpIndustryChecks: useGetWpIndustryChecksQuery,
-        rejectIndustryFromEmail: useRejectIndustryFromEmailQuery,
+        rejectIndustryFromEmail: useRejectIndustryFromEmailMutation,
         useGetCourseDocumentsQuery,
         useGetWorkplaceIndustriesQuery,
         useGetPlacementProgressQuery,
@@ -184,6 +188,12 @@ export const StudentApi = {
         changeStatusWpApprroval: useChangeStatusWpApprrovalReqQuery,
         useApplyWorkplaceWithAbnIndustryMutation,
         useGetIndustryFoldersQuery,
+        useWpApprovalRequestIndustryChecks:
+            useGetWpApprovalRequestIndustryChecksQuery,
+        useCompleteWorkplaceApprovalRequest:
+            useCompleteWorkplaceApprovalRequestMutation,
+        useGetStudentWorkplaceQuestions: useGetStudentWorkplaceQuestionsQuery,
+        useUpdateStudentWorkplaceQuestionMutation,
     },
     Schedule: {
         useAddScheduleNote: useAddScheduleNoteMutation,

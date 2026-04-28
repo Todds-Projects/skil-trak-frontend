@@ -4,11 +4,8 @@ import Image from 'next/image'
 
 import { SiteLayout } from '@layouts'
 import axios from 'axios'
-import TimeAgo from 'javascript-time-ago'
-import en from 'javascript-time-ago/locale/en.json'
 import { NextPage } from 'next'
 import Marquee from 'react-fast-marquee'
-import ReactStars from 'react-stars'
 import { Button } from '../components/site/Button'
 import { FigureCard } from '../components/site/FigureCard'
 import { NewsCard } from '../components/site/NewsCard'
@@ -18,9 +15,6 @@ import { JobSlider } from '../components/site/slider/JobSlider'
 import { NewsSlider } from '../components/site/slider/NewsSlider'
 import { ReviewSlider } from '../components/site/slider/ReviewSlider'
 import { Wrapper } from '../components/site/wrapper'
-
-TimeAgo.addDefaultLocale(en)
-TimeAgo.addLocale(en)
 
 const packageCards = [
     {
@@ -92,7 +86,7 @@ const Page: NextPage = () => {
                     setSliderNews(res.data.slice(4, res.data.length))
                 }
             })
-            .catch((err) => {})
+            .catch((err) => { })
     }, [])
 
     const showNewsOrLoader = () => {
@@ -117,6 +111,8 @@ const Page: NextPage = () => {
                 </div>
             )
     }
+
+    const [value, setvalue] = useState(5)
 
     return (
         <SiteLayout title="Home">
@@ -277,7 +273,7 @@ const Page: NextPage = () => {
             <section
                 className="
           section section-reviews
-          bg-gradient-to-b
+          bg-linear-to-b
           from-primary
           to-primary-dark
         "

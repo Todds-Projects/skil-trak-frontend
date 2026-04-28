@@ -1,9 +1,7 @@
+import moment from 'moment'
 import Image from 'next/image'
 import { ReactElement, useEffect, useState } from 'react'
 
-import { StudentLayout } from '@layouts'
-import { Course, NextPageWithLayout, SubAdmin } from '@types'
-import CustomModal from '@modals/Modal'
 import {
     Button,
     Card,
@@ -11,10 +9,13 @@ import {
     GlobalModal,
     InitialAvatar,
     InitialAvatarContainer,
+    LoadingAnimation,
     Modal,
     NoData,
     Typography,
 } from '@components'
+import { StudentLayout } from '@layouts'
+import { Course, NextPageWithLayout, SubAdmin } from '@types'
 
 import { FaBriefcase, FaMapMarkerAlt, FaSchool } from 'react-icons/fa'
 import { IoBriefcase } from 'react-icons/io5'
@@ -29,21 +30,23 @@ import {
 } from '@partials/student/components'
 
 import {
-    AdminApi,
     CommonApi,
+    RtoV2Api,
     StudentApi,
     useGetStudentProfileDetailQuery,
 } from '@queries'
 
 import { Desktop, Mobile } from '@components/Responsive'
-import { MediaQueries } from '@constants'
-import { getSectors } from '@utils'
+import { MediaQueries, UserRoles } from '@constants'
+import { UponAppointmentCompletionModal } from '@partials/common/StudentProfileDetail/components'
+import { FeedbackForm } from '@partials/common/StudentProfileDetail/feedbackForm/FeedbackForm'
+import { processSubmission } from '@partials/common/StudentProfileDetail/feedbackForm/utils/getAnswersWithQuestions'
+import { StudentWpScheduleModal } from '@partials/student/Schedule/modal'
+import { getSectors, getUserCredentials } from '@utils'
 import Link from 'next/link'
 import { useMediaQuery } from 'react-responsive'
-import { MapStarRating, RateCoordinatorModal } from '@partials/common'
-import { processSubmission } from '@partials/common/StudentProfileDetail/feedbackForm/utils/getAnswersWithQuestions'
-import { FeedbackForm } from '@partials/common/StudentProfileDetail/feedbackForm/FeedbackForm'
-import { IndustryRatingForm } from '@partials/student'
+import { AppointmentBookingModalV2 } from '@partials/rto-v2/placement-request-detail/modal'
+import { SelectAppointmentStatusVII } from '@partials/common/ProfileAppointments/select-appointment-status-v2/SelectAppointmentStatusVII'
 
 const StudentDashboard: NextPageWithLayout = () => {
     const [modal, setModal] = useState<any | null>(null)
@@ -52,7 +55,15 @@ const StudentDashboard: NextPageWithLayout = () => {
     const { data: courseSchedules } = CommonApi.Feedback.useGetCourseSchedules(
         {}
     )
+    const role = getUserCredentials()?.role
     const getPlacementFeedback = CommonApi.Feedback.useGetPlacementFeedback({})
+    const { data, isLoading } = useGetStudentProfileDetailQuery()
+    const {
+        data: industryAvailability,
+        isLoading: isIndustryAvailabilityLoading,
+    } = RtoV2Api.StudentsWorkplace.useIndustryAvailabilityForStudent(data?.id, {
+        skip: !data?.id,
+    })
 
     const processedFeedback = processSubmission(getPlacementFeedback?.data)
 
@@ -60,10 +71,78 @@ const StudentDashboard: NextPageWithLayout = () => {
         courseSchedules?.courses?.filter(
             (course: any) => course.message === 'eligible for feedback'
         ) || []
-
     const onClose = () => {
         setModal(null)
     }
+    const appointmentCompletion =
+        RtoV2Api.Students.useGetStudentAppointmentDetail()
+    const agreementSignedAndSchedule =
+        CommonApi.Appointments.useStudentAgreementAndScheduleStatus()
+
+    useEffect(() => {
+        if (
+            industryAvailability &&
+            !industryAvailability?.existingAppointment &&
+            role !== UserRoles.RTO
+        ) {
+            setModal(
+                <GlobalModal>
+                    <div className="min-w-200">
+                        {isIndustryAvailabilityLoading ? (
+                            <LoadingAnimation />
+                        ) : (
+                            industryAvailability && (
+                                <AppointmentBookingModalV2
+                                    // isOpen={true}
+                                    onClose={onClose}
+                                    wprId={
+                                        industryAvailability?.workplaceRequestId
+                                    }
+                                    indId={industryAvailability?.industryId}
+                                    availability={industryAvailability}
+                                />
+                            )
+                        )}
+                    </div>
+                </GlobalModal>
+            )
+        }
+    }, [industryAvailability])
+    const uponAgreementSignedAndNoSchedule = () => {
+        setModal(<StudentWpScheduleModal student={data} onClose={onClose} />)
+    }
+    const uponCompletionAppointment = (appointment: any) => {
+        setModal(
+            <SelectAppointmentStatusVII
+                isOpen={true}
+                appointment={appointment}
+                onClose={onClose}
+            />
+        )
+    }
+
+    useEffect(() => {
+        if (
+            appointmentCompletion?.data &&
+            Object.keys(appointmentCompletion?.data).length > 0 &&
+            !appointmentCompletion?.data?.isSuccessfull
+        ) {
+            const appointmentDate = moment(appointmentCompletion?.data?.date)
+            const oneMonthAgo = moment().subtract(1, 'months')
+
+            if (appointmentDate.isAfter(oneMonthAgo)) {
+                uponCompletionAppointment(appointmentCompletion?.data)
+            }
+        }
+    }, [appointmentCompletion?.data])
+    useEffect(() => {
+        if (
+            agreementSignedAndSchedule.isSuccess &&
+            !agreementSignedAndSchedule?.data
+        ) {
+            uponAgreementSignedAndNoSchedule()
+        }
+    }, [agreementSignedAndSchedule?.data])
     const onPlacementFeedback = (courseId: any) => {
         setModal(
             <GlobalModal>
@@ -92,7 +171,6 @@ const StudentDashboard: NextPageWithLayout = () => {
         handleMediaQueryChange
     )
 
-    const { data, isLoading } = useGetStudentProfileDetailQuery()
     const { data: averageRating } =
         CommonApi.Feedback.useUserReviewForCoordinator()
 
@@ -179,16 +257,7 @@ const StudentDashboard: NextPageWithLayout = () => {
             </div>
         </Modal>
     )
-    const onClickFeedbackCoordinator = () => {
-        setModal(
-            <GlobalModal>
-                <RateCoordinatorModal
-                    userId={data?.subadmin?.user?.id}
-                    onCloseModal={onCancel}
-                />
-            </GlobalModal>
-        )
-    }
+
     return (
         <>
             {modal && modal}
@@ -213,13 +282,6 @@ const StudentDashboard: NextPageWithLayout = () => {
                                         My Sector &amp; Courses
                                     </p>
                                 </div>
-
-                                {/* Action */}
-                                {/* <Link legacyBehavior href="#">
-                        <a className="inline-block uppercase text-xs font-medium bg-indigo-100 text-indigo-600 px-4 py-2 rounded">
-                            See Details
-                        </a>
-                    </Link> */}
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 mt-4">
@@ -306,20 +368,13 @@ const StudentDashboard: NextPageWithLayout = () => {
                                     Education Provider
                                 </p>
                             </div>
-
-                            {/* Action */}
-                            {/* <Link legacyBehavior href="#">
-                            <a className="inline-block uppercase text-xs font-medium bg-orange-100 text-orange-600 px-4 py-2 rounded">
-                                See Details
-                            </a>
-                        </Link> */}
                         </div>
 
                         {/* Card Body */}
                         {data?.rto ? (
                             <div className="flex items-center gap-x-6 py-4">
                                 {!isMobile && (
-                                    <div className="flex-shrink-0">
+                                    <div className="shrink-0">
                                         {data?.rto?.user.avatar ? (
                                             <Image
                                                 src={data?.rto?.user.avatar}
@@ -469,42 +524,8 @@ const StudentDashboard: NextPageWithLayout = () => {
                                     <p className="font-medium text-xs">
                                         {data?.subadmin?.user?.name ?? 'NA'}
                                     </p>
-                                    {/* <p className="text-xs font-medium text-slate-400">
-                                        {data?.subadmin?.user?.email ?? 'NA'}
-                                    </p> */}
-                                </div>
-                                <div className="">
-                                    {data && data?.subadmin && (
-                                        <>
-                                            {averageRating &&
-                                            Object?.keys(averageRating)
-                                                ?.length > 0 ? (
-                                                <MapStarRating
-                                                    rating={
-                                                        averageRating?.rating
-                                                    }
-                                                />
-                                            ) : (
-                                                <button
-                                                    onClick={
-                                                        onClickFeedbackCoordinator
-                                                    }
-                                                    className="text-xs text-link border border-link rounded-md p-1"
-                                                >
-                                                    Rate Coordinator
-                                                </button>
-                                            )}
-                                        </>
-                                    )}
                                 </div>
                             </div>
-
-                            {/* Action */}
-                            {/* <Link legacyBehavior href="#">
-                            <a className="inline-block uppercase text-xs font-medium bg-green-100 text-green-600 px-4 py-2 rounded">
-                                See Details
-                            </a>
-                        </Link> */}
                         </div>
 
                         {/* Card Body */}
@@ -515,7 +536,7 @@ const StudentDashboard: NextPageWithLayout = () => {
                                         <div key={workplace.id}>
                                             <div className="flex items-center gap-x-6 mb-4">
                                                 <div className="hidden md:block">
-                                                    <div className="flex-shrink-0">
+                                                    <div className="shrink-0">
                                                         {workplace?.user
                                                             ?.avatar ? (
                                                             <Image

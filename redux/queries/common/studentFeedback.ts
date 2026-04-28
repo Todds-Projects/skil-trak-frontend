@@ -1,6 +1,7 @@
 import { StudentFeedbackType } from '@partials/common/StudentProfileDetail/components/Workplace/enum'
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { providesTagsOnSuccess } from '@redux/utils'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 
 const PREFIX = `users`
 
@@ -24,7 +25,11 @@ export const studentFeedbackEndpoints = (
             method: 'POST',
             body,
         }),
-        invalidatesTags: ['Feedback', 'SubAdminWorkplace'],
+        invalidatesTags: providesTagsOnSuccess([
+            'Feedback',
+            'SubAdminWorkplace',
+            'StudentsWorkplace',
+        ]),
     }),
     getStudentCoordinatorFeedback: builder.query<
         any,
@@ -69,7 +74,7 @@ export const studentFeedbackEndpoints = (
                 params: stdUserId ? { stdUserId } : undefined,
                 body,
             }),
-            invalidatesTags: ['Rating'],
+            invalidatesTags: ['Rating', 'StudentsWorkplace'],
         }
     ),
     getPlacementFeedback: builder.query<any, { userId?: number }>({
@@ -81,7 +86,10 @@ export const studentFeedbackEndpoints = (
     }),
 
     // industry feedback from student
-    getOverAllIndustryRatingsFromStudent: builder.query<any, any>({
+    getOverAllIndustryRatingsFromStudent: builder.query<
+        { averageRating: number; totalFeedbacks: string },
+        { id: number }
+    >({
         query: ({ id }) => ({
             url: `rating/for-industry/${id}/over-all`,
         }),

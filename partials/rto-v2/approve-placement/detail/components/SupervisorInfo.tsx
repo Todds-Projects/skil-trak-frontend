@@ -3,9 +3,9 @@ import {
     Card,
     EmptyData,
     InitialAvatar,
-    LoadingAnimation,
     TechnicalError,
 } from '@components'
+import { SupervisorTabSkeleton } from '../skeletonLoader'
 import { SupervisorQualification } from '@partials/common'
 import { RtoV2Api } from '@queries'
 import { RtoApprovalWorkplaceRequest } from '@types'
@@ -28,8 +28,6 @@ export function SupervisorInfo({
         }
     )
 
-    console.log({ supervisors })
-
     const qualificationLevel = (level: any) =>
         SupervisorQualification?.find((l) => l?.value === level)?.label
 
@@ -37,7 +35,7 @@ export function SupervisorInfo({
         <>
             {supervisors.isError && <TechnicalError />}
             {supervisors.isLoading ? (
-                <LoadingAnimation height="h-[60vh]" />
+                <SupervisorTabSkeleton />
             ) : supervisors?.data &&
               supervisors?.data?.length > 0 &&
               supervisors?.isSuccess ? (
@@ -81,7 +79,8 @@ export function SupervisorInfo({
                                     <div className="flex flex-wrap gap-[0.44rem] text-[0.88em]">
                                         {qualificationLevel(
                                             supervisor?.level
-                                        ) || '--'}
+                                        ) || '--'}{' '}
+                                        ({supervisor?.title})
                                     </div>
                                 </div>
 

@@ -7,7 +7,12 @@ import {
     Typography,
 } from '@components'
 import { CommonApi } from '@queries'
-import { AssessmentEvidenceDetailType, Folder, Rto } from '@types'
+import {
+    AssessmentEvidenceDetailType,
+    Folder,
+    Rto,
+    AssessmentEvidenceFolder,
+} from '@types'
 import { useEffect, useMemo, useState } from 'react'
 import {
     DocumentView,
@@ -19,21 +24,27 @@ import { useWorkplace } from '@hooks'
 interface PdfViewModalProps {
     onCancel: () => void
     courseId: number
-    folder: AssessmentEvidenceDetailType | null
+    folder: AssessmentEvidenceDetailType | AssessmentEvidenceFolder | null
+    rtoUser?: any
 }
 export const InitiateSigningModal = ({
     courseId,
     onCancel,
     folder,
+    rtoUser,
 }: PdfViewModalProps) => {
     const [isPreviewAsSigner, setIsPreviewAsSigner] = useState<boolean>(false)
     const [selectedDocument, setSelectedDocument] = useState<any>(null)
-    const [userIds, setUserIds] = useState<any>({})
+    const [userIds, setUserIds] = useState<{
+        industry?: number
+        student?: number
+        coordinator?: number
+    }>({})
 
     const { workplaceRto } = useWorkplace()
-
+    const rtoId = rtoUser ? rtoUser?.id : Number(workplaceRto?.user?.id)
     const getTemplate = CommonApi.ESign.useESignTemplateDetail(
-        { folder: Number(folder?.id), userId: Number(workplaceRto?.user?.id) },
+        { folder: Number(folder?.id), userId: rtoId },
         {
             skip: !folder,
             refetchOnMountOrArgChange: true,
@@ -101,6 +112,7 @@ export const InitiateSigningModal = ({
                                                 {getTemplate?.data?.map(
                                                     (template: any) => (
                                                         <div
+                                                            key={template?.id}
                                                             onClick={() => {
                                                                 setSelectedDocument(
                                                                     template

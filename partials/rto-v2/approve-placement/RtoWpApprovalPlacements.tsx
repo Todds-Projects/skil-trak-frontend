@@ -1,7 +1,7 @@
-import { TabNavigation, TabProps } from '@components'
+import { Card, ConfigTabs, TabConfig } from '@components'
 import { RtoApi } from '@queries'
-import { School } from 'lucide-react'
-import { ActionRequiredHeader } from '../components'
+import { FileText, School } from 'lucide-react'
+import { ActionRequiredHeader, Title } from '../components'
 import { ApprovedPlacement } from './ApprovedPlacement'
 import { PendingPlacement } from './PendingPlacement'
 import { RejectedPlacement } from './RejectedPlacement'
@@ -9,68 +9,59 @@ import { RejectedPlacement } from './RejectedPlacement'
 export const RtoWpApprovalPlacements = () => {
     const count = RtoApi.Workplace.wpApprovalRequestCount()
 
-    const tabs: TabProps[] = [
+    const tabs: TabConfig[] = [
         {
+            value: 'pending',
             label: 'Pending',
-            href: {
-                pathname: 'approve-placement',
-                query: { tab: 'pending' },
-            },
-            badge: {
-                text: count?.data?.pending,
-                loading: count.isLoading,
-            },
-            element: <PendingPlacement />,
+            count: count?.data?.pending || 0,
+            component: PendingPlacement,
         },
         {
+            value: 'approved',
             label: 'Approved',
-            href: {
-                pathname: 'approve-placement',
-                query: { tab: 'approved' },
-            },
-            badge: {
-                text: count?.data?.approved,
-                loading: count.isLoading,
-            },
-            element: <ApprovedPlacement />,
+            count: count?.data?.approved || 0,
+            component: ApprovedPlacement,
         },
         {
+            value: 'rejected',
             label: 'Rejected',
-            href: {
-                pathname: 'approve-placement',
-                query: { tab: 'rejected' },
-            },
-            badge: {
-                text: count?.data?.rejected,
-                loading: count.isLoading,
-            },
-            element: <RejectedPlacement />,
+            count: count?.data?.rejected || 0,
+            component: RejectedPlacement,
         },
     ]
+
     return (
-        <div>
+        <div className="space-y-4">
             <ActionRequiredHeader
                 icon={School}
                 title="Placement Approvals"
                 description="Review student-approved placements and verify workplace eligibility"
                 urgentCount={count?.data?.pending || 0}
-                urgentLabel="Awaiting RTO Approval"
+                urgentLabel="Waiting For RTO Approval"
                 warningMessage="<strong>Your Task:</strong> Students have already approved these placements. Review workplace eligibility and course requirements before sending to industry for interview arrangement."
                 gradientFrom="primaryNew"
                 gradientTo="primaryNew"
                 iconGradient="from-primaryNew to-primaryNew"
             />
 
-            <TabNavigation tabs={tabs}>
-                {({ header, element }: any) => {
-                    return (
-                        <div>
-                            <div>{header}</div>
-                            <div className="p-4">{element}</div>
-                        </div>
-                    )
-                }}
-            </TabNavigation>
+            <Card
+                noPadding
+                className="border border-border/50 shadow-premium-lg"
+            >
+                <div className="border-b p-6">
+                    <div className="flex items-center justify-between flex-wrap gap-4">
+                        <Title
+                            Icon={FileText}
+                            title="Placement Management"
+                            description="View, filter, and manage all placement requests"
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <ConfigTabs tabs={tabs} defaultValue="pending" />
+                </div>
+            </Card>
         </div>
     )
 }

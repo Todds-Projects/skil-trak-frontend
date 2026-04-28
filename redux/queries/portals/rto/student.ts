@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import { PaginatedResponse, PaginationValues, Student } from '@types'
 
 const PREFIX = 'rtos'
@@ -7,8 +7,26 @@ const STATISTICS = 'statistics'
 export const studentEndpoints = (
     builder: EndpointBuilder<BaseQueryFn, string, string>
 ) => ({
-    studentsCount: builder.query<any, void>({
-        query: () => `${PREFIX}/students/count`,
+    studentsCount: builder.query<
+        {
+            active: number
+            pending: number
+            inProgress: number
+            noWorkplace: number
+            placementStarted: number
+            scheduleCompleted: number
+            completed: number
+            blocked: number
+            expired: number
+            rejected?: number
+            skiltrakFlagged?: number
+            qualificationissued?: number
+            activeNonContactable: number
+            expiredNonContactable: number
+        },
+        void
+    >({
+        query: () => `${PREFIX}/all-students/count`,
         providesTags: ['Rto-Students'],
     }),
     studentsImport: builder.mutation<any, any>({
@@ -72,6 +90,83 @@ export const studentEndpoints = (
         },
         providesTags: ['Rto-Students'],
     }),
+    getNonContactableStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/non-contactable-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getActiveStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/active-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getPendingStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/pending-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getInProgressStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/in-progress-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getSkiltrakFlaggedStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/flag-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getNoWorkplaceStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/no-workplace-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getPlacementStartedStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/placement-started-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getScheduleCompletedStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/schedule-completed-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getExpiredStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/expired-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getBlockedStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/blocked-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
+    getQualificationIssuedStudentsList: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/qualification-issued-students/list`,
+            params,
+        }),
+        providesTags: ['Rto-Students'],
+    }),
     getRtoProblematicStudents: builder.query<any, any>({
         query: (params) => {
             return {
@@ -122,7 +217,7 @@ export const studentEndpoints = (
         PaginationValues
     >({
         query: (params) => ({
-            url: `${PREFIX}/student/completed/list`,
+            url: `${PREFIX}/completed-students/list`,
             params,
         }),
         providesTags: ['Students', 'SubAdminStudents'],
@@ -282,8 +377,8 @@ export const studentEndpoints = (
         },
         providesTags: ['Rto-Students'],
     }),
-    rtoResolveIssue: builder.mutation<any, any>({
-        query: ({ id, body }) => {
+    rtoResolveIssue: builder.mutation<any, { id: number; note: string }>({
+        query: ({ id, ...body }) => {
             return {
                 url: `${PREFIX}/report/${id}/resolve`,
                 method: 'PATCH',
@@ -293,7 +388,20 @@ export const studentEndpoints = (
         invalidatesTags: ['Rto-Students'],
     }),
     // counts
-    getRtoResolveIssuesStudentsCount: builder.query<any, void>({
+    getRtoResolveIssuesStudentsCount: builder.query<
+        {
+            totalResolved: number
+            criticalResolved: number
+            thisMonth: number
+            openIssues: number
+            criticalPriority: number
+            highPriority: number
+            studentsEffected: number
+            openWithoutResolutionDate: number
+            averageResolutionDays: number
+        },
+        void
+    >({
         query: () => {
             return {
                 url: `${PREFIX}/reported-students/count`,

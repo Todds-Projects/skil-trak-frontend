@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { industryFeedbackQuestions } from '../modals'
 import { FormProvider, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
-import { WorkplaceQuestionType } from 'redux/queryTypes'
+import { WorkplaceQuestionType } from '@redux/queryTypes'
 import {
     WorkplaceFeedbackCard,
     WorkplaceQuestionCard,
@@ -29,7 +29,7 @@ export const AddIndustryFeedbackForm = ({
     const validationObject = () => {
         let data: any = {}
         Object.keys(industryFeedbackQuestions).forEach((key) => {
-            data[key] = yup.string().nullable(true).required('Required!')
+            data[key] = yup.string().nullable().required('Required!')
         })
         return data
     }

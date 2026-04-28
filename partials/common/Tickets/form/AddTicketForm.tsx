@@ -4,17 +4,18 @@ import {
     Card,
     Checkbox,
     InitialAvatar,
-    InputContentEditor,
+    InputRichTextEditor,
     Select,
     TextInput,
-    inputEditorErrorMessage,
+    inputRichTextEditorErrorMessage,
     useIsRestricted,
+    useWorldwideStudentDataRestriction,
 } from '@components'
 import { UserRoles } from '@constants'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AuthApi } from '@queries'
-import { Course, OptionType } from '@types'
-import { CourseSelectOption, formatOptionLabel } from '@utils'
+import { Course, OptionType, Student } from '@types'
+import { CourseSelectOption, ellipsisText, formatOptionLabel } from '@utils'
 import { useRouter } from 'next/router'
 import { useEffect, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
@@ -45,6 +46,10 @@ export const AddTicketForm = ({
     const [selectedStudent, setSelectedStudent] = useState<number | null>(null)
     const [isInternal, setIsInternal] = useState<boolean>(false)
 
+    const { hasPermission } = useWorldwideStudentDataRestriction({
+        userId: 1,
+    })
+
     const router = useRouter()
 
     useEffect(() => {
@@ -65,13 +70,16 @@ export const AddTicketForm = ({
         [sectorResponse?.data]
     )
 
-    const validationSchema = yup.object({
+    const validationSchema = yup.object().shape({
         assignedTo: yup.number().required('Must provide Assign To'),
         subject: yup.string().required('Must provide Subject'),
         message: yup
-            .mixed()
-            .test('Message', 'Must Provide Message', (value) =>
-                inputEditorErrorMessage(value)
+            .string()
+            .ensure()
+            .test(
+                'Message',
+                'Must Provide Message',
+                inputRichTextEditorErrorMessage
             ),
         priority: yup.string().required('Must provide Priority'),
     })
@@ -105,11 +113,12 @@ export const AddTicketForm = ({
     const studentsOptions = useMemo(
         () =>
             students?.data?.length
-                ? students?.data?.map((student: any) => ({
-                      label:
-                          student?.user?.name +
-                          student?.studentId +
-                          student?.familyName,
+                ? students?.data?.map((student: Student) => ({
+                      label: student?.studentMaskedId
+                          ? student?.studentMaskedId
+                          : student?.user?.name +
+                            ellipsisText(student?.studentId, 8) +
+                            student?.familyName,
                       value: student?.id,
                       item: student,
                   }))
@@ -123,6 +132,8 @@ export const AddTicketForm = ({
                 (s: OptionType) => s?.value === selectedStudent
             )?.item?.courses?.[0]?.id
             setSelectedCourse(stdCourse)
+            formMethods.setValue('student', selectedStudent)
+            formMethods.setValue('course', stdCourse)
         }
     }, [selectedStudent, studentsOptions])
 
@@ -197,10 +208,7 @@ export const AddTicketForm = ({
                                 name={'student'}
                                 placeholder={'Link Student (Optional)'}
                                 options={studentsOptions}
-                                value={studentsOptions?.find(
-                                    (std: OptionType) =>
-                                        std?.value === selectedStudent
-                                )}
+                                value={selectedStudent}
                                 onChange={(e: any) => {
                                     setSelectedStudent(e)
                                 }}
@@ -233,24 +241,36 @@ export const AddTicketForm = ({
                                                 <div>
                                                     <p className="text-[11px] text-gray-600">
                                                         {' '}
-                                                        {
+                                                        {ellipsisText(
                                                             optionItem.data
                                                                 ?.item
-                                                                ?.studentId
-                                                        }{' '}
+                                                                ?.studentId,
+                                                            8
+                                                        )}{' '}
                                                     </p>
-                                                    <p>
-                                                        {
-                                                            optionItem.data
-                                                                ?.item?.user
-                                                                ?.name
-                                                        }{' '}
-                                                        {
-                                                            optionItem.data
-                                                                ?.item
-                                                                ?.familyName
-                                                        }{' '}
-                                                    </p>
+                                                    {optionItem.data?.item
+                                                        ?.studentMaskedId ? (
+                                                        <p>
+                                                            {
+                                                                optionItem.data
+                                                                    ?.item
+                                                                    ?.studentMaskedId
+                                                            }
+                                                        </p>
+                                                    ) : (
+                                                        <p>
+                                                            {
+                                                                optionItem.data
+                                                                    ?.item?.user
+                                                                    ?.name
+                                                            }{' '}
+                                                            {
+                                                                optionItem.data
+                                                                    ?.item
+                                                                    ?.familyName
+                                                            }{' '}
+                                                        </p>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -260,16 +280,36 @@ export const AddTicketForm = ({
                                     return (
                                         <div>
                                             <span>
-                                                {option?.item?.studentId}
+                                                {ellipsisText(
+                                                    option?.item?.studentId,
+                                                    8
+                                                )}
                                                 {' - '}
                                             </span>
-                                            <span>
-                                                {option?.item?.user?.name}
-                                                {' - '}
-                                            </span>
-                                            <span>
-                                                {option?.item?.familyName}
-                                            </span>
+                                            {option?.item?.studentMaskedId ? (
+                                                <span>
+                                                    {
+                                                        option?.item
+                                                            ?.studentMaskedId
+                                                    }
+                                                </span>
+                                            ) : (
+                                                <>
+                                                    <span>
+                                                        {
+                                                            option?.item?.user
+                                                                ?.name
+                                                        }
+                                                        {' - '}
+                                                    </span>
+                                                    <span>
+                                                        {
+                                                            option?.item
+                                                                ?.familyName
+                                                        }
+                                                    </span>
+                                                </>
+                                            )}
                                         </div>
                                     )
                                 }}
@@ -338,7 +378,7 @@ export const AddTicketForm = ({
                             required
                         />
 
-                        <InputContentEditor
+                        <InputRichTextEditor
                             name={'message'}
                             label={'Message'}
                         />

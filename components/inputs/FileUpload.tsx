@@ -10,7 +10,7 @@ import { HelpText, RequiredStar, Tooltip } from './components'
 import { FileData } from '@types'
 import {
     FileFormat,
-    getFileExtension,
+    getFileExtensionByUrl,
     getMimeTypes,
     SupportedDocumentFormats,
     SupportedImageFormats,
@@ -43,7 +43,7 @@ export const isFileTypeSelectable = (fileType: string, types: string[]) => {
 }
 
 export type FileUploadProps = InputProps & {
-    acceptTypes?: typeof AcceptMimeTypes[number][]
+    acceptTypes?: (typeof AcceptMimeTypes)[number][]
 }
 
 export const FileUpload = ({
@@ -75,10 +75,19 @@ export const FileUpload = ({
     const [dragging, setDragging] = useState(false)
 
     const handleRemove = () => {
+        if (fileObject) URL.revokeObjectURL(fileObject)
         setFile(null)
         setFileObject(null)
         setInvalidSelection(false)
     }
+
+    useEffect(() => {
+        return () => {
+            if (fileObject) {
+                URL.revokeObjectURL(fileObject)
+            }
+        }
+    }, [fileObject])
 
     useEffect(() => {
         if (formContext && values) {
@@ -116,6 +125,7 @@ export const FileUpload = ({
             ) {
                 setInvalidSelection(false)
                 setFile(fileData)
+                if (fileObject) URL.revokeObjectURL(fileObject)
                 setFileObject(URL.createObjectURL(fileData))
             } else {
                 setInvalidSelection(true)
@@ -123,6 +133,7 @@ export const FileUpload = ({
         } else {
             setInvalidSelection(false)
             setFile(fileData)
+            if (fileObject) URL.revokeObjectURL(fileObject)
             setFileObject(URL.createObjectURL(fileData))
         }
 

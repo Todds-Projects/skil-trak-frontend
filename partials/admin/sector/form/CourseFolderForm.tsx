@@ -17,7 +17,6 @@ interface CourseFolderFormProps {
     onSubmit: (values: AddFolderFormType) => void
     edit?: boolean
     onCancel?: () => void
-    result: any
 }
 
 export const CourseFolderForm = ({
@@ -25,7 +24,6 @@ export const CourseFolderForm = ({
     edit,
     initialValues,
     onCancel,
-    result,
 }: CourseFolderFormProps) => {
     const [selectedType, setSelectedType] = useState<string | null>(null)
     const [isIndustryCheck, setIsIndustryCheck] = useState<boolean>(false)
@@ -44,6 +42,9 @@ export const CourseFolderForm = ({
     const validationSchema = yup.object({
         name: yup.string().required('Name is required'),
         capacity: yup.number().required('Capacity is Required'),
+        isAgreement: yup.boolean(),
+        isFacilityCheckList: yup.boolean(),
+        isLogbook: yup.boolean(),
     })
 
     const methods = useForm<AddFolderFormType>({
@@ -113,12 +114,53 @@ export const CourseFolderForm = ({
                             validationIcons
                         />
 
-                        <Checkbox label={'Is Agreement'} name="isAgreement" />
-                        <Checkbox
-                            label={'Is Facility Checklist'}
-                            name="isFacilityCheckList"
-                        />
-                        <Checkbox
+                        {edit && (
+                            <>
+                                <Checkbox
+                                    label={'Is Agreement'}
+                                    name="isAgreement"
+                                    onChange={(e: any) => {
+                                        if (e.target.checked) {
+                                            methods.setValue(
+                                                'isFacilityCheckList',
+                                                false
+                                            )
+                                            methods.setValue('isLogbook', false)
+                                        }
+                                    }}
+                                />
+                                <Checkbox
+                                    label={'Is Facility Checklist'}
+                                    name="isFacilityCheckList"
+                                    onChange={(e: any) => {
+                                        if (e.target.checked) {
+                                            methods.setValue(
+                                                'isAgreement',
+                                                false
+                                            )
+                                            methods.setValue('isLogbook', false)
+                                        }
+                                    }}
+                                />
+                                <Checkbox
+                                    label={'Is Logbook'}
+                                    name="isLogbook"
+                                    onChange={(e: any) => {
+                                        if (e.target.checked) {
+                                            methods.setValue(
+                                                'isAgreement',
+                                                false
+                                            )
+                                            methods.setValue(
+                                                'isFacilityCheckList',
+                                                false
+                                            )
+                                        }
+                                    }}
+                                />
+                            </>
+                        )}
+                        {/* <Checkbox
                             label={'Is IndustryCheck'}
                             name="isIndustryCheck"
                             defaultChecked={isIndustryCheck}
@@ -126,15 +168,15 @@ export const CourseFolderForm = ({
                                 setIsIndustryCheck(e?.target?.checked)
                             }
                         />
-                        <Checkbox name="isRequired" label={'Required'} />
+                        <Checkbox name="isRequired" label={'Required'} /> */}
                     </div>
 
                     <div className="mt-2 flex gap-x-2">
                         <Button
                             variant={edit ? 'info' : 'primary'}
                             submit
-                            loading={result.isLoading}
-                            disabled={result.isLoading}
+                            loading={methods?.formState?.isSubmitting}
+                            disabled={methods?.formState?.isSubmitting}
                         >
                             {edit ? 'Update Folder' : 'Add Folder'}
                         </Button>

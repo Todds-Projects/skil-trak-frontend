@@ -11,7 +11,7 @@ import {
     TechnicalError,
     Typography,
 } from '@components'
-import { adminApi } from '@queries'
+import { adminApi, AdminApi } from '@queries'
 import { ColumnDef } from '@tanstack/react-table'
 import { checkListLength, removeEmptyValues } from '@utils'
 import moment from 'moment'
@@ -41,9 +41,9 @@ export const PublishedBlogs = () => {
         skip: itemPerPage * page - itemPerPage,
         limit: itemPerPage,
     })
-    const blogsCategories = adminApi.useGetCategoriesQuery({
+    const blogsCategories = AdminApi.Blogs.categoriesList({
         skip: 0,
-        limit: 99999,
+        limit: 100,
     })
 
     const categoriesOptions = blogsCategories?.data?.data?.map(
@@ -71,7 +71,7 @@ export const PublishedBlogs = () => {
         {
             text: 'View',
             onClick: (blog: any) => {
-                router.push(`https://skiltrak.com.au/blogs/${blog?.slug}`)
+                router.push(`${process.env.NEXT_PUBLIC_FRONTEND_URL}/blogs/${blog?.slug}`)
             },
             Icon: FaEye,
         },
@@ -255,18 +255,18 @@ export const PublishedBlogs = () => {
                                         <div className="p-6 mb-2 flex justify-between">
                                             {pageSize
                                                 ? pageSize(
-                                                      itemPerPage,
-                                                      setItemPerPage,
-                                                      data?.data?.length
-                                                  )
+                                                    itemPerPage,
+                                                    setItemPerPage,
+                                                    data?.data?.length
+                                                )
                                                 : null}
                                             <div className="flex gap-x-2">
                                                 {quickActions}
                                                 {pagination
                                                     ? pagination(
-                                                          data?.pagination,
-                                                          setPage
-                                                      )
+                                                        data?.pagination,
+                                                        setPage
+                                                    )
                                                     : null}
                                             </div>
                                         </div>
@@ -279,18 +279,18 @@ export const PublishedBlogs = () => {
                                             <div className="p-6 mb-2 flex justify-between">
                                                 {pageSize
                                                     ? pageSize(
-                                                          itemPerPage,
-                                                          setItemPerPage,
-                                                          data?.data?.length
-                                                      )
+                                                        itemPerPage,
+                                                        setItemPerPage,
+                                                        data?.data?.length
+                                                    )
                                                     : null}
                                                 <div className="flex gap-x-2">
                                                     {quickActions}
                                                     {pagination
                                                         ? pagination(
-                                                              data?.pagination,
-                                                              setPage
-                                                          )
+                                                            data?.pagination,
+                                                            setPage
+                                                        )
                                                         : null}
                                                 </div>
                                             </div>

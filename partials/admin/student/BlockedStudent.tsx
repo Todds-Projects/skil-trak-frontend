@@ -6,6 +6,7 @@ import {
     LoadingAnimation,
     ShowErrorNotifications,
     StudentExpiryDaysLeft,
+    StudentJobId,
     Table,
     TableAction,
     TechnicalError,
@@ -35,7 +36,6 @@ export const BlockedStudent = () => {
     const [modal, setModal] = useState<ReactElement | null>(null)
     const [itemPerPage, setItemPerPage] = useState(20)
     const [page, setPage] = useState(1)
-    const [filter, setFilter] = useState({})
     const role = getUserCredentials()?.role
     useEffect(() => {
         setPage(Number(router.query.page))
@@ -93,6 +93,15 @@ export const BlockedStudent = () => {
                 },
                 Icon: FaEye,
             },
+            // {
+            //     text: 'View Old Profile',
+            //     onClick: (student: Student) => {
+            //         router.push(
+            //             `/portals/admin/student/${student?.id}/old-profile`
+            //         )
+            //     },
+            //     Icon: FaEye,
+            // },
             {
                 text: 'Edit',
                 onClick: (row: any) => {
@@ -135,6 +144,13 @@ export const BlockedStudent = () => {
     }
 
     const columns: ColumnDef<Student>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId studentJobId={row.original?.studentMaskedId} />
+            ),
+        },
         {
             accessorKey: 'user.name',
             cell: (info) => {

@@ -1,180 +1,133 @@
-import { useState } from 'react'
-import { TabNavigation } from '@components'
-import { IndustryHeader } from './component'
+import { ConfigTabs, LoadingAnimation, TabConfig } from '@components'
+import { RtoV2Api } from '@redux'
+import { debounce } from 'lodash'
+import { Building2 } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { IndustryCounts, IndustryFilterBar, IndustryHeader } from './component'
 import { AddIndustryModal } from './modals'
 import {
-    YourIndustriesTab,
-    GlobalDirectoryTab,
-    PendingIndustriesTab,
-    BlacklistedTab,
-    FutureIndustriesTab,
+    ArchivedIndustries,
+    NonPartnerIndustries,
+    SkiltrakNetwork,
+    YourPartnerIndustries,
 } from './tabs'
-import { Industry, PendingIndustryFull, BlacklistedIndustry } from './types'
-import {
-    yourIndustriesData,
-    globalIndustriesData,
-    blacklistedIndustriesData,
-    futureIndustriesData,
-    pendingIndustriesData,
-} from './data/mockData'
 
-export function RtoUpdatedIndustries() {
+export const RtoUpdatedIndustries = () => {
     const [addIndustryOpen, setAddIndustryOpen] = useState(false)
+    const [filters, setFilters] = useState({
+        searchTerm: '',
+        courseId: 'all',
+        filterStatus: 'all',
+        stateFilter: 'all',
+        placementReady: 'all',
+    })
 
-    // Helper functions
-    const getTotalCapacity = (industry: Industry) =>
-        industry.sectorCapacities.reduce((sum, sc) => sum + sc.capacity, 0)
+    const industries = RtoV2Api.Industries.getAllIndustriesList({
+        search: '',
+        skip: 0,
+        limit: 1,
+    })
 
-    const getTotalPlacements = (industry: Industry) =>
-        industry.sectorCapacities.reduce(
-            (sum, sc) => sum + sc.currentPlacements,
-            0
-        )
+    const [debouncedSearch, setDebouncedSearch] = useState(filters.searchTerm)
 
-    const getAvailablePositions = (industry: Industry) =>
-        getTotalCapacity(industry) - getTotalPlacements(industry)
+    const updateDebouncedSearch = useCallback(
+        debounce((value) => {
+            setDebouncedSearch(value)
+        }, 500),
+        []
+    )
 
-    // Calculate header stats
-    const calculateHeaderStats = (data: Industry[]) => {
-        const totalIndustries = data.length
-        const verifiedIndustries = data.filter(
-            (i) => i.status === 'verified'
-        ).length
-        const pendingIndustries = data.filter(
-            (i) => i.status === 'pending'
-        ).length
+    useEffect(() => {
+        updateDebouncedSearch(filters.searchTerm)
+        return () => updateDebouncedSearch.cancel()
+    }, [filters.searchTerm, updateDebouncedSearch])
 
-        return {
-            totalIndustries,
-            verifiedIndustries,
-            pendingIndustries,
-        }
+    const handleFilterChange = (name: string, value: any) => {
+        setFilters((prev) => ({
+            ...prev,
+            [name]: value,
+        }))
     }
 
-    // Action handlers
-    const handleViewIndustry = (industry: Industry) => {
-        console.log('View industry:', industry)
+    const baseFilter = {
+        ...(debouncedSearch && { name: debouncedSearch }),
+        ...(filters.courseId !== 'all' && { courseId: filters.courseId }),
+        ...(filters.filterStatus !== 'all' && {
+            status: filters.filterStatus,
+        }),
+        ...(filters.stateFilter !== 'all' && { state: filters.stateFilter }),
+        ...(filters.placementReady !== 'all' && {
+            placementReady: filters.placementReady,
+        }),
     }
 
-    const handleViewPending = (industry: PendingIndustryFull) => {
-        console.log('View pending industry:', industry)
-    }
-
-    const handleViewBlacklisted = (industry: BlacklistedIndustry) => {
-        console.log('View blacklisted industry:', industry)
-    }
-
-    const handleEdit = (industry: Industry) => {
-        console.log('Edit industry:', industry)
-    }
-
-    const handleDelete = (industry: Industry) => {
-        console.log('Delete industry:', industry)
-    }
-
-    const handleApproveCourses = (industry: PendingIndustryFull) => {
-        console.log('Approve courses for:', industry)
-    }
-
-    const handleUnblock = (industry: BlacklistedIndustry) => {
-        console.log('Unblock industry:', industry)
-    }
-
-    const handleExport = () => {
-        console.log('Export industries')
-    }
-
-    const tabs = [
+    const tabs: TabConfig[] = [
         {
-            label: 'Your Industries',
-            href: { pathname: 'industries', query: { tab: 'your-industries' } },
-            badge: { text: yourIndustriesData.length },
-            element: (
-                <YourIndustriesTab
-                    data={yourIndustriesData}
-                    getTotalCapacity={getTotalCapacity}
-                    getTotalPlacements={getTotalPlacements}
-                    getAvailablePositions={getAvailablePositions}
-                    onView={handleViewIndustry}
-                    onEdit={handleEdit}
-                    onDelete={handleDelete}
-                />
-            ),
+            value: 'partner-industries',
+            label: 'Your Partner Industries',
+            icon: Building2,
+            component: () => <YourPartnerIndustries baseFilter={baseFilter} />,
         },
         {
-            label: 'Global Directory',
-            href: {
-                pathname: 'industries',
-                query: { tab: 'global-directory' },
-            },
-            badge: { text: globalIndustriesData.length },
-            element: (
-                <GlobalDirectoryTab
-                    data={globalIndustriesData}
-                    getTotalCapacity={getTotalCapacity}
-                    getTotalPlacements={getTotalPlacements}
-                    getAvailablePositions={getAvailablePositions}
-                    onView={handleViewIndustry}
-                    onEdit={handleEdit}
-                    onDelete={handleDelete}
-                />
-            ),
+            value: 'non-partner-industries',
+            label: 'Non-Partner Industries',
+            icon: Building2,
+            component: () => <NonPartnerIndustries baseFilter={baseFilter} />,
+        },
+        // {
+        //     value: 'pending-industries',
+        //     label: 'Pending Industries',
+        //     icon: Building2,
+        //     component: () => <PendingIndustriesTab baseFilter={baseFilter} />,
+        // },
+        {
+            value: 'skiltrak-network',
+            label: 'Skiltrak Network',
+            icon: Building2,
+            component: () => <SkiltrakNetwork />,
         },
         {
-            label: 'Future Industries',
-            href: {
-                pathname: 'industries',
-                query: { tab: 'future-industries' },
-            },
-            badge: { text: futureIndustriesData.length },
-            element: <FutureIndustriesTab />,
-        },
-        {
-            label: 'Pending',
-            href: { pathname: 'industries', query: { tab: 'pending' } },
-            badge: { text: pendingIndustriesData.length },
-            element: (
-                <PendingIndustriesTab
-                    data={pendingIndustriesData}
-                    onView={handleViewPending}
-                    onApproveCourses={handleApproveCourses}
-                />
-            ),
-        },
-        {
-            label: 'Blacklisted',
-            href: { pathname: 'industries', query: { tab: 'blacklisted' } },
-            badge: { text: blacklistedIndustriesData.length },
-            element: (
-                <BlacklistedTab
-                    data={blacklistedIndustriesData}
-                    onView={handleViewBlacklisted}
-                    onUnblock={handleUnblock}
-                />
-            ),
+            value: 'archived-industries',
+            label: 'Archived Industries',
+            icon: Building2,
+            component: () => <ArchivedIndustries baseFilter={baseFilter} />,
         },
     ]
 
-    const stats = calculateHeaderStats(yourIndustriesData)
-
     return (
         <div className="space-y-4 animate-fade-in">
-            <IndustryHeader
-                totalIndustries={stats.totalIndustries}
-                verifiedIndustries={stats.verifiedIndustries}
-                pendingIndustries={stats.pendingIndustries}
-                onAddIndustry={() => setAddIndustryOpen(true)}
-                onExport={handleExport}
-            />
+            <IndustryHeader />
+            <IndustryCounts />
+            <div className="bg-white p-4 rounded-xl border border-border/50 shadow-sm">
+                <IndustryFilterBar
+                    {...filters}
+                    onFilterChange={handleFilterChange}
+                />
+            </div>
 
-            <TabNavigation tabs={tabs}>
+            {/* <TabNavigation tabs={tabs}>
                 {({ header, element }: any) => (
                     <div>
                         <div>{header}</div>
                         <div className="mt-4">{element}</div>
                     </div>
                 )}
-            </TabNavigation>
+            </TabNavigation> */}
+
+            {industries.isLoading ? (
+                <LoadingAnimation />
+            ) : industries?.data &&
+              industries?.data?.data?.length > 0 &&
+              industries?.isSuccess ? (
+                <ConfigTabs
+                    tabs={tabs}
+                    className="!rounded-none"
+                    tabsClasses="!rounded-md !p-1"
+                    tabsTriggerClasses="py-1.5 !rounded-md"
+                />
+            ) : (
+                <SkiltrakNetwork />
+            )}
 
             {addIndustryOpen && (
                 <AddIndustryModal onClose={() => setAddIndustryOpen(false)} />

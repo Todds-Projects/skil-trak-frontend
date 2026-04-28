@@ -1,8 +1,9 @@
-import { Badge, Button } from '@components'
+import { Badge, Button, Permissions } from '@components'
 import { Sparkles, Zap } from 'lucide-react'
 import { HowItWorks, MatchingStats, RecentMatches } from './components'
 import { ReactElement, useState } from 'react'
 import { StartMatchingAutoWP } from '../../modal'
+import { PermissionType } from '@types'
 
 export const AIMatchingShowcase = () => {
     const [modal, setModal] = useState<ReactElement | null>(null)
@@ -23,10 +24,10 @@ export const AIMatchingShowcase = () => {
                 <div className="flex items-center justify-between flex-wrap gap-3">
                     <div className="flex items-center gap-2.5">
                         <div className="relative group/number">
-                            <div className="absolute inset-0 bg-gradient-to-br from-accent to-accent rounded-lg blur-lg opacity-40 group-hover/number:opacity-60 transition-opacity"></div>
+                            <div className="absolute inset-0 bg-linear-to-br from-accent to-accent rounded-lg blur-lg opacity-40 group-hover/number:opacity-60 transition-opacity"></div>
                             <div className="relative h-9 w-9 rounded-lg bg-primary flex items-center justify-center font-bold text-white shadow-premium group-hover/number:shadow-glow-accent transition-all text-sm">
                                 <span className="relative">2</span>
-                                <div className="absolute inset-0 rounded-lg bg-gradient-to-t from-white/0 to-white/20"></div>
+                                <div className="absolute inset-0 rounded-lg bg-linear-to-t from-white/0 to-white/20"></div>
                             </div>
                         </div>
                         <div>
@@ -38,7 +39,7 @@ export const AIMatchingShowcase = () => {
                                     text={'NEW'}
                                     Icon={() => (
                                         <Sparkles
-                                            className="!text-[9px] "
+                                            className="text-[9px]!"
                                             size={14}
                                         />
                                     )}
@@ -50,16 +51,17 @@ export const AIMatchingShowcase = () => {
                                 {/*  */}
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                Match students with eligible workplaces in under
-                                20 seconds
+                                Match students with eligible workplaces
                             </p>
                         </div>
                     </div>
-                    <Button
-                        Icon={Zap}
-                        text="Start Matching"
-                        onClick={() => onStartMatching()}
-                    />
+                    <Permissions permission={[PermissionType.START_MATCHING]}>
+                        <Button
+                            Icon={Zap}
+                            text="Start Matching"
+                            onClick={() => onStartMatching()}
+                        />
+                    </Permissions>
                 </div>
 
                 {/* Main Content - Compact Grid */}

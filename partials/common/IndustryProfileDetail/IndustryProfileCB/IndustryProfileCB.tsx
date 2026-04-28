@@ -52,7 +52,7 @@ export const IndustryProfileCB = ({
     const [itemPerPage] = useState(10)
     const [page, setPage] = useState(1)
     const router = useRouter()
-    const id = router.query.id
+    const id = Number(router.query.id)
 
     const isEmailVerified = industry?.user?.isEmailVerified
     const { data, isLoading, isFetching, isError } =
@@ -68,9 +68,10 @@ export const IndustryProfileCB = ({
         )
     const overAllRating =
         CommonApi.Feedback.useOverAllIndustryRatingsFromStudent(
-            { id: id?.toString() },
+            { id },
             { skip: !id }
         )
+
     const onCancelModal = () => {
         setModal(null)
     }
@@ -265,9 +266,11 @@ export const IndustryProfileCB = ({
                                 <div className="ml-auto">
                                     <Badge text="Add Rpl" onClick={onAddRpl} />
                                 </div>
-                                {industry?.courses
-                                    ?.map((course) => course?.sector?.id)
-                                    ?.includes(1) && (
+                                {(process.env.NEXT_PUBLIC_NODE_ENV ===
+                                    'local' ||
+                                    industry?.courses
+                                        ?.map((course) => course?.sector?.id)
+                                        ?.includes(1)) && (
                                     <IndustryServiceTypeOffered
                                         industryId={industry?.id}
                                         serviceOffered={
@@ -283,24 +286,6 @@ export const IndustryProfileCB = ({
                 <div>
                     <IndustryWpType industryUserId={industry?.user?.id} />
                 </div>
-                {/* <div className="flex justify-between items-center gap-x-3 mt-2">
-                    <AuthorizedUserComponent
-                        roles={[UserRoles.ADMIN, UserRoles.SUBADMIN]}
-                        isAssociatedWithRto={false}
-                    >
-                        <div
-                            onClick={onClickPremiumFeatures}
-                            className="flex items-center gap-x-2 mt-4 cursor-pointer"
-                        >
-                            <div className="">
-                                <IoDiamondOutline className="text-indigo-500" />
-                            </div>
-                            <Typography variant="muted" color="text-gray-500">
-                                Premium
-                            </Typography>
-                        </div>
-                    </AuthorizedUserComponent>
-                </div> */}
 
                 <AuthorizedUserComponent
                     roles={[UserRoles.SUBADMIN, UserRoles.ADMIN]}

@@ -4,10 +4,8 @@ import { useEffect, useState } from 'react'
 
 import {
     Button,
-    draftToHtmlText,
-    htmlToDraftText,
-    InputContentEditor,
-    inputEditorErrorMessage,
+    InputRichTextEditor,
+    inputRichTextEditorErrorMessage,
     ShowErrorNotifications,
     TagInput,
     Typography,
@@ -42,17 +40,16 @@ export const ApproveEditCourseModal = ({
         // sector: yup.number().required('Sector is required'),
         // courses: yup.number().required('Course is required'),
         description: yup
-            .mixed()
-            .test('Message', 'Description is required', (value) =>
-                inputEditorErrorMessage(value)
-            ),
+            .string()
+            .ensure()
+            .test('Message', 'Description is required', inputRichTextEditorErrorMessage),
         // reference: yup.string().url('Invalid URL format'),
     })
     const methods = useForm({
         resolver: yupResolver(validationSchema),
         mode: 'all',
         defaultValues: {
-            description: htmlToDraftText(course.description ?? ''),
+            description: course.description ?? '',
         },
     })
 
@@ -96,7 +93,7 @@ export const ApproveEditCourseModal = ({
         const { reference } = tags
 
         const formData = new FormData()
-        formData.append('description', draftToHtmlText(description))
+        formData.append('description', description)
         formData.append('reference', JSON.stringify(reference))
 
         if (file?.[0]) {
@@ -157,10 +154,10 @@ export const ApproveEditCourseModal = ({
                                     required
                                 /> */}
                                 <div className="">
-                                    <InputContentEditor
+                                    <InputRichTextEditor
                                         name="description"
-                                        // label="Description"
-                                        // height="300px"
+                                    // label="Description"
+                                    // height="300px"
                                     />
                                 </div>
                             </div>

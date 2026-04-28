@@ -7,11 +7,7 @@ import { IndustryLayout } from '@layouts'
 import { IndustryCurrentStudents } from '@partials/industry/NewCurrentStudent'
 
 const StudentDetail: NextPageWithLayout = () => {
-    return (
-        <>
-            <IndustryCurrentStudents />
-        </>
-    )
+    return <IndustryCurrentStudents />
 }
 
 StudentDetail.getLayout = (page: ReactElement) => {

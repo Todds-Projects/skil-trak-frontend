@@ -1,4 +1,9 @@
-import { NextPageWithLayout, UserStatus } from '@types'
+import {
+    NextPageWithLayout,
+    PermissionType,
+    SupportTeamTagType,
+    UserStatus,
+} from '@types'
 import { ReactElement, useEffect, useState } from 'react'
 
 // layouts
@@ -10,6 +15,8 @@ import {
     ContextBarLoading,
     Modal,
     NoData,
+    Permissions,
+    StudentAISearch,
     Typography,
 } from '@components'
 // icons
@@ -189,17 +196,30 @@ const SubAdminDashboard: NextPageWithLayout = () => {
         setModal(<GlobalSearchModal onCancel={onCancel} />)
     }
 
+    const allowedTags: SupportTeamTagType[] = [
+        'student services',
+        'quality assurance',
+        'rto team',
+    ]
+
+    const hasStudentSearchAccess = subadmin?.supportTeam?.some((team) =>
+        team?.tags?.some((tag) => allowedTags.includes(tag))
+    )
+
     return (
         <>
             {modal}
             <div className="mb-4 flex justify-between items-center">
-                {subadmin?.globalSearchAccess && (
+                <Permissions permission={[PermissionType.ALLOW_GLOBAL_SEARCH]}>
                     <Button
                         text="Global Search"
                         onClick={onViewGlobalSearchModal}
                     />
-                )}
+                </Permissions>
             </div>
+            <Permissions permission={[PermissionType.CAN_USE_CHATBOT]}>
+                <StudentAISearch />
+            </Permissions>
             <div className="flex flex-col gap-y-6 pb-8">
                 <div className="flex flex-col gap-y-4">
                     <div className="flex items-end justify-between gap-x-2.5 w-full mt-2">
@@ -300,13 +320,6 @@ const SubAdminDashboard: NextPageWithLayout = () => {
                                         My Sector &amp; Courses
                                     </p>
                                 </div>
-
-                                {/* Action */}
-                                {/* <Link legacyBehavior href="#">
-                            <a className="inline-block uppercase text-xs font-medium bg-indigo-100 text-indigo-600 px-4 py-2 rounded">
-                                See Details
-                            </a>
-                        </Link> */}
                             </div>
 
                             <div className="mt-4 h-[89%] overflow-auto custom-scrollbar">

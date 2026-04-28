@@ -1,16 +1,25 @@
-import { BaseResponse } from './base.type'
-import { IWorkplaceIndustries } from 'redux/queryTypes'
+import { InvoiceTypeEnum } from '@partials/admin/invoices'
 import { ReportingType } from '@partials/admin/rto/enum'
 import { IndustryPlacementStatus } from '@partials/common'
-import { InvoiceTypeEnum } from '@partials/admin/invoices'
+import { Branch } from '@partials/common/StudentProfileDetail/components/Workplace/components/IndustryDetail/components/onViewMapIndustriesInRadius/contactHistoryTab/IndustryCommunications'
+import { IWorkplaceIndustries } from '@redux/queryTypes'
 import {
     AssessmentToolsType,
     Course,
     IndustrySectorCapacity,
     MealTypes,
     Packages,
+    PlacementCall,
+    Supervisor,
     WorkplaceType,
 } from '@types'
+import { BaseResponse } from './base.type'
+
+export enum WorkplaceTokenPlan {
+    BASIC = 'basic',
+    PREMIUM = 'premium',
+    STANDARD = 'standard',
+}
 
 export enum StudentStatusEnum {
     ACTIVE = 'active',
@@ -29,7 +38,7 @@ export enum UserStatus {
     Blocked = 'blocked',
 }
 
-interface StatusChangeHistory {
+export interface StatusChangeHistoryTypes {
     current: UserStatus
     previous: string
     updateAt: Date
@@ -46,11 +55,12 @@ export interface User extends BaseResponse {
     password: string
     avatar: string | undefined
     appointmentFor: any
-    statusChangeHistory: StatusChangeHistory
+    statusChangeHistory: StatusChangeHistoryTypes[]
     after_hours_access: boolean
     signers: any
     schedules: any
     isEmailVerified: boolean
+    student: Student
 }
 
 export interface UserCount {
@@ -59,12 +69,15 @@ export interface UserCount {
     rejected: number | string
     blocked: number | string
     archived: number | string
+    pendingCourseApprovals: number
     snoozed: any
     completed: number
     unAssigned: number
     placementStarted: number
     schedule: number
     reported: number
+    nonPartnerIndustries: number
+    partnerIndustries: number
 }
 
 export interface SubadminCount extends UserCount {
@@ -117,6 +130,7 @@ export interface Rto extends BaseResponse {
     addressLine2: string
     studentsCount: string
     zipCode: string
+    rtoNetwork: 'private' | 'shareable'
     allowUpdate: boolean
     canAddOwnWorkplace: boolean
     allowAutoComplete: boolean
@@ -160,26 +174,38 @@ export interface RemovePartnerRequest extends BaseResponse {
     snoozedDate: Date
 }
 
+export interface SnoozeComment extends BaseResponse {
+    id: number
+    isActive: boolean
+    comment: string
+}
+
 export interface Student extends BaseResponse {
     id: number
     studentId: string
     age: string
     isInternational: boolean
     familyName: string
+    studentMaskedId: string
     assignToCoordinatorDate: string
     hasIssue: boolean
     isReported: boolean
     statusHistory: any
+    expectedDelay: string
+    workplaceType: any
     phone: string
+    snoozedBy: User
     dob: Date
     isHighPriority: boolean
     emergencyPerson: string
     subadmin: SubAdmin
     called: boolean
     batch: string
+    aiVoiceCalls: PlacementCall[]
     emergencyPersonPhone: string
     industries: Industry[]
     expiryDate: Date
+    lastContactedAt: string
     addressLine1: string
     rtoInfo: any
     addressLine2: string
@@ -208,6 +234,7 @@ export interface Student extends BaseResponse {
     studentUpdateRequests: PartnerRemovalRequests[]
     nonContactableAt: Date
     hasPaid: boolean
+    snoozeComments: SnoozeComment[]
 }
 
 export interface StudentIssue extends BaseResponse {
@@ -223,10 +250,7 @@ export interface StudentIssue extends BaseResponse {
     isReportedByAdmin: boolean
     priority: 'critical' | 'high' | 'medium'
     title: string
-    workplaceRequest?: {
-        industries: any
-        courses: any
-    }
+    workplaceRequest?: IWorkplaceIndustries
     requestedBy?: {
         id: number
         name: string
@@ -237,14 +261,21 @@ export interface StudentIssue extends BaseResponse {
 
 export interface RtoApprovalWorkplaceRequest extends BaseResponse {
     id: number
-    status: string
+    status: 'pending' | 'approved' | 'rejected'
     isRtoApprovalRequired: boolean
+    isRejectedByIndustry: boolean
+    hasVerifiedCapacity: boolean
+    isMarkedComplete: boolean
+    isEligible: boolean
     rtoApprovalStatus: 'pending' | 'approved' | 'rejected'
     declaration: string
     isAutomated: boolean
     comment: string
+    industryRejectionDate: string
+    industryRejectionComment: string
     dates: Dates
     approvalDate: string
+    location: Branch
     approvalChannal: string
     student: Student
     industry: Industry
@@ -271,6 +302,19 @@ export interface Department extends BaseResponse {
     name: string
     code: string
     email: null
+}
+
+export type SupportTeamTagType =
+    | 'quality assurance'
+    | 'student services'
+    | 'admin'
+    | 'sourcing team'
+    | 'rto team'
+
+export interface SupportTeamType extends BaseResponse {
+    id: number
+    name: string
+    tags: SupportTeamTagType[]
 }
 
 export interface SubAdmin extends BaseResponse {
@@ -322,6 +366,7 @@ export interface SubAdmin extends BaseResponse {
     hasAllStudentAccess: boolean
 
     studentsCount: number
+    supportTeam: SupportTeamType[]
 }
 
 export interface PartnerRemovalRequests extends BaseResponse {
@@ -353,29 +398,74 @@ export interface StudentProvidedWpAppRequest extends BaseResponse {
     student: Student
 }
 
+export type ScheduleType = 'weekly' | 'monthly'
+
+type Day =
+    | 'monday'
+    | 'tuesday'
+    | 'wednesday'
+    | 'thursday'
+    | 'friday'
+    | 'saturday'
+    | 'sunday'
+
+type Slot = {
+    id: number
+    isActive: boolean
+    createdAt: string
+    updatedAt: string
+    day: Day
+    startTime: string // HH:mm:ss
+    endTime: string // HH:mm:ss
+}
+
+export interface ScheduleDate extends BaseResponse {
+    id: number
+    date: string // YYYY-MM-DD
+}
+
+export interface IndustryInterviewAvailability extends BaseResponse {
+    id: number
+    type: ScheduleType
+    startDate: string | null
+    endDate: string | null
+    slots: Slot[]
+    dates: ScheduleDate[]
+    interviewer: User
+}
+
 export interface Industry extends BaseResponse {
     id: number
     abn: string
     businessName: string
     phoneNumber: string
+    workingHours: any
+    bio: string
     dob: Date
     contactPerson: string
+    snoozedAt: Date
     snoozedDate: Date
+    snoozedBy: any
     isSnoozed: boolean
     missingAttributes: string[]
     contactPersonNumber: string
     isPartner: boolean
+    isInterested: boolean
     isPremium: boolean
     PartneredBy: User
     studentCapacity: number | null
     courses: Course[]
+    onBoardedAt: any
     branches: Industry[]
     workplaceType: WorkplaceType
+    supervisors: Supervisor[]
     industrySectorCapacity: IndustrySectorCapacity[]
     createdBy: any
     channel: string
+    isPlacementReady: boolean
     website: string
     addressLine1: string
+    onboardingCreatedBy: any
     addressLine2: string
     suburb: string
     state: string
@@ -397,6 +487,15 @@ export interface Industry extends BaseResponse {
     partnerRemovalRequests: PartnerRemovalRequests[]
     industryCourseApprovals: IndustryCourseApprovals[]
     profileCompletionPercentage: string
+    isRtoAssociated: boolean
+    secondaryContactPersonPhone?: string
+    secondaryContactName?: string
+    secondaryContactEmail?: string
+    isAvailabilityProvidedAtRuntime?: boolean
+    placementReadyBy: User
+    placementReadyAt: string
+    placementUrl?: string
+    showOnboarding?: boolean
 }
 
 export interface PendingIndustry extends Industry {
@@ -405,6 +504,7 @@ export interface PendingIndustry extends Industry {
 }
 
 export interface IndustryBranchesAddressType extends BaseResponse {
+    id: number
     address: string
     contactPerson: string
     contactPersonPhone: string
@@ -412,6 +512,8 @@ export interface IndustryBranchesAddressType extends BaseResponse {
     suburb: string
     studentCapacity: number
     enrolledStudents: number
+    country?: string
+    state?: string
 }
 
 export interface ContactPerson extends BaseResponse {
@@ -425,6 +527,7 @@ export interface CallLog extends BaseResponse {
     id: number
     isExpired: boolean
     isAnswered: boolean
+    calledBy: User
 }
 export interface ApiCallResult {
     isLoading: any
@@ -475,4 +578,11 @@ export interface Targets {
     AgreementByStudent: number
     AgreementByWorkplace: number
     completed: number
+}
+
+export interface RtoPlan extends BaseResponse {
+    id: number
+    cost: string
+    token: string
+    plan: string
 }

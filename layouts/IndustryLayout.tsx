@@ -17,7 +17,9 @@ import { UserLayout } from './UserLayout'
 import { useAlert, useContextBar, useJoyRide } from '@hooks'
 import { UsersPendingEsignModal } from '@partials/eSign/modal/UsersPendingEsignModal'
 import { ProfileModal } from '@partials/industry'
-import { CommonApi, useIndustryProfileQuery } from '@queries'
+import { IndustryOnboardingFlow } from '@partials/industry-onboarding/IndustryOnboardingFlow'
+import { OnboardingPendingScreen } from '@partials/industry-onboarding/components/OnboardingPendingScreen'
+import { CommonApi, IndustryApi, useIndustryProfileQuery } from '@queries'
 import { UserStatus } from '@types'
 import { AuthUtils, EsignDocumentStatus } from '@utils'
 
@@ -72,6 +74,8 @@ export const IndustryLayout = ({
     const pendingDocuments = CommonApi.ESign.usePendingDocumentsList(
         {
             status: [EsignDocumentStatus.PENDING, EsignDocumentStatus.ReSign],
+            skip: 0,
+            limit: 50,
         },
         {
             refetchOnMountOrArgChange: true,
@@ -121,58 +125,16 @@ export const IndustryLayout = ({
         }
     }, [pendingDocuments, router])
 
-    // useEffect(() => {
-    //     const displayAlerts = () => {
-    //         switch (status) {
-    //             case UserStatus.Pending:
-    //                 alert.warning({
-    //                     title: 'Your account is pending',
-    //                     description: 'Please wait for admin approval',
-    //                     autoDismiss: false,
-    //                 })
-    //                 break
-    //             case UserStatus.Archived:
-    //                 alert.warning({
-    //                     title: 'Your account is Archived',
-    //                     description:
-    //                         'Please contact with admin to know about your status',
-    //                     autoDismiss: false,
-    //                 })
-    //                 break
-    //             case UserStatus.Blocked:
-    //                 alert.error({
-    //                     title: 'Your account is Blocked',
-    //                     description:
-    //                         'Please contact with admin to know about your status',
-    //                     autoDismiss: false,
-    //                 })
-    //                 break
-    //             case UserStatus.Rejected:
-    //                 alert.warning({
-    //                     title: 'Your account is rejected',
-    //                     description:
-    //                         'Please contact with admin to know about your status',
-    //                     autoDismiss: false,
-    //                 })
-    //                 break
-
-    //             default:
-    //                 break
-    //         }
-    //     }
-    //     displayAlerts()
-
-    //     return () => {
-    //         setAlerts([])
-    //     }
-    // }, [])
-
     // ===============================
     // PROFILE COMPLETION START
     // ===============================
     const profile = useIndustryProfileQuery(undefined, {
         refetchOnMountOrArgChange: true,
     })
+    const { data: industryProfile, refetch: refetchProfile } =
+        IndustryApi.Profile.useIndustryProfileQuery(undefined, {
+            refetchOnMountOrArgChange: true,
+        })
     const values = { ...profile?.data, ...profile?.data?.user }
     const keys = [
         'name',
@@ -223,6 +185,28 @@ export const IndustryLayout = ({
     useEffect(() => {
         setMounted(true)
     }, [])
+
+    // Show onboarding flow immediately after signup
+
+    if (industryProfile?.showOnboarding) {
+        return (
+            <UserLayout>
+                <IndustryOnboardingFlow
+                    id={industryProfile.id}
+                    onSuccess={refetchProfile}
+                />
+            </UserLayout>
+        )
+    }
+
+    // Show pending approval screen after onboarding is submitted
+    if (industryProfile?.user?.status === UserStatus.Pending) {
+        return (
+            <UserLayout>
+                <OnboardingPendingScreen />
+            </UserLayout>
+        )
+    }
 
     return (
         <RedirectUnApprovedUsers

@@ -21,7 +21,7 @@ const SignUpFutureIndustryPage: NextPageWithLayout = () => {
             ...values,
             role: UserRoles.INDUSTRY,
             sectors: values.sectors.map((s: any) => s.value),
-            courses: values.courses.map((c: any) => c.value),
+            // courses: values.courses.map((c: any) => c.value),
         }).then((res: any) => {
             if (res?.data) {
                 notification.success({
@@ -29,7 +29,7 @@ const SignUpFutureIndustryPage: NextPageWithLayout = () => {
                     description: 'Industry Signed Up Successfully',
                 })
                 router.push(
-                    `/portals/sub-admin/tasks/industry-listing?tab=all&page=1&pageSize=50`
+                    `/portals/sub-admin/tasks/industry-listing/future-industry-onboarding/${res?.data?.id}`
                 )
             }
         })

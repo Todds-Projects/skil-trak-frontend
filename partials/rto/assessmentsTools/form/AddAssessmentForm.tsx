@@ -26,7 +26,7 @@ export const AddAssessmentForm = ({ edit, assessment, courses }: Props) => {
     const contextBar = useContextBar()
 
     const [create, createResult] = useCreateRtoAssessmentToolsMutation()
-    const [update, updateResult] = useUpdateRtoSubAdminAssessmentToolsMutation()
+
     useEffect(() => {
         if (courses?.data && courses.isSuccess) {
             const options = courses?.data?.map((course: any) => ({
@@ -53,8 +53,28 @@ export const AddAssessmentForm = ({ edit, assessment, courses }: Props) => {
         defaultValues: assessment,
     })
 
+    const isLogBook = methods.watch('isLogBook')
+    const isIndustryLogBook = methods.watch('isIndustryLogBook')
+
+    useEffect(() => {
+        if (isLogBook) {
+            methods.setValue('isIndustryLogBook', false)
+        }
+    }, [isLogBook, methods])
+
+    useEffect(() => {
+        if (isIndustryLogBook) {
+            methods.setValue('isLogBook', false)
+        }
+    }, [isIndustryLogBook, methods])
+
     const onSubmit = async (values: any) => {
-        const valuesWithoutFile = omit(values, 'file', 'isLogBook')
+        const valuesWithoutFile = omit(
+            values,
+            'file',
+            'isLogBook',
+            'isIndustryLogBook'
+        )
 
         const formData = new FormData()
         formData.append('file', fileData)
@@ -64,16 +84,15 @@ export const AddAssessmentForm = ({ edit, assessment, courses }: Props) => {
         if (values?.isLogBook) {
             formData.append('isLogBook', 'true')
         }
+        if (values?.isIndustryLogBook) {
+            formData.append('isIndustryLogBook', 'true')
+        }
 
         create(formData)
     }
 
     return (
         <div>
-            {/* <Typography variant={'small'} color={'text-gray-500'}>
-                Add Assessment
-            </Typography> */}
-            {/* <Typography variant={'label'}>Job Training Organization</Typography> */}
             <FormProvider {...methods}>
                 <form
                     className="mt-2 w-full"
@@ -96,7 +115,14 @@ export const AddAssessmentForm = ({ edit, assessment, courses }: Props) => {
                             validationIcons
                             required
                         />
-                        <Checkbox name="isLogBook" label={'isLogBook'} />
+                        <Checkbox
+                            name="isLogBook"
+                            label={'Logbook for Student'}
+                        />
+                        <Checkbox
+                            name="isIndustryLogBook"
+                            label={'Logbook for Industry'}
+                        />
                         <FileUpload
                             name={'file'}
                             component={UploadFile}

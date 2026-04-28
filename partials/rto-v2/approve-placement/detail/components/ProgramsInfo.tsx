@@ -1,4 +1,5 @@
-import { Badge, Card, LoadingAnimation, NoData } from '@components'
+import { Badge, Card, NoData } from '@components'
+import { ProgramsTabSkeleton } from '../skeletonLoader'
 import { RtoV2Api } from '@queries'
 import { RtoApprovalWorkplaceRequest } from '@types'
 import {
@@ -63,10 +64,10 @@ export function ProgramsInfo({
                     </div>
                     <div>
                         <h3 className="text-indigo-900 mb-1.5">
-                            Program Verified & Supported
+                            Streams Verified & Supported
                         </h3>
                         <p className="text-[12.3px] text-indigo-800 leading-relaxed">
-                            qualification programs confirmed with verified
+                            qualification Streams confirmed with verified
                             capacity and unit support through SkilTrak's
                             internal verification process.
                         </p>
@@ -78,7 +79,7 @@ export function ProgramsInfo({
                 <NoData simple isError text="There is some technical error!" />
             )}
             {getWpPrograms.isLoading ? (
-                <LoadingAnimation size={62} />
+                <ProgramsTabSkeleton />
             ) : getWpPrograms?.isSuccess &&
               getWpPrograms?.data &&
               getWpPrograms?.data?.length ? (
@@ -100,7 +101,7 @@ export function ProgramsInfo({
                         {/* Units of Competency */}
                         <div className="flex items-center gap-1.5">
                             <BookOpen className="w-[14px] h-[14px] text-[#0D5468]" />
-                            <h4 className="text-slate-900">Programs</h4>
+                            <h4 className="text-slate-900">Streams</h4>
                         </div>
                         <div className="space-y-1.5">
                             {getWpPrograms?.data?.map((getWpProgram) => (
@@ -130,6 +131,7 @@ export function ProgramsInfo({
                                             {getWpProgram?.deliveryMode?.map(
                                                 (mode) => (
                                                     <Badge
+                                                        key={mode}
                                                         variant="primaryNew"
                                                         text={mode}
                                                     />
@@ -173,13 +175,13 @@ export function ProgramsInfo({
                 </Card>
             ) : (
                 getWpPrograms.isSuccess && (
-                    <NoData simple text="No program was found!" />
+                    <NoData simple text="No Streams was found!" />
                 )
             )}
 
             <Card className="bg-blue-50 border-[1.76px] border-blue-200">
                 <p className="text-[12.3px] text-blue-900 leading-relaxed">
-                    This program information is drawn from SkilTrak's
+                    This Streams information is drawn from SkilTrak's
                     discussions with the employer and internal verification
                     process. It supports your assessment of whether the site can
                     effectively support your learners in line with their

@@ -3,7 +3,7 @@ import { ReactElement, useEffect } from 'react'
 // Layouts
 import { RtoLayout, SubAdminLayout } from '@layouts'
 // Types
-import { BackButton, draftToHtmlText } from '@components'
+import { BackButton } from '@components'
 import { PageHeading } from '@components/headings'
 import { useNavbar, useNotification } from '@hooks'
 import { AddTicketForm } from '@partials/common/Tickets'
@@ -38,8 +38,7 @@ const AddTicket: NextPageWithLayout = () => {
     }, [createTicketResult])
 
     const onSubmit = (values: any) => {
-        const message = draftToHtmlText(values?.message)
-        createTicket({ ...values, message })
+        createTicket({ ...values })
     }
 
     return (

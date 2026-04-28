@@ -1,6 +1,6 @@
 import { RunAutomationEnum } from '@partials/common/FindWorkplaces/enum'
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import { Industry, PaginationWithSearch } from '@types'
 
 const PREFIX = 'futureindustries'
@@ -14,6 +14,12 @@ export const findWorkplaceEndpoints = (
             params,
         }),
         providesTags: ['FutureIndustries'],
+    }),
+    getAbnDetails: builder.query<any, string>({
+        query: (abn) => ({
+            url: `industries/abn/get-details`,
+            params: { abn },
+        }),
     }),
     getIndustryListingProfileDetails: builder.query<any, any>({
         query: (id) => ({
@@ -222,7 +228,14 @@ export const findWorkplaceEndpoints = (
             method: 'POST',
             params,
         }),
-        invalidatesTags: ['Industries'],
+        invalidatesTags: [
+            'Industries',
+            'FutureIndustries',
+            'SubAdminStudents',
+            'Industries',
+            'SubAdminIndustries',
+            'SubAdminWorkplace',
+        ],
     }),
 
     getContactedFutureIndustriesList: builder.query<any, void>({
@@ -246,6 +259,7 @@ export const findWorkplaceEndpoints = (
             'SubAdmin',
             'Workplace',
             'Industries',
+            'StudentForecast'
         ],
     }),
 
@@ -285,4 +299,29 @@ export const findWorkplaceEndpoints = (
             invalidatesTags: ['Industries', 'FutureIndustries'],
         }
     ),
+
+    getFutureIndustryListingByState: builder.query<any, any>({
+        query: (params) => ({
+            url: `subadmin/listing/list`,
+            params,
+        }),
+        providesTags: ['Industries'],
+    }),
+
+    getFindWorkplacesCountByStates: builder.query<
+        {
+            favourite: number
+            doNotDisturb: number
+            blocked: number
+            all: number
+            noEmail: number
+            newlyCreated: number
+            myAddedIndustries: number
+            signedUp: number
+        },
+        void
+    >({
+        query: () => `subadmin/listing/count`,
+        providesTags: ['Industries'],
+    }),
 })

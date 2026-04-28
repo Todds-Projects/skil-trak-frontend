@@ -4,10 +4,9 @@ import { TabNavigation, TabProps } from '@components'
 import { AdminLayout } from '@layouts'
 import {
     Courses,
-    Sectors,
-    WorkplaceTypes,
     SectorDocuments,
-    IndustryChecks,
+    Sectors,
+    WorkplaceTypes
 } from '@partials/admin/sector'
 import { NextPageWithLayout } from '@types'
 
@@ -37,21 +36,13 @@ const SectorList: NextPageWithLayout = () => {
             },
             element: <WorkplaceTypes />,
         },
-        {
-            label: 'Sector Documents',
-            href: {
-                pathname: 'sectors',
-                query: { tab: 'sector-documents', page: 1, pageSize: 50 },
-            },
-            element: <SectorDocuments />,
-        },
         // {
-        //     label: 'Industry Checks',
+        //     label: 'Sector Documents',
         //     href: {
         //         pathname: 'sectors',
-        //         query: { tab: 'industry-checks', page: 1, pageSize: 50 },
+        //         query: { tab: 'sector-documents', page: 1, pageSize: 50 },
         //     },
-        //     element: <IndustryChecks />,
+        //     element: <SectorDocuments />,
         // },
     ]
 

@@ -6,6 +6,7 @@ import {
     EmptyData,
     LoadingAnimation,
     StudentExpiryDaysLeft,
+    StudentJobId,
     Table,
     TableAction,
     TableActionOption,
@@ -101,6 +102,13 @@ export const VerifiedEmailStudent = () => {
             Icon: FaEye,
         },
         {
+            text: 'View Old Profile',
+            onClick: (student: Student) => {
+                router.push(`/portals/admin/student/${student?.id}/old-profile`)
+            },
+            Icon: FaEye,
+        },
+        {
             text: 'Edit',
             onClick: (student) => {
                 router.push(
@@ -158,6 +166,13 @@ export const VerifiedEmailStudent = () => {
     ]
 
     const columns: ColumnDef<Student>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId studentJobId={row.original?.studentMaskedId} />
+            ),
+        },
         {
             accessorKey: 'user.name',
             cell: (info) => (

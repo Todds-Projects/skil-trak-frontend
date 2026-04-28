@@ -1,22 +1,21 @@
 import {
-    Button,
     Card,
     EmptyData,
     InitialAvatar,
     LoadingAnimation,
     ShowErrorNotifications,
+    StudentJobId,
     Table,
     TechnicalError,
     Typography,
     UserCreatedAt,
 } from '@components'
+import { Result } from '@constants'
 import { RtoApi } from '@queries'
 import { ColumnDef } from '@tanstack/react-table'
-import { CheckCircle2 } from 'lucide-react'
+import { ellipsisText } from '@utils'
 import { useRouter } from 'next/router'
 import { ReactElement, useEffect, useState } from 'react'
-import { CompleteSubmissionModal } from './modals'
-import { Result } from '@constants'
 
 export const ReviewCompleted = () => {
     const router = useRouter()
@@ -46,6 +45,17 @@ export const ReviewCompleted = () => {
 
     const columns: ColumnDef<any>[] = [
         {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId
+                    studentJobId={
+                        row.original?.student?.studentMaskedId || '---'
+                    }
+                />
+            ),
+        },
+        {
             header: () => 'Name',
             accessorKey: 'user',
             cell: ({ row }: any) => (
@@ -61,7 +71,8 @@ export const ReviewCompleted = () => {
 
                     <div>
                         <Typography variant="small" color="text-gray-700">
-                            ID:{row?.original?.student?.studentId}
+                            ID:
+                            {ellipsisText(row?.original?.student?.studentId, 8)}
                         </Typography>
                         <Typography semibold>
                             {row?.original?.student?.user?.name}

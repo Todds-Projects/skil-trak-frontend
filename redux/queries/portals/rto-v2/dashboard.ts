@@ -1,5 +1,6 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
+import { Student } from '@types'
 
 const PREFIX = 'rtos/'
 export const dashboardEndpoints = (
@@ -9,7 +10,37 @@ export const dashboardEndpoints = (
         query: () => `${PREFIX}automatic/count`,
         providesTags: ['RTO'],
     }),
-    last24HoursWp: builder.query<any, void>({
+
+    navBarCounts: builder.query<
+        {
+            waitingForRto: number
+            openIssues: number
+            pendingSubmissions: number
+            pendingSign: number
+            allStudents: number
+            appointments: number
+            emails: number
+            notification: number
+            nonContactable: number
+            snoozed: number
+            placementRequests: number
+            skiltrakFlagged: number
+        },
+        void
+    >({
+        query: () => `${PREFIX}navbar/counts`,
+        providesTags: [
+            'RTO',
+            'Mails',
+            'E-Sign',
+            'Appointments',
+            'Rto-Students',
+            'Notifications',
+            'AllNotifications',
+        ],
+    }),
+
+    last24HoursWp: builder.query<Student[], void>({
         query: () => `${PREFIX}yesterday-automatic/list`,
         providesTags: ['RTO'],
     }),

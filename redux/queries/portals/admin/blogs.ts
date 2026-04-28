@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 
 const PREFIX = 'blogs'
 export const blogsEndpoints = (
@@ -62,7 +62,10 @@ export const blogsEndpoints = (
         providesTags: ['Tags'],
     }),
     getCategories: builder.query<any, any>({
-        query: () => `${PREFIX}/category`,
+        query: (params) => ({
+            url: `${PREFIX}/category`,
+            params,
+        }),
         providesTags: ['Blog', 'BlogCategories'],
     }),
     getBlogDetail: builder.query<any, any>({
@@ -112,6 +115,15 @@ export const blogsEndpoints = (
     uploadImage: builder.mutation<any, any>({
         query: (body) => ({
             url: `${PREFIX}/files/upload`,
+            method: 'POST',
+            body,
+        }),
+        invalidatesTags: ['Upload-Blog-Image'],
+    }),
+
+    uploadImageByUrl: builder.mutation<any, any>({
+        query: (body) => ({
+            url: `${PREFIX}/file/upload/by-url`,
             method: 'POST',
             body,
         }),

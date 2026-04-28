@@ -24,6 +24,7 @@ const adminTagTypes = [
     'SubAdmins',
     'Industries',
     'Workplaces',
+    'Permissions',
     'Departments',
     'Subscribers',
     'Generate-Key',
@@ -34,11 +35,14 @@ const adminTagTypes = [
     'SectorDocuments',
     'PremiumFeatures',
     'AllowRtoListing',
+    'DefaultDocuments',
     'AppointmentTypes',
     'Upload-Blog-Image',
     'TalentPoolProfiles',
     'AutoAssignWorkplace',
     'Industry-Course-Program',
+    'StudentForecast',
+    'SectorClusters',
 ]
 
 const subadminTagTypes = [
@@ -73,11 +77,14 @@ const rtoTagTypes = [
     'Rto-Students',
     'RTOWorkplace',
     'RtoDocuments',
-    'RTO-V2-Courses',
+    'RTO-Documents',
     'RTOIndustries',
+    'RTO-WORKPLACE',
+    'RTO-V2-Courses',
     'RTOAppointment',
     'ContactPersons',
     'Rto-Coordinators',
+    'RTOIndustryCredits',
     'RtoAssessmentToolsList',
 ]
 
@@ -104,6 +111,7 @@ const industryTagTypes = [
 ]
 
 const studentTagTypes = [
+    'Feedback',
     'Workplace',
     'StudentJobs',
     'HighPriority',
@@ -127,6 +135,8 @@ const commonTagTypes = [
     'Draft',
     'Notes',
     'Mails',
+    'Users',
+    'Team',
     'Rating',
     'E-Sign',
     'Avatar',
@@ -142,22 +152,29 @@ const commonTagTypes = [
     'MailCount',
     'Agreement',
     'WorkBased',
+    'E-Signssss',
     'Statistics',
     'BulkStatus',
     'Email Sign',
     'MailsRecent',
     'Traineeship',
+    'TeamMembers',
     'AI-Assistant',
     'Appointments',
     'Impersonation',
+    'CallManagement',
+    'E-Signsssssssss',
     'BulkUsersDelete',
     'RecentActivities',
+    'StudentsWorkplace',
     'FutureIndustries',
     'AllNotifications',
     'AllCommunications',
+    'WaitingForStudents',
     'StudentAppointments',
     'RunListingAutomation',
     'IndustriesAddProfile',
+    'IndustryWorkplaceType',
 ]
 
 const managementTypes = [

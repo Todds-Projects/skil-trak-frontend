@@ -44,13 +44,7 @@ export const Modal = ({
     const TitleIcon = titleIcon
 
     return (
-        <GlobalModal
-            onCancel={() => {
-                if (onCancelClick) {
-                    onCancelClick()
-                }
-            }}
-        >
+        <GlobalModal {...(onCancelClick && { onCancel: onCancelButtonClick })}>
             <div className="px-4 py-2 border-b border-secondary-dark flex justify-between items-center">
                 <div>
                     <div className="flex items-center gap-x-2">
@@ -61,12 +55,12 @@ export const Modal = ({
                         {subtitle}
                     </Typography>
                 </div>
-                {onCancelClick && (
+                {/* {onCancelClick && (
                     <MdCancel
                         onClick={onCancelButtonClick}
                         className="transition-all duration-500 text-gray-400 hover:text-black text-3xl cursor-pointer hover:rotate-90"
                     />
-                )}
+                )} */}
             </div>
 
             <div className="p-4">{children}</div>

@@ -3,9 +3,8 @@ import * as yup from 'yup'
 
 const requiredFields = [
     workplaceQuestionsKeys.suburb,
-    workplaceQuestionsKeys.placementStartDate,
-    workplaceQuestionsKeys.preferredContactTime,
-    workplaceQuestionsKeys.possession,
+    // workplaceQuestionsKeys.preferredContactTime,
+    // workplaceQuestionsKeys.possession,
     workplaceQuestionsKeys.medicalCondition,
     workplaceQuestionsKeys.commutePlan,
     workplaceQuestionsKeys.awarenessOfUnpaidPlacement,
@@ -36,7 +35,7 @@ export const requiredQuestionsValidation = () => {
                 })
                 .required('This field is required')
         } else {
-            fields[field] = yup.string().nullable(true).required('Required!')
+            fields[field] = yup.string().nullable().required('Required!')
         }
     })
     return fields

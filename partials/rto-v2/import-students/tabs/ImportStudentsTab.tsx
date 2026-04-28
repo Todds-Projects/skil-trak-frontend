@@ -1,4 +1,4 @@
-import { useNavbar, useNotification } from '@hooks'
+import { useNotification } from '@hooks'
 import { useState } from 'react'
 
 import { ShowErrorNotifications } from '@components'
@@ -6,9 +6,7 @@ import { CreatedStudentsList } from '@partials/common'
 import { RtoV2Api } from '@queries'
 import { ImportStudentsListFormWithOTP } from '../components'
 
-export const ImportStudentsTab = () => {
-    const navBar = useNavbar()
-
+export const ImportStudentsTab = ({ onCancel }: { onCancel?: () => void }) => {
     const { notification } = useNotification()
 
     const [importedStudentsResult, setImportedStudentsResult] =
@@ -47,7 +45,10 @@ export const ImportStudentsTab = () => {
     return (
         <>
             <ShowErrorNotifications result={importStudentsResult} />
-            <ImportStudentsListFormWithOTP onSubmit={onSubmit} />
+            <ImportStudentsListFormWithOTP
+                onSubmit={onSubmit}
+                onCancel={onCancel}
+            />
         </>
     )
 }

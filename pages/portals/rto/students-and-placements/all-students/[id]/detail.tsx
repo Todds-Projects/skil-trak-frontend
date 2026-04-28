@@ -4,11 +4,7 @@ import { User } from 'lucide-react'
 import { ReactElement } from 'react'
 
 const RtoStudentDetailPage = () => {
-    return (
-        <div>
-            <RtoStudentDetail />
-        </div>
-    )
+    return <RtoStudentDetail />
 }
 
 RtoStudentDetailPage.getLayout = (page: ReactElement) => {
@@ -16,7 +12,8 @@ RtoStudentDetailPage.getLayout = (page: ReactElement) => {
         <RtoLayoutV2
             titleProps={{
                 Icon: User,
-                title: 'Student Detail',
+                title: 'Students',
+                description: 'Manage student profiles and placements',
             }}
             childrenClasses="!p-0 !md:p-0"
         >

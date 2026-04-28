@@ -1,12 +1,11 @@
 import { Badge, InitialAvatar, LoadingAnimation, NoData } from '@components'
 import { Command, CommandGroup, CommandItem, CommandList } from '@components/ui'
-import { UserRoles } from '@constants'
 import { CommonApi, RtoApi } from '@queries'
 import { Student } from '@types'
-import { getUserCredentials } from '@utils'
+import { ellipsisText, getUserCredentials } from '@utils'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Loader2, Search, Sparkles } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { NoResultsInDropdown } from './EmptySearchState'
 
 interface StudentSearchBarProps {
@@ -167,7 +166,7 @@ export const StudentSearchBar = ({
                                                                 student
                                                             )
                                                         }
-                                                        className="flex cursor-pointer items-center gap-4 rounded-xl p-4 !text-gray-700 !hover:text-gray-700 transition-colors hover:bg-blue-50"
+                                                        className="flex cursor-pointer items-center gap-4 rounded-xl p-4 text-gray-700! !hover:text-gray-700 transition-colors hover:bg-blue-50"
                                                     >
                                                         <InitialAvatar
                                                             name={
@@ -187,12 +186,16 @@ export const StudentSearchBar = ({
                                                                     student
                                                                         ?.user
                                                                         ?.name
+                                                                }{' '}
+                                                                {
+                                                                    student?.familyName
                                                                 }
                                                             </div>
                                                             <div className="text-sm ">
-                                                                {
-                                                                    student.studentId
-                                                                }{' '}
+                                                                {ellipsisText(
+                                                                    student?.studentId,
+                                                                    8
+                                                                )}{' '}
                                                                 •{' '}
                                                                 {
                                                                     student

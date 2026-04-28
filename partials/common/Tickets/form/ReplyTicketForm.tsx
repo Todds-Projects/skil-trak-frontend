@@ -1,14 +1,14 @@
 import {
     Button,
     Card,
-    InputContentEditor,
-    inputEditorErrorMessage,
+    InputRichTextEditor,
+    inputRichTextEditorErrorMessage
 } from '@components'
-import { useNotification } from '@hooks'
-import React, { useEffect } from 'react'
-import { Controller, FormProvider, useForm } from 'react-hook-form'
-import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
+import { useNotification } from '@hooks'
+import { useEffect } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import * as yup from 'yup'
 
 export const ReplyTicketForm = ({
     onSubmit,
@@ -21,12 +21,11 @@ export const ReplyTicketForm = ({
 }) => {
     const { notification } = useNotification()
 
-    const validationSchema = yup.object({
+    const validationSchema = yup.object().shape({
         message: yup
-            .mixed()
-            .test('Message', 'Must Provide Message', (value) =>
-                inputEditorErrorMessage(value)
-            ),
+            .string()
+            .ensure()
+            .test('Message', 'Must Provide Message', inputRichTextEditorErrorMessage),
     })
 
     const methods = useForm({
@@ -51,7 +50,7 @@ export const ReplyTicketForm = ({
                     className="mt-2 w-full"
                     onSubmit={methods.handleSubmit(onSubmit)}
                 >
-                    <InputContentEditor
+                    <InputRichTextEditor
                         name={'message'}
                         label={'Message'}
                         height={'h-36'}

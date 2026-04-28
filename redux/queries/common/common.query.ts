@@ -1,3 +1,4 @@
+import { $createParagraphNode } from 'lexical'
 import { allCommunicationEndpoints } from './allCommunication'
 import { appointmentsEndpoints } from './appointments'
 import { changeProfileImageEndpoints } from './changeProfileImage'
@@ -8,10 +9,11 @@ import { mailsEndpoints } from './mails'
 import { notesEndpoints } from './notes'
 import { notificationsEndpoints } from './notifications'
 import { rtosEndpoints } from './rtos'
+import { teamsEndpoints } from './teams'
 
 import { LogoutType } from '@hooks'
 import { apiSlice } from '@queries/portals/empty.query'
-import { UserStatus } from '@types'
+import { PaginationValues, UserStatus } from '@types'
 import { agreementsEndpoints } from './agreement'
 import { allowLoginEndpoints } from './allowLogin'
 import { draftEndpoints } from './draft'
@@ -23,6 +25,7 @@ import { ticketEndpoints } from './ticket.query'
 import { traineeshipProgramEndpoints } from './traineeshipProgram'
 import { workBasedProgramEndpoints } from './workBasedProgram'
 import { aiAssistantEndpoints } from './ai-assistant'
+import { callManagementLoginEndpoints } from './callManagement'
 
 export const commonApi = apiSlice.injectEndpoints({
     // ---------- COMMON ENDPOINTS ---------- //
@@ -84,8 +87,11 @@ export const commonApi = apiSlice.injectEndpoints({
             query: () => `country/list/name`,
             providesTags: ['Country'],
         }),
-        getStates: build.query<any, any>({
-            query: () => `country/states`,
+        getStates: build.query<any, PaginationValues>({
+            query: (params) => ({
+                url: `country/states`,
+                params,
+            }),
             providesTags: ['States'],
         }),
         getCountryStates: build.query<any, any>({
@@ -311,7 +317,15 @@ export const commonApi = apiSlice.injectEndpoints({
                 'Industries',
                 'SubAdminRtos',
                 'SubAdminStudents',
+                'RTOIndustries',
             ],
+        }),
+        // shared/coordinator/retrieve/by-role
+        getCoordinatorByRole: build.query<any, void>({
+            query: () => ({
+                url: `/shared/coordinator/retrieve/by-role`,
+            }),
+            providesTags: ['TeamMembers'],
         }),
 
         ...rtosEndpoints(build),
@@ -335,13 +349,15 @@ export const commonApi = apiSlice.injectEndpoints({
         ...changeProfileImageEndpoints(build),
         ...traineeshipProgramEndpoints(build),
         ...studentAssessmentGalleryEndpoints(build),
+        ...teamsEndpoints(build),
+        ...callManagementLoginEndpoints(build),
     }),
     // overrideExisting: true,
 })
 
 const {
     useGetUserWebsiteCountQuery,
-
+    useGetCoordinatorByRoleQuery,
     useRegisterByFutureIndustryMutation,
 
     useGetUserPasswordQuery,
@@ -376,6 +392,7 @@ const {
     useGetAdvertisedJobDetailQuery,
     useApplyForJobFromHomePageMutation,
     useIndustryBranchesAddressListQuery,
+    useIndustryBranchesCountsQuery,
     useRemoveIndustryBranchAddressMutation,
     useUpdateIndustryBranchAddressMutation,
     useAddIndustryBranchesAddressMutation,
@@ -414,6 +431,8 @@ const {
     useNoteRemoveMutation,
     useGetNotesTemplateQuery,
     useNoteStatusChangeMutation,
+    useStudentNotesListQuery,
+    useStudentNotesCountQuery,
 
     // --- COMMUNICATIONS --- //
     useCommunicationsQuery,
@@ -456,11 +475,15 @@ const {
     useApprovePendingAppointmentMutation,
     useGetAppointmentsAvailableSlotsQuery,
     useUpdateAppointmentSuccessfullStatusMutation,
+    useAddScheduleOnAppointmentStatusMutation,
     useGetRescheduleAppointmentsAvailableSlotsQuery,
     useAllCoordinatorsQuery,
     useCoordinatorAvailablityQuery,
     useGetUpcommingAppointmentQuery,
     useRescheduleAppointmentMutation,
+    useGetAppointmentCompletionStatusQuery,
+    useGetAppointmentCompletionStatusIndustryQuery,
+    useGetStudentAgreementAndScheduleStatusQuery,
 
     // ------ Notifications ------ //
     useGetNotificationsQuery,
@@ -543,7 +566,9 @@ const {
     useListingAutomationDetailsQuery,
     useUpdateEligibilityListingMutation,
     useGetMapFutureIndustriesInRadiusQuery,
+    useGetFutureIndustryListingByStateQuery,
     useGetFindWorkplacesCountQuery,
+    useGetFindWorkplacesCountByStatesQuery,
     useImportIndustriesListMutation,
     useRemoveFutureIndustryMutation,
     useUpdateFutureIndustryNoteMutation,
@@ -565,6 +590,9 @@ const {
     useFutureIndustryCallLogMutation,
     useGetContactedFutureIndustriesListQuery,
     useFutureIndustryInterestMutation,
+
+    useGetAbnDetailsQuery,
+    useLazyGetAbnDetailsQuery,
 
     // Impersonation
     useImpersonationToggleMutation,
@@ -592,10 +620,12 @@ const {
     useGetESignStudentDetailQuery,
     useRemoveTemplateTabsMutation,
     useGetIndustryAllEsignListQuery,
+    useGetIndustryESignDocumentsQuery,
     useGetIndustryEsignDetailQuery,
     useGetIndustryEsignDocsQuery,
     useGetIndustryPendingDocsQuery,
     useInitiateIndustryESignMutation,
+    useBulkInitiateIndustryESignMutation,
     useGetTemplatePagesCountQuery,
     useUpdateIndustryEsignMutation,
     useSignDocumentByUserMutation,
@@ -614,11 +644,16 @@ const {
     useViewStudentEsignDocumentQuery,
     useGetTotalPagesForDocumentsQuery,
     useUsersPendingDocumentsListQuery,
+    useListByStatusForRtoQuery,
+    useUsersReadyToSignDocumentsListQuery,
     useAddEmailCustomFieldDataMutation,
     useUpdateEsignTemplateDetailMutation,
     useGetUserTemplateDocumentForSignQuery,
     useGetUserSignatureTabForTemplateQuery,
     useGetEsignDocumentsCountQuery,
+    useGetRtoEsignDocumentsCountQuery,
+    useSendBackForRevisionMutation,
+    useGetEsignDocumentDetailQuery,
 
     // ---- Traineeship ---- //
     useGetTraineeshipProgramQuery,
@@ -654,12 +689,58 @@ const {
 
     // ---- Students ---- //
     useSearchAllPortalStudentsQuery,
+    useUpdateStudentWorkplaceTypeMutation,
 
     // ---- AI ASSISTANT ---- //
     useSearchStudentQuery,
     useAskAiAboutStudentMutation,
     useAiStudentSearchDetailQuery,
+    useGetStudentJourneyQuery,
+    useLazyGetStudentJourneyQuery,
     useStudentWorkplaceRequestQuery,
+
+    // --------- TEAMS -------------//
+    useCreateSupportTeamMutation,
+    useCreateRtoSupportTeamMutation,
+    useGetRtosAllowedForTeamQuery,
+    useGetRtosCoordinatorAllowedForTeamQuery,
+    useEditSupportTeamMutation,
+    useGetAllSupportTeamsQuery,
+    useDeleteSupportTeamMutation,
+    useUpdateCanReceiveTicketsMutation,
+    useBulkUpdateMembersMutation,
+    useGetTeamCountsQuery,
+    useGetAutomatedTicketsQuery,
+    useGetAutomatedTicketDetailsQuery,
+    useUpdateAutoTicketPriorityMutation,
+    useUpdateAutoTicketStatusMutation,
+    useAddAutoTicketNoteMutation,
+    useGetAutomatedTicketNotesQuery,
+    useGetSupportTeamsListQuery,
+    useGetSupportTeamMemberListQuery,
+    useGetAutomatedTicketsCountQuery,
+    useBulkDeleteSupportTicketsMutation,
+    useChangeSupportTicketAssigneeMutation,
+    useGetSupportTeamMembersByTeamQuery,
+    useGetStudentSupportTicketsListQuery,
+    useGetTicketsByUserIdQuery,
+    useUpdateTicketStatusMutation,
+    useGetUserTeamQuery,
+    // --------- Call Management ----------- //
+    useGetAllAiCallListQuery,
+    useGetAiCallStatisticsQuery,
+    useGetCallRecordingQuery,
+    useCompleteCallMutation,
+    useGetStudentsToCallListQuery,
+    useGetScheduledAiCallListQuery,
+    useInitiateAiCallMutation,
+    useScheduleAiCallMutation,
+    useBulkScheduleAiCallMutation,
+    useDeleteAiCallMutation,
+    useGetAgentsListQuery,
+    useCreateAgentMutation,
+    useUpdateAgentMutation,
+    useDeleteAgentMutation,
 } = commonApi
 
 export const CommonApi = {
@@ -704,11 +785,13 @@ export const CommonApi = {
         getRtoWpTypes: useGetRtoWpTypesQuery,
         addRtoWpType: useAddRtoWpTypeMutation,
         removeRtoWpType: useRemoveRtoWpTypeMutation,
+        useUpdateStudentWorkplaceType: useUpdateStudentWorkplaceTypeMutation,
     },
     Industries: {
         getFolders: useGetCoursesFoldersQuery,
         jobsCount: useGetAdvertisedJobCountQuery,
         useList: useIndustryBranchesAddressListQuery,
+        useBranchesCounts: useIndustryBranchesCountsQuery,
         useSnoozeIndustry: useSnoozeIndustryMutation,
         addIndustryWpType: useAddIndustryWpTypeMutation,
         getIndustryWPType: useGetIndustryWPTypeQuery,
@@ -738,6 +821,9 @@ export const CommonApi = {
         usePremiumFeaturesList: useGetPremiumFeaturesListQuery,
         usePremiumFeatureFlag: useGetPremiumFeatureFlagQuery,
     },
+    Coordinators: {
+        useCoordinatorByRole: useGetCoordinatorByRoleQuery,
+    },
     Courses: {
         useCoursesList: useGetCoursesListQuery,
         getSectorWPTypes: useGetSectorWPTypesQuery,
@@ -756,6 +842,8 @@ export const CommonApi = {
         useRemove: useNoteRemoveMutation,
         getNotesTemplate: useGetNotesTemplateQuery,
         useStatusChange: useNoteStatusChangeMutation,
+        useStudentNotesList: useStudentNotesListQuery,
+        useStudentNotesCount: useStudentNotesCountQuery,
     },
     AllCommunication: {
         useCommunications: useCommunicationsQuery,
@@ -798,6 +886,8 @@ export const CommonApi = {
         getRescheduleAppointmentsAvailableSlots:
             useGetRescheduleAppointmentsAvailableSlotsQuery,
         updateSuccessFullStatus: useUpdateAppointmentSuccessfullStatusMutation,
+        useAddScheduleOnAppointmentStatus:
+            useAddScheduleOnAppointmentStatusMutation,
         appointmentDetail: useAppointmentDetailQuery,
         cancellAppointment: useCancellAppointmentMutation,
         addNoteOnAppointment: useAddNoteOnAppointmentMutation,
@@ -806,6 +896,11 @@ export const CommonApi = {
         useCoordinatorAvailablity: useCoordinatorAvailablityQuery,
         useUpcommingAppointment: useGetUpcommingAppointmentQuery,
         rescheduleAppointment: useRescheduleAppointmentMutation,
+        useAppointmentCompletionStatus: useGetAppointmentCompletionStatusQuery,
+        useAppointmentCompletionStatusIndustry:
+            useGetAppointmentCompletionStatusIndustryQuery,
+        useStudentAgreementAndScheduleStatus:
+            useGetStudentAgreementAndScheduleStatusQuery,
     },
     Notifications: {
         useNotifications: useGetNotificationsQuery,
@@ -881,6 +976,7 @@ export const CommonApi = {
         listingAutomationDetails: useListingAutomationDetailsQuery,
         updateEligibilityListing: useUpdateEligibilityListingMutation,
         useMapFutureIndustriesInRadius: useGetMapFutureIndustriesInRadiusQuery,
+        listingByState: useGetFutureIndustryListingByStateQuery,
         importIndustriesList: useImportIndustriesListMutation,
         useGetAllFindWorkplaces: useGetAllFindWorkplacesQuery,
         useGetFindWorkplacesCount: useGetFindWorkplacesCountQuery,
@@ -893,6 +989,7 @@ export const CommonApi = {
         importListWithoutEmail: useImportIndustriesWithoutEmailListMutation,
         useDepartmentFutureIndustriesList:
             useGetDepartmentFutureIndustriesListQuery,
+        findWpCountsByStates: useGetFindWorkplacesCountByStatesQuery,
         useChangePendingIndustryStatus: useChangePendingIndustryStatusMutation,
         useDepartmentApprovedIndustryList:
             useGetDepartmentApprovedIndustryListQuery,
@@ -908,6 +1005,8 @@ export const CommonApi = {
         useContactedFutureIndustriesList:
             useGetContactedFutureIndustriesListQuery,
         useFutureIndustryInterest: useFutureIndustryInterestMutation,
+        useGetAbnDetails: useGetAbnDetailsQuery,
+        useLazyGetAbnDetails: useLazyGetAbnDetailsQuery,
     },
     Impersonation: {
         useImpersonationToggle: useImpersonationToggleMutation,
@@ -928,6 +1027,7 @@ export const CommonApi = {
         useRemoveTemplate: useRemoveTemplateMutation,
         useRemoveTabs: useRemoveTemplateTabsMutation,
         industryAllEsigns: useGetIndustryAllEsignListQuery,
+        getIndustryESignDocuments: useGetIndustryESignDocumentsQuery,
         useSaveTemplate: useSaveEsignTemplateMutation,
         useChangeStatus: useChangeEsignStatusMutation,
         saveIndustryEsign: useSaveIndustryEsignMutation,
@@ -937,12 +1037,14 @@ export const CommonApi = {
         useGetESignStudent: useGetESignStudentDetailQuery,
         addCustomFieldData: useAddCustomFieldDataMutation,
         useResendEmailToUser: useResendEmailToUserMutation,
+        sendBackForRevision: useSendBackForRevisionMutation,
         useSubadminEsignList: useGetSubadminEsignListQuery,
         cancelEsignDocument: useCancelEsignDocumentMutation,
         useSignDocumentByUser: useSignDocumentByUserMutation,
         getIndustryEsignDetail: useGetIndustryEsignDetailQuery,
         getIndustryEsignDocs: useGetIndustryEsignDocsQuery,
         initiateIndustryESign: useInitiateIndustryESignMutation,
+        bulkInitiateIndustryESign: useBulkInitiateIndustryESignMutation,
         getIndustryPendingDocs: useGetIndustryPendingDocsQuery,
         useTamplatePagesCount: useGetTemplatePagesCountQuery,
         updateIndustryEsign: useUpdateIndustryEsignMutation,
@@ -957,11 +1059,15 @@ export const CommonApi = {
         useStudentEsignDocument: useViewStudentEsignDocumentQuery,
         useUpdateEsignDetail: useUpdateEsignTemplateDetailMutation,
         usePendingDocumentsList: useUsersPendingDocumentsListQuery,
+        useListByStatusForRto: useListByStatusForRtoQuery,
+        useReadyToSignDocumentsList: useUsersReadyToSignDocumentsListQuery,
         usePreviewAsSignerTemplate: usePreviewAsSignerTemplateQuery,
         useGetDocumentTotalPages: useGetTotalPagesForDocumentsQuery,
         addEmailCustomFieldData: useAddEmailCustomFieldDataMutation,
         useTemplateDocumentForSign: useGetUserTemplateDocumentForSignQuery,
         useSignatureTabForTemplate: useGetUserSignatureTabForTemplateQuery,
+        useGetRtoEsignDocumentsCount: useGetRtoEsignDocumentsCountQuery,
+        useGetEsignDocumentDetail: useGetEsignDocumentDetailQuery,
     },
     Traineeship: {
         useGetList: useGetTraineeshipProgramQuery,
@@ -1000,8 +1106,54 @@ export const CommonApi = {
     },
     AiAssistant: {
         searchStudent: useSearchStudentQuery,
+        getStudentJourney: useGetStudentJourneyQuery,
+        getStudentJourneyLazy: useLazyGetStudentJourneyQuery,
         askAiAboutStudent: useAskAiAboutStudentMutation,
         aiStudentSearchDetail: useAiStudentSearchDetailQuery,
         studentWorkplaceRequest: useStudentWorkplaceRequestQuery,
+    },
+    Teams: {
+        useCreateSupportTeam: useCreateSupportTeamMutation,
+        useCreateRtoSupportTeam: useCreateRtoSupportTeamMutation,
+        useRtosAllowedForTeam: useGetRtosAllowedForTeamQuery,
+        useRtosCoordinatorAllowedForTeam:useGetRtosCoordinatorAllowedForTeamQuery,
+        useEditSupportTeam: useEditSupportTeamMutation,
+        useAllSupportTeams: useGetAllSupportTeamsQuery,
+        useDeleteSupportTeam: useDeleteSupportTeamMutation,
+        useTeamCounts: useGetTeamCountsQuery,
+        useAutomatedTickets: useGetAutomatedTicketsQuery,
+        useAutomatedTicketDetails: useGetAutomatedTicketDetailsQuery,
+        useUpdateCanReceiveTickets: useUpdateCanReceiveTicketsMutation,
+        useUpdateAutoTicketPriority: useUpdateAutoTicketPriorityMutation,
+        useUpdateAutoTicketStatus: useUpdateAutoTicketStatusMutation,
+        useAddAutoTicketNote: useAddAutoTicketNoteMutation,
+        useAutomatedTicketNotes: useGetAutomatedTicketNotesQuery,
+        useTeamsList: useGetSupportTeamsListQuery,
+        useSupportTeamMemberList: useGetSupportTeamMemberListQuery,
+        useAutomatedTicketsCount: useGetAutomatedTicketsCountQuery,
+        useBulkDeleteSupportTickets: useBulkDeleteSupportTicketsMutation,
+        useChangeSupportTicketAssignee: useChangeSupportTicketAssigneeMutation,
+        useSupportTeamMembersByTeam: useGetSupportTeamMembersByTeamQuery,
+        useStudentSupportTicketsList: useGetStudentSupportTicketsListQuery,
+        useBulkUpdateMembers: useBulkUpdateMembersMutation,
+        useTicketsByUserId: useGetTicketsByUserIdQuery,
+        useUpdateTicketStatus: useUpdateTicketStatusMutation,
+        useUserTeam: useGetUserTeamQuery,
+    },
+    CallManagement: {
+        useAllAiCallList: useGetAllAiCallListQuery,
+        useAiCallStatistics: useGetAiCallStatisticsQuery,
+        useGetCallRecordingQuery: useGetCallRecordingQuery,
+        useCompleteCallMutation: useCompleteCallMutation,
+        useGetStudentsToCallListQuery: useGetStudentsToCallListQuery,
+        useInitiateAiCallMutation: useInitiateAiCallMutation,
+        useScheduleAiCallMutation: useScheduleAiCallMutation,
+        useBulkScheduleAiCallMutation: useBulkScheduleAiCallMutation,
+        useGetScheduledAiCallListQuery: useGetScheduledAiCallListQuery,
+        useDeleteAiCallMutation: useDeleteAiCallMutation,
+        useGetAgentsListQuery,
+        useCreateAgentMutation,
+        useUpdateAgentMutation,
+        useDeleteAgentMutation,
     },
 }

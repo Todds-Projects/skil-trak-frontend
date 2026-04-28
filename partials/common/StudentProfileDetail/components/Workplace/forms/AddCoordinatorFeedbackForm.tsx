@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { feedbackQuestions } from '../modals'
 import { FormProvider, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
-import { WorkplaceQuestionType } from 'redux/queryTypes'
+import { WorkplaceQuestionType } from '@redux/queryTypes'
 import {
     WorkplaceFeedbackCard,
     WorkplaceQuestionCard,
@@ -31,7 +31,7 @@ export const AddCoordinatorFeedbackForm = ({
     const validationObject = () => {
         let data: any = {}
         Object.keys(feedbackQuestions).forEach((key) => {
-            data[key] = yup.string().nullable(true).required('Required!')
+            data[key] = yup.string().nullable().required('Required!')
         })
         return data
     }
@@ -59,13 +59,12 @@ export const AddCoordinatorFeedbackForm = ({
     }
     return (
         <div>
-            {' '}
             <FormProvider {...formMethods}>
                 <form onSubmit={formMethods.handleSubmit(onSubmit)}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 mt-4 h-[50vh] overflow-auto custom-scrollbar">
                         {questionsData?.map(
                             (data: WorkplaceQuestionType, i: number) => (
-                                <div>
+                                <div key={data?.type}>
                                     {data?.type === 'feedback' ? (
                                         <WorkplaceFeedbackCard
                                             index={7}

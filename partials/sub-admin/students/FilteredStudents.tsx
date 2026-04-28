@@ -5,6 +5,7 @@ import {
     EmptyData,
     LoadingAnimation,
     StudentExpiryDaysLeft,
+    StudentJobId,
     Table,
     TableAction,
     TableActionOption,
@@ -22,7 +23,7 @@ import { useRouter } from 'next/router'
 import { ReactElement, useState } from 'react'
 import { FaEdit, FaEye, FaUsers } from 'react-icons/fa'
 import { MdBlock } from 'react-icons/md'
-import { WorkplaceWorkIndustriesType } from 'redux/queryTypes'
+import { WorkplaceWorkIndustriesType } from '@redux/queryTypes'
 import { isWorkplaceValid } from 'utils/workplaceRowBlinking'
 import { RTOCellInfo } from '../rto/components'
 import { InterviewModal } from '../workplace/modals'
@@ -188,6 +189,17 @@ export const FilteredStudents = ({
                 },
                 Icon: FaEye,
             },
+            // {
+            //     text: 'View Old Profile',
+            //     onClick: (student) => {
+            //         router.push(
+            //             `/portals/sub-admin/students/${student?.id}/old-updated-profile`
+            //         )
+
+            //         setLink('subadmin-student', router)
+            //     },
+            //     Icon: FaEye,
+            // },
             {
                 text: student?.subadmin ? 'Un Assign' : 'Assign to me',
                 onClick: (student) => onAssignStudentClicked(student),
@@ -220,6 +232,13 @@ export const FilteredStudents = ({
     }
 
     const columns: ColumnDef<Student>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId studentJobId={row.original?.studentMaskedId} />
+            ),
+        },
         {
             header: () => 'Name',
             accessorKey: 'user',
@@ -271,67 +290,6 @@ export const FilteredStudents = ({
                     workplaceFilter={filter?.currentStatus}
                 />
             ),
-            // cell: (info) => {
-            //     const student = info.row.original
-
-            //     const activeWP = activeWorkplace(student?.workplace)
-            //     const workplace = latestWorkplace(activeWP)
-            //     const appliedIndustry = getStudentWorkplaceAppliedIndustry(
-            //         workplace?.industries as WorkplaceWorkIndustriesType[]
-            //     )
-
-            //     const updatedAlliedIndustry = {
-            //         ...appliedIndustry,
-            //         appliedDate:
-            //             appliedIndustry?.appliedDate || workplace?.createdAt,
-            //         interviewDate:
-            //             appliedIndustry?.interviewDate ||
-            //             workplace?.interviewDate,
-            //         appointmentBookedDate:
-            //             appliedIndustry?.appointmentBookedDate ||
-            //             workplace?.appointmentDate,
-            //     }
-
-            //     const steps = checkWorkplaceStatus(workplace?.currentStatus)
-
-            //     const documentInitiates =
-            //         student?.user?.signers && student?.user?.signers?.length > 0
-
-            //     return !student?.workplace?.length &&
-            //         student?.industries?.length ? (
-            //         <ProgressCell
-            //             appliedIndustry={updatedAlliedIndustry}
-            //             studentId={student?.id}
-            //             assigned={student?.subadmin}
-            //             step={10}
-            //             documentInitiates={documentInitiates}
-            //         />
-            //     ) : student?.workplace && student?.workplace?.length > 0 ? (
-            //         <ProgressCell
-            //             appliedIndustry={updatedAlliedIndustry}
-            //             studentId={student?.id}
-            //             assigned={student?.subadmin}
-            //             step={steps > 14 ? 14 : steps < 1 ? 1 : steps}
-            //             documentInitiates={documentInitiates}
-            //         />
-            //     ) : student?.subadmin ? (
-            //         <ProgressCell
-            //             appliedIndustry={updatedAlliedIndustry}
-            //             studentId={student?.id}
-            //             step={3}
-            //             assigned={student?.subadmin}
-            //             documentInitiates={documentInitiates}
-            //         />
-            //     ) : (
-            //         <ProgressCell
-            //             appliedIndustry={updatedAlliedIndustry}
-            //             studentId={student?.id}
-            //             step={1}
-            //             assigned={student?.subadmin}
-            //             documentInitiates={documentInitiates}
-            //         />
-            //     )
-            // },
         },
         {
             accessorKey: 'assignCoordinator',

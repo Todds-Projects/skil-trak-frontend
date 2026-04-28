@@ -28,6 +28,11 @@ import { industryChecksEndpoints } from './industry-checks'
 import { invoiceEndpoints } from './invoice'
 import { rtoEnquiryEndpoints } from './rto-enquiry'
 import { rtoMessageCenterEndpoints } from './rto-message-center'
+import { defaultDocumentsEndpoints } from './default-documents'
+import { industryReadinessEndpoints } from './industry-readiness'
+import { marketingEndpoints } from './marketing'
+import { sectorClustersEndpoints } from './sectorClusters'
+import { permissionEndpoints } from './permissions'
 
 const PREFIX = 'admin'
 export const adminApi = apiSlice.injectEndpoints({
@@ -98,6 +103,11 @@ export const adminApi = apiSlice.injectEndpoints({
         ...notesTemplatesEndpoints(build),
         ...appointmentTypeEndpoints(build),
         ...rtoMessageCenterEndpoints(build),
+        ...defaultDocumentsEndpoints(build),
+        ...industryReadinessEndpoints(build),
+        ...marketingEndpoints(build),
+        ...sectorClustersEndpoints(build),
+        ...permissionEndpoints(build),
     }),
     // overrideExisting: false,
 })
@@ -131,6 +141,7 @@ const {
     useGetCategoriesQuery,
     useGetBlogsCountQuery,
     useUploadImageMutation,
+    useUploadImageByUrlMutation,
 
     // Departments
     useGetDepartmentCoordinatorsQuery,
@@ -265,6 +276,7 @@ const {
     useSaveIndustryQuestionsMutation,
     useGetIndutryAvailableHoursQuery,
     useIndustryCourseProgramsListQuery,
+    useLazyIndustryCourseProgramsListQuery,
     useAddIndustryCourseProgramMutation,
     useAddIndustryServiceOfferedMutation,
     useDeleteIndustryProfileCourseMutation,
@@ -273,6 +285,9 @@ const {
     useIndustryAssignCoursesMutation,
     useIndustryUnassignCourseMutation,
     useVolunteerIsReadMutation,
+    useOnBoardingSubmissionMutation,
+    useProvidedWorkplaceStudentsListQuery,
+    useIndustryWaitingStudentsQuery,
 
     // ----- RPL ----- //
     useRplRequestListQuery,
@@ -295,11 +310,13 @@ const {
     useCourseRemoveMutation,
     useSelectedWpTypesQuery,
     useCourseProgramListQuery,
+    useLazyCourseProgramListQuery,
     useAddCourseProgramMutation,
     useAddWpTypesToCourseMutation,
     useUpdateCourseProgramMutation,
     useRemoveWpTypesFromCourseMutation,
     useCourseToggleSupersedeMutation,
+    useDeleteHighlightedTaskMutation,
 
     // ------ WP-TYPES ------ //
     useWpTypesQuery,
@@ -323,6 +340,11 @@ const {
     useAddIndustryCheckMutation,
     useUpdateIndustryCheckMutation,
     useRemoveIndustryCheckMutation,
+    useGetSectorIndustryChecksQuery,
+    useAddCourseIndustryCheckMutation,
+    useAddSectorIndustryCheckMutation,
+    useListAllFoldersForCoursesQuery,
+    useAddCourseMultipleIndustryChecksMutation,
 
     // ------ SUBSCRIBERS ------ //
     useListSubscribersQuery,
@@ -394,12 +416,16 @@ const {
     useUnAssignedWorkplaceListQuery,
     useAllRequestedWorkplaceListQuery,
     useWpCancellationRequestsListQuery,
+    useIndustryRejectedWpListQuery,
     useBlockedStudentsWorkplaceListQuery,
     usePlacementStartedWorkplaceListQuery,
     useScheduleCompletedWorkplaceListQuery,
     useGetSubadminForAssignWorkplaceQuery,
     useAllStudentProvidedWorkplaceListQuery,
     useChangeStatusForWPCancelationRequestMutation,
+    useChangeStatusForWPTerminationRequestMutation,
+    useChangeStatusIndustryRejectedWpReqMutation,
+    useWpTerminationRequestsListQuery,
 
     // ------ FOLDERS ------ //
     useFolderAddMutation,
@@ -497,6 +523,42 @@ const {
     useGetRtoMessagesListingQuery,
     useChangeMessageStatusMutation,
     useGetRtosListForMesssagesQuery,
+
+    // ---- DEFAULT DOCUMENTS ---- //
+    useDefaultDocumentsQuery,
+    useAddDefaultDocumentMutation,
+    useDefaultDocumentDetailQuery,
+    useUpdateDefaultDocumentMutation,
+    useRemoveDefaultDocumentMutation,
+
+    // ---------- INDUSTRY READINESS ----------//
+    useGetStudentForecastQuery,
+    useGetForecastListQuery,
+    useGetForecastCountsQuery,
+    useGetForecastFutureIndustriesListQuery,
+    useGetForecastSignedUpIndustriesListQuery,
+    useContactForecastIndustryMutation,
+
+    // ------ MARKETING ------ //
+    useGetMarketingUsersQuery,
+
+    // ---------- SECTOR CLUSTER ---------- //
+    useAddSectorToClusterMutation,
+    useGetAvailableLinkedSectorsQuery,
+    useGetClusterSectorsQuery,
+    useAddSectorQuestionMutation,
+    useUpdateSectorQuestionMutation,
+    useDeleteSectorQuestionMutation,
+    useGetSectorClusterQuestionsQuery,
+    useUpdateRequirementsMutation,
+    useGetSupervisorRequirementsQuery,
+    // ------ PERMISSIONS ------ //
+    useGetPermissionsQuery,
+    useAddPermissionMutation,
+    useUpdatePermissionMutation,
+    useDeletePermissionMutation,
+    useToggleRtoPermissionMutation,
+    useGetMyPermissionsQuery,
 } = adminApi
 
 export const AdminApi = {
@@ -588,7 +650,7 @@ export const AdminApi = {
         allowScheduleEmailToggle: useAllowScheduleEmailToggleMutation,
         useRtoImportStudents: useRtoImportStudentsMutation,
         useRtoAddStudent: useRtoAddStudentMutation,
-        useRtoStudentAccountCheck:
+        useUserExistingEmailCheck:
             useRtoImportStudentExistingEmailCheckMutation,
         useCheckStudentEmail: useCheckStudentEmailMutation,
 
@@ -689,12 +751,18 @@ export const AdminApi = {
         useRequestedWorkplace: useAllRequestedWorkplaceListQuery,
         blockedStudentsWPList: useBlockedStudentsWorkplaceListQuery,
         wpCancelationRequestsList: useWpCancellationRequestsListQuery,
+        useIndustryRejectedWpList: useIndustryRejectedWpListQuery,
         placementStartedWPList: usePlacementStartedWorkplaceListQuery,
         completedWorkplaceList: useScheduleCompletedWorkplaceListQuery,
         subadminForAssignWorkplace: useGetSubadminForAssignWorkplaceQuery,
         useStudentProvidedWorkplace: useAllStudentProvidedWorkplaceListQuery,
         changeStatusCancelationReq:
             useChangeStatusForWPCancelationRequestMutation,
+        changeStatusTerminationReq:
+            useChangeStatusForWPTerminationRequestMutation,
+        useChangeStatusIndustryRejectedWpReq:
+            useChangeStatusIndustryRejectedWpReqMutation,
+        wpTerminationRequestsList: useWpTerminationRequestsListQuery,
     },
 
     Industries: {
@@ -718,10 +786,15 @@ export const AdminApi = {
         useAddIndustryHours: useAddIndutryAvailableHoursMutation,
         useIndustryAvailableHours: useGetIndutryAvailableHoursQuery,
         industryCourseProgramsList: useIndustryCourseProgramsListQuery,
+        useLazyIndustryCourseProgramsListQuery:
+            useLazyIndustryCourseProgramsListQuery,
         addIndustryCourseProgram: useAddIndustryCourseProgramMutation,
         addIndustryServiceOffered: useAddIndustryServiceOfferedMutation,
         useDeleteIndustryProfileCourse: useDeleteIndustryProfileCourseMutation,
         useUpdateIndustryProfileCourse: useUpdateIndustryProfileCourseMutation,
+        useOnBoardingSubmission: useOnBoardingSubmissionMutation,
+        useProvidedWorkplaceStudentsList: useProvidedWorkplaceStudentsListQuery,
+        useIndustryWaitingStudents: useIndustryWaitingStudentsQuery,
     },
 
     Rpl: {
@@ -745,7 +818,17 @@ export const AdminApi = {
         useUpdateMutation: useSectorUpdateMutation,
         useRemoveMutation: useSectorRemoveMutation,
     },
-
+    SectorClusters: {
+        useAddSectorToCluster: useAddSectorToClusterMutation,
+        useAvailableLinkedSectors: useGetAvailableLinkedSectorsQuery,
+        useClusterSectors: useGetClusterSectorsQuery,
+        useAddSectorQuestion: useAddSectorQuestionMutation,
+        useUpdateSectorQuestion: useUpdateSectorQuestionMutation,
+        useDeleteSectorQuestion: useDeleteSectorQuestionMutation,
+        useSectorClusterQuestions: useGetSectorClusterQuestionsQuery,
+        useUpdateRequirements: useUpdateRequirementsMutation,
+        useSupervisorRequirements: useGetSupervisorRequirementsQuery,
+    },
     Courses: {
         useListQuery: useCoursesQuery,
         useDetailQuery: useCourseDetailQuery,
@@ -754,11 +837,13 @@ export const AdminApi = {
         useUpdateMutation: useCourseUpdateMutation,
         useRemoveMutation: useCourseRemoveMutation,
         courseProgramList: useCourseProgramListQuery,
+        useLazyCourseProgramListQuery: useLazyCourseProgramListQuery,
         addCourseProgram: useAddCourseProgramMutation,
         addWpTypesToCourse: useAddWpTypesToCourseMutation,
         updateCourseProgram: useUpdateCourseProgramMutation,
         removeWpTypesFromCourse: useRemoveWpTypesFromCourseMutation,
         useCourseToggleSupersede: useCourseToggleSupersedeMutation,
+        useDeleteHighlightedTask: useDeleteHighlightedTaskMutation,
     },
 
     WpTypes: {
@@ -780,11 +865,17 @@ export const AdminApi = {
 
     IndustryChecks: {
         industryChecks: useIndustryChecksQuery,
-        industryChecksBySector: useIndustryChecksBySectorQuery,
         addIndustryCheck: useAddIndustryCheckMutation,
         industryCheckDetail: useIndustryCheckDetailQuery,
         updateIndustryCheck: useUpdateIndustryCheckMutation,
         removeIndustryCheck: useRemoveIndustryCheckMutation,
+        industryChecksBySector: useIndustryChecksBySectorQuery,
+        getSectorIndustryChecks: useGetSectorIndustryChecksQuery,
+        addCourseIndustryCheck: useAddCourseIndustryCheckMutation,
+        addSectorIndustryCheck: useAddSectorIndustryCheckMutation,
+        addCourseMultipleIndustryChecks:
+            useAddCourseMultipleIndustryChecksMutation,
+        listAllFoldersForCourses: useListAllFoldersForCoursesQuery,
     },
 
     Folders: {
@@ -833,6 +924,8 @@ export const AdminApi = {
     Blogs: {
         useBlogsCount: useGetBlogsCountQuery,
         uploadImage: useUploadImageMutation,
+        uploadImageByUrl: useUploadImageByUrlMutation,
+        categoriesList: useGetCategoriesQuery,
     },
     GenerateKey: {
         getKeys: useGetKeysQuery,
@@ -890,5 +983,33 @@ export const AdminApi = {
         messagesList: useGetRtoMessagesListingQuery,
         getRtosList: useGetRtosListForMesssagesQuery,
         changeMessageStatus: useChangeMessageStatusMutation,
+    },
+    DefaultDocuments: {
+        defaultDocuments: useDefaultDocumentsQuery,
+        addDefaultDocument: useAddDefaultDocumentMutation,
+        defaultDocumentDetail: useDefaultDocumentDetailQuery,
+        updateDefaultDocument: useUpdateDefaultDocumentMutation,
+        removeDefaultDocument: useRemoveDefaultDocumentMutation,
+    },
+    IndustryReadiness: {
+        useStudentForecast: useGetStudentForecastQuery,
+        useForecastList: useGetForecastListQuery,
+        useForecastCounts: useGetForecastCountsQuery,
+        useForecastFutureIndustriesList:
+            useGetForecastFutureIndustriesListQuery,
+        useForecastSignedUpIndustriesList:
+            useGetForecastSignedUpIndustriesListQuery,
+        useContactForecastIndustry: useContactForecastIndustryMutation,
+    },
+    Marketing: {
+        useMarketingUsers: useGetMarketingUsersQuery,
+    },
+    Permissions: {
+        useListQuery: useGetPermissionsQuery,
+        useMyPermissions: useGetMyPermissionsQuery,
+        useCreate: useAddPermissionMutation,
+        useUpdate: useUpdatePermissionMutation,
+        useRemove: useDeletePermissionMutation,
+        useToggleRto: useToggleRtoPermissionMutation,
     },
 }

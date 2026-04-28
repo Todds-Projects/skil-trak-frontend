@@ -37,6 +37,10 @@ export type SelectProps = {
     onMenuOpen?: () => void
     onMenuClose?: () => void
     passValue?: boolean
+    menuPortalTarget?: HTMLElement | null
+    menuPosition?: 'absolute' | 'fixed'
+    height?: string
+    maxMenuHeight?: number
 } & InputProps
 
 export const Select = forwardRef(
@@ -71,7 +75,11 @@ export const Select = forwardRef(
             menuPlacement,
             formatOptionLabel,
             shadow,
+            menuPortalTarget,
+            menuPosition,
             showError = true,
+            height,
+            maxMenuHeight,
         }: SelectProps,
         ref: any
     ) => {
@@ -113,7 +121,7 @@ export const Select = forwardRef(
                         return fieldValue
                     }
                 } else {
-                    if (typeof fieldValue === 'object') {
+                    if (typeof fieldValue?.[0] === 'object') {
                         return fieldValue?.map((f: OptionType) => ({
                             label: f?.label,
                             value: f?.value,
@@ -161,16 +169,27 @@ export const Select = forwardRef(
                 border: state.isFocused
                     ? `1px solid ${Colors.secondary.dark} !important`
                     : // formContext &&
-                    //   formContext.formState.touchedFields[name] &&
-                    formContext?.formState.errors[name]
-                    ? `1px solid red !important`
-                    : `1px solid ${Colors.secondary.dark} !important`,
+                      //   formContext.formState.touchedFields[name] &&
+                      formContext?.formState.errors[name]
+                      ? `1px solid red !important`
+                      : `1px solid ${Colors.secondary.dark} !important`,
                 '&:hover': {
                     border: state.isFocused
                         ? `1px solid ${Colors.muted} !important`
                         : `1px solid ${Colors.muted} !important`,
                 },
+                height: height || 'auto',
+                minHeight: height || '38px',
                 // border: '1px solid blue',
+            }),
+            valueContainer: (base: any) => ({
+                ...base,
+                height: height ? `calc(${height} - 2px)` : 'auto',
+                padding: '0 8px',
+            }),
+            indicatorsContainer: (base: any) => ({
+                ...base,
+                height: height ? `calc(${height} - 2px)` : 'auto',
             }),
             input: (base: any, state: any) => ({
                 ...base,
@@ -186,8 +205,8 @@ export const Select = forwardRef(
                 color: state.selectProps.isDisabled
                     ? '#d0d0d0'
                     : state.selectProps.menuIsOpen
-                    ? Colors.secondary.dark
-                    : Colors.muted.dark,
+                      ? Colors.secondary.dark
+                      : Colors.muted.dark,
                 fontSize: '12px',
             }),
             option: (base: any, state: any) => ({
@@ -237,13 +256,26 @@ export const Select = forwardRef(
                     borderRadius: '4px',
                 }
             },
-            multiValueRemove: (styles: any, { data }: { data: any }) => ({
-                ...styles,
-                color: 'orange',
-                ':hover': {
-                    backgroundColor: 'orange',
-                    color: 'white',
-                },
+            multiValueRemove: (styles: any, { data }: { data: any }) => {
+                return data.isFixed
+                    ? { ...styles, display: 'none' }
+                    : {
+                          ...styles,
+                          color: 'orange',
+                          ':hover': {
+                              backgroundColor: 'orange',
+                              color: 'white',
+                          },
+                      }
+            },
+            menuPortal: (base: any) => ({
+                ...base,
+                zIndex: 9999,
+                pointerEvents: 'auto',
+            }),
+            menuList: (base: any) => ({
+                ...base,
+                maxHeight: maxMenuHeight || 300,
             }),
         }
 
@@ -253,8 +285,8 @@ export const Select = forwardRef(
                     ? event.map((e) => e.value)
                     : event
                 : onlyValue
-                ? event?.value
-                : event
+                  ? event?.value
+                  : event
         }
 
         const getSimpleSelect = (
@@ -270,8 +302,24 @@ export const Select = forwardRef(
                     onBlur={onBlur}
                     isMulti={multi}
                     options={options}
-                    isClearable={true}
-                    onChange={onChange}
+                    isClearable={!options?.some((opt: any) => opt.isFixed)}
+                    onChange={(newValue: any, actionMeta: any) => {
+                        if (
+                            (actionMeta.action === 'remove-value' ||
+                                actionMeta.action === 'pop-value' ||
+                                actionMeta.action === 'deselect-option') &&
+                            actionMeta.removedValue?.isFixed
+                        ) {
+                            return
+                        }
+                        if (
+                            actionMeta.action === 'clear' &&
+                            options?.some((opt: any) => opt.isFixed)
+                        ) {
+                            return
+                        }
+                        onChange(newValue, actionMeta)
+                    }}
                     isLoading={loading}
                     styles={CustomStyle}
                     isDisabled={disabled}
@@ -289,6 +337,8 @@ export const Select = forwardRef(
                     {...(components ? { components } : {})}
                     className={`basic-single w-full ${shadow}`}
                     {...(menuPlacement ? { menuPlacement } : {})}
+                    {...(menuPortalTarget ? { menuPortalTarget } : {})}
+                    {...(menuPosition ? { menuPosition } : {})}
                 />
             )
         }
@@ -300,10 +350,10 @@ export const Select = forwardRef(
                     name={name}
                     render={({ field }) => {
                         return getSimpleSelect(
-                            (event: any) => {
+                            (event: any, actionMeta: any) => {
                                 const selectedData = handleChange(event)
                                 field.onChange(selectedData)
-                                onChange && onChange(selectedData)
+                                onChange && onChange(selectedData, actionMeta)
                             },
                             onBlur,
                             defaultValue,

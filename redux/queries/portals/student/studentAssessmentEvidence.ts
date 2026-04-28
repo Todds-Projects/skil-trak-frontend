@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import { AssessmentEvidenceResponse } from '@types'
 
 const PREFIX = 'students'
@@ -29,11 +29,22 @@ export const studentAssessmentEvidenceEndpoints = (
             `industry-checks/student/other-document/${selectedFolder}/response/list-all`,
         providesTags: ['AssessmentEvidence', 'Agreement', 'SubAdminWorkplace'],
     }),
+    // uploadFolderDocs: builder.mutation({
+    //     query: ({ id, body }) => ({
+    //         url: `${PREFIX}/assessment-evidence/response`,
+    //         method: 'POST',
+    //         params: id ? { id: id } : undefined,
+    //         body,
+    //     }),
+    //     invalidatesTags: ['StudentAssessmentEvidence'],
+    // }),
+
     uploadFolderDocs: builder.mutation({
-        query: ({ id, body }) => ({
+        query: ({ id, body, params }) => ({
             url: `${PREFIX}/assessment-evidence/response/${id}`,
             method: 'POST',
             body,
+            ...(params && { params }),
         }),
         invalidatesTags: ['StudentAssessmentEvidence'],
     }),

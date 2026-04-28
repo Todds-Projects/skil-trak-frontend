@@ -26,6 +26,7 @@ export const OurStorySkiltrakAppSection = () => {
                                         alt="Skiltrak App"
                                         width={106}
                                         height={34}
+                                        style={{ width: 'auto', height: 'auto' }}
                                     />
                                 </div>
                             </Link>
@@ -39,6 +40,7 @@ export const OurStorySkiltrakAppSection = () => {
                                         alt="Skiltrak App"
                                         width={106}
                                         height={34}
+                                        style={{ width: 'auto', height: 'auto' }}
                                     />
                                 </div>
                             </Link>
@@ -74,14 +76,18 @@ export const OurStorySkiltrakAppSection = () => {
                             alt="Twitter"
                             width={535}
                             height={572}
+                            priority
                             className="hidden md:block"
+                            style={{ width: 'auto', height: 'auto' }}
                         />
                         <Image
                             src={'/images/our-story/mobile-screens.png'}
                             alt="Twitter"
                             width={535}
                             height={572}
+                            priority
                             className="block md:hidden"
+                            style={{ width: 'auto', height: 'auto' }}
                         />
                     </div>
                     <div>

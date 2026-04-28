@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 
 const PREFIX = 'gallery'
 export const galleryEndpoints = (
@@ -23,6 +23,21 @@ export const galleryEndpoints = (
     industryGallery: builder.query<any, { userId?: number }>({
         query: (params) => ({
             url: `industries/media/list`,
+            params,
+        }),
+        providesTags: ['Industry-Gallery'],
+    }),
+
+    industryGalleryCount: builder.query<
+        {
+            total: number
+            images: number
+            documents: number
+        },
+        { userId?: number }
+    >({
+        query: (params) => ({
+            url: `industries/gallery/data-count`,
             params,
         }),
         providesTags: ['Industry-Gallery'],

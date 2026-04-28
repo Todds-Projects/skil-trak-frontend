@@ -8,9 +8,9 @@ import { FaFileSignature } from 'react-icons/fa'
 
 type WorkplaceRequestStatus =
     | '1-NotRequested'
-    | '2-Requested'
-    | '3-Assigned'
-    | '4-Interview'
+    | '2-Industry sourcing'
+    | '3-Industry sourcing'
+    | '4-Industry sourcing'
     | '5-Waiting'
     | '6-Meeting'
     | '7-AgreementPending'
@@ -32,21 +32,21 @@ type CurrentStatus = {
 const WorkplaceRequestProgress = (appliedIndustry?: any) => {
     return {
         '1-NotRequested': {
-            status: 'Not Requested',
+            status: 'No WPR Generated',
             description: 'Pending',
             color: 'text-gray-400',
             image: 'not-requested.png',
             date: '',
         },
-        '2-Requested': {
-            status: 'Request Sent',
+        '2-Industry sourcing': {
+            status: 'Industry sourcing',
             description: 'No Case Officer',
             color: 'text-orange-700',
             image: 'industry-check.png',
             date: appliedIndustry?.appliedDate,
         },
-        '3-Assigned': {
-            status: 'Assigned',
+        '3-Industry sourcing': {
+            status: 'Industry sourcing',
             description: 'Case Officer',
             color: 'text-orange-600',
             image: 'case-officer.png',
@@ -73,8 +73,8 @@ const WorkplaceRequestProgress = (appliedIndustry?: any) => {
             image: 'waiting.png',
             date: appliedIndustry?.awaitingWorkplaceResponseDate,
         },
-        '7-Interview': {
-            status: 'Interview',
+        '7-Industry sourcing': {
+            status: 'Industry sourcing',
             description: 'with Case Officer',
             color: 'text-orange-500',
             image: 'interview.png',
@@ -155,16 +155,12 @@ const WorkplaceRequestProgress = (appliedIndustry?: any) => {
 export const ProgressCell = ({
     documentInitiates,
     wpCreatedAt,
-    studentId,
-    status,
     step,
     assigned,
     appliedIndustry,
     studentProvidedWorkplace,
 }: {
     wpCreatedAt?: Date | undefined
-    studentId?: number
-    status?: WorkplaceRequestStatus
     step:
         | 1
         | 2
@@ -185,7 +181,7 @@ export const ProgressCell = ({
         | 17
         | number
     assigned?: SubAdmin
-    appliedIndustry: any
+    appliedIndustry?: any
     studentProvidedWorkplace?: boolean
     documentInitiates?: boolean
 }) => {
@@ -197,8 +193,7 @@ export const ProgressCell = ({
     const contextBar = useContextBar()
 
     const classes = classNames({
-        'px-2 py-1 z-20 relative rounded-md flex items-center gap-x-2 min-w-max':
-            true,
+        'px-2 py-1 z-20 relative rounded-md flex items-center gap-x-2 min-w-max': true,
         'bg-white':
             currentStatus.status !==
             WorkplaceRequestProgress()['11-PlacementStarted'].status,
@@ -207,22 +202,9 @@ export const ProgressCell = ({
             WorkplaceRequestProgress()['11-PlacementStarted'].status,
     })
 
-    const onProgressClicked = (studentId: number | undefined) => {
-        contextBar.setContent(<ChangeWorkplaceStatus studentId={studentId} />)
-        contextBar.show()
-        contextBar.setTitle('Change Workplace Status')
-    }
-
     return (
         <>
-            <div
-                className={`${classes} ${step > 1 ? 'cursor-pointer' : ''}`}
-                onClick={() => {
-                    if (step > 1) {
-                        onProgressClicked(studentId)
-                    }
-                }}
-            >
+            <div className={`${classes}`}>
                 <img
                     src={`/images/students/workplace-progress/${currentStatus.image}`}
                     alt=""

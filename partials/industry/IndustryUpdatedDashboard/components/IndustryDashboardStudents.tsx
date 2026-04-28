@@ -3,6 +3,7 @@ import {
     Card,
     EmptyData,
     LoadingAnimation,
+    StudentJobId,
     Table,
     TableAction,
     TableActionOption,
@@ -66,6 +67,15 @@ export const IndustryDashboardStudents = () => {
     ]
 
     const columns: ColumnDef<any>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }: any) => (
+                <StudentJobId
+                    studentJobId={row?.original?.student?.studentMaskedId}
+                />
+            ),
+        },
         {
             accessorKey: 'user',
             cell: (info) => (
@@ -156,7 +166,6 @@ export const IndustryDashboardStudents = () => {
                         {row.original?.currentStatus ? (
                             <ProgressCell
                                 appliedIndustry={appliedIndustry}
-                                studentId={row.original?.student?.id}
                                 step={steps > 14 ? 14 : steps < 1 ? 1 : steps}
                             />
                         ) : wpStatus.includes(row.original?.currentStatus) ? (

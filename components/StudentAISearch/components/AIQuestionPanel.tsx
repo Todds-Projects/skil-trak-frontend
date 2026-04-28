@@ -2,25 +2,15 @@ import {
     Badge,
     Button,
     Card,
-    GlobalModal,
     ShowErrorNotifications,
     TextArea,
     Typography,
 } from '@components'
-import { CreateStudentNote } from '@partials/common/Notes/forms'
 import { CommonApi } from '@queries'
 import { Student } from '@types'
 import { isBrowser } from '@utils'
-import {
-    FileText,
-    Loader2,
-    MessageCircle,
-    Send,
-    Sparkles,
-    Ticket,
-} from 'lucide-react'
-import { useRouter } from 'next/router'
-import { ReactElement, useEffect, useRef, useState } from 'react'
+import { Loader2, Send, Sparkles } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 interface AIQuestionPanelProps {
     student: Student
@@ -44,20 +34,12 @@ const suggestedQuestions = [
 
 export function AIQuestionPanel({ student }: AIQuestionPanelProps) {
     const [question, setQuestion] = useState('')
-    const [modal, setModal] = useState<ReactElement | null>(null)
     const [messages, setMessages] = useState<Message[]>([])
-    const messagesEndRef = useRef<HTMLDivElement>(null)
-    const chatContainerRef = useRef<HTMLDivElement>(null)
-    const [resetKey, setResetKey] = useState(0)
 
-    const router = useRouter()
+    const [resetKey, setResetKey] = useState(0)
 
     const [aiAssisstant, aiAssisstantResult] =
         CommonApi.AiAssistant.askAiAboutStudent()
-
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-    }
 
     const onHandleScroll = (i: string) => {
         if (isBrowser()) {
@@ -89,7 +71,6 @@ export function AIQuestionPanel({ student }: AIQuestionPanelProps) {
             timestamp: new Date(),
         }
         setMessages((prev) => [...prev, userMessage])
-        // onHandleScroll(userMessage?.id)
         setQuestion('')
 
         // Call AI
@@ -108,10 +89,6 @@ export function AIQuestionPanel({ student }: AIQuestionPanelProps) {
             }
             setMessages((prev) => [...prev, aiMessage])
             setResetKey((prev) => prev + 1) // Force TextArea to remount
-            // onHandleScroll(aiMessage?.id)
-            // setTimeout(() => {
-            //     scrollToBottom()
-            // }, 200)
         }
     }
 
@@ -121,55 +98,12 @@ export function AIQuestionPanel({ student }: AIQuestionPanelProps) {
         }
     }
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault()
-            handleSubmit()
-        }
-    }
-
     const handleSuggestedQuestion = (q: string) => {
         onSubmit(q)
     }
 
-    const onCancel = () => setModal(null)
-
-    const onCreateTicket = () => {
-        router.push(`/portals/rto/tickets/add-ticket?student=${student?.id}`)
-    }
-
-    const onAddNote = () => {
-        setModal(
-            <GlobalModal className="!overflow-hidden">
-                <div className="!h-[88vh] !overflow-auto !custom-scrollbar">
-                    <CreateStudentNote
-                        studentId={student?.id}
-                        receiverId={Number(student?.user?.id)}
-                        onCancel={onCancel}
-                    />
-                </div>
-            </GlobalModal>
-        )
-    }
-
-    const actionButtons = [
-        {
-            id: 'create-ticket',
-            icon: Ticket,
-            label: 'Create Ticket',
-            onClick: onCreateTicket,
-        },
-        {
-            id: 'add-note',
-            icon: FileText,
-            label: 'Add Note',
-            onClick: onAddNote,
-        },
-    ]
-
     return (
         <>
-            {modal}
             <ShowErrorNotifications result={aiAssisstantResult} />
             <Card
                 noPadding
@@ -183,7 +117,7 @@ export function AIQuestionPanel({ student }: AIQuestionPanelProps) {
                         </div>
                         <div>
                             <Typography variant="subtitle" semibold>
-                                Ask AI Bunny This Student
+                                Ask Lumo
                             </Typography>
                             <Typography variant="small" color="text-gray-700">
                                 Get instant insights about placement status,
@@ -197,7 +131,7 @@ export function AIQuestionPanel({ student }: AIQuestionPanelProps) {
                 <div
                     // ref={chatContainerRef}
                     id={'parent-div'}
-                    className="max-h-96 overflow-y-auto p-4 space-y-4 custom-scrollbar"
+                    className="max-h-150 overflow-y-auto p-4 space-y-4 custom-scrollbar"
                 >
                     {messages.length === 0 ? (
                         <div className="space-y-3">
@@ -241,7 +175,7 @@ export function AIQuestionPanel({ student }: AIQuestionPanelProps) {
                                             <div className="flex items-center gap-2 mb-2">
                                                 <Sparkles className="h-4 w-4 text-primaryNew" />
                                                 <span className="text-xs font-semibold text-primaryNew">
-                                                    AI Bunny
+                                                    Lumo
                                                 </span>
                                             </div>
                                         )}
@@ -258,7 +192,7 @@ export function AIQuestionPanel({ student }: AIQuestionPanelProps) {
                                         <div className="flex items-center gap-2">
                                             <Loader2 className="h-4 w-4 animate-spin text-primaryNew" />
                                             <span className="text-sm text-gray-600">
-                                                Bunny AI is thinking...
+                                                Lumo AI is thinking...
                                             </span>
                                         </div>
                                     </div>
@@ -268,30 +202,6 @@ export function AIQuestionPanel({ student }: AIQuestionPanelProps) {
                         </>
                     )}
                 </div>
-
-                {/* Quick Actions (shown when there are messages) */}
-                {messages.length > 0 && (
-                    <div className="px-4 pb-2">
-                        <div className="flex gap-2">
-                            {actionButtons.map((button) => {
-                                const Icon = button.icon
-                                return (
-                                    <Button
-                                        key={button.id}
-                                        variant="secondary"
-                                        className="flex items-center gap-2"
-                                        onClick={button.onClick}
-                                    >
-                                        <Icon className="h-4 w-4" />
-                                        <span className="text-xs">
-                                            {button.label}
-                                        </span>
-                                    </Button>
-                                )
-                            })}
-                        </div>
-                    </div>
-                )}
 
                 {/* Input Area */}
                 <div className="border-t bg-gray-50 p-3">

@@ -1,10 +1,16 @@
-import { AdminApi } from '@queries'
+import {
+    EmptyData,
+    LoadingAnimation,
+    Permissions,
+    TechnicalError,
+} from '@components'
 import { AdminLayout } from '@layouts'
-import { useRouter } from 'next/router'
-import React, { ReactElement } from 'react'
-import { NextPageWithLayout } from '@types'
+import { DynamicPermissionCard } from '@partials'
 import { SubadminProfileDetail } from '@partials/admin/sub-admin'
-import { EmptyData, LoadingAnimation, TechnicalError } from '@components'
+import { AdminApi } from '@queries'
+import { NextPageWithLayout, PermissionType } from '@types'
+import { useRouter } from 'next/router'
+import { ReactElement } from 'react'
 
 const SubadminDetail: NextPageWithLayout = () => {
     const router = useRouter()
@@ -17,12 +23,19 @@ const SubadminDetail: NextPageWithLayout = () => {
     )
 
     return (
-        <div>
+        <div className="p-4">
             {subadminDetail.isError ? <TechnicalError /> : null}
             {subadminDetail.isLoading ? (
                 <LoadingAnimation height="h-[70vh]" />
             ) : subadminDetail?.data ? (
-                <SubadminProfileDetail subadmin={subadminDetail?.data} />
+                <>
+                    <SubadminProfileDetail subadmin={subadminDetail?.data} />
+                    {/* Dynamic Permissions */}
+
+                    <DynamicPermissionCard
+                        userId={subadminDetail?.data?.user?.id}
+                    />
+                </>
             ) : subadminDetail.isSuccess ? (
                 <EmptyData description="No Subadmin Detail were found!" />
             ) : null}

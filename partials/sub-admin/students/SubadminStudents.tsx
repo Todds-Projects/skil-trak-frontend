@@ -19,6 +19,7 @@ import {
     ArchivedStudents,
     BlockedStudents,
     CompletedStudents,
+    FavouriteIndustryStudents,
     FilteredStudents,
     HighPriorityStudentsList,
     MyStudents,
@@ -44,8 +45,6 @@ import { useSubadminProfile } from '@hooks'
 import { checkFilteredDataLength, getCountData, getFilterQuery } from '@utils'
 import { useRouter } from 'next/router'
 
-type Props = {}
-
 const filterKeys = [
     'nowp',
     'name',
@@ -64,6 +63,7 @@ const filterKeys = [
     'nonContactable',
     'coordinator',
     'subadminId',
+    'studentMaskedId',
 ]
 
 export const SubadminStudents = () => {
@@ -208,6 +208,19 @@ export const SubadminStudents = () => {
             },
             href: { pathname: 'students', query: { tab: 'my-students' } },
             element: <MyStudents />,
+            isAssociatedWithRto: true,
+        },
+        {
+            label: 'Favourite Industry Students',
+            badge: {
+                text: studentCount?.favouriteIndustryStudents,
+                loading: count.isLoading,
+            },
+            href: {
+                pathname: 'students',
+                query: { tab: 'favourite-industry-students' },
+            },
+            element: <FavouriteIndustryStudents />,
             isAssociatedWithRto: true,
         },
         {
@@ -425,7 +438,7 @@ export const SubadminStudents = () => {
                         />
                     </div>
 
-                    <div className="flex-shrink-0">{filterAction}</div>
+                    <div className="shrink-0">{filterAction}</div>
                     {/* <div>
                         <a
                             href={`${

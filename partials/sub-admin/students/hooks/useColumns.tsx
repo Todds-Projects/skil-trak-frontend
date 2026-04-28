@@ -1,31 +1,33 @@
-import { ColumnDef } from '@tanstack/react-table'
-import { Student } from '@types'
-import React, { ReactElement, useState } from 'react'
-import { StudentCallLogDetail, SubadminStudentIndustries } from '../components'
 import {
     CaseOfficerAssignedStudent,
     InitialAvatar,
     StudentExpiryDaysLeft,
+    StudentJobId,
     TableAction,
     TableActionOption,
+    Typography,
     UserCreatedAt,
 } from '@components'
+import { EditTimer } from '@components/StudentTimer/EditTimer'
+import { useSubadminProfile } from '@hooks'
 import { SectorCell } from '@partials/admin/student/components'
+import { InterviewModal } from '@partials/sub-admin/workplace/modals'
+import { WorkplaceWorkIndustriesType } from '@redux/queryTypes'
+import { ColumnDef } from '@tanstack/react-table'
+import { Student } from '@types'
+import { getStudentWorkplaceAppliedIndustry, setLink } from '@utils'
+import moment from 'moment'
 import { useRouter } from 'next/router'
+import { ReactElement, useState } from 'react'
+import { FaEdit, FaEye } from 'react-icons/fa'
+import { MdBlock, MdPriorityHigh } from 'react-icons/md'
+import { StudentCallLogDetail, SubadminStudentIndustries } from '../components'
 import {
     AddToNonContactableStudents,
     BlockModal,
     ChangeStudentStatusModal,
     HighPriorityModal,
-    UnAssignStudentModal,
 } from '../modals'
-import { FaEdit, FaEye } from 'react-icons/fa'
-import { MdBlock, MdPriorityHigh } from 'react-icons/md'
-import { getStudentWorkplaceAppliedIndustry, setLink } from '@utils'
-import { EditTimer } from '@components/StudentTimer/EditTimer'
-import { InterviewModal } from '@partials/sub-admin/workplace/modals'
-import { WorkplaceWorkIndustriesType } from 'redux/queryTypes'
-import { useSubadminProfile } from '@hooks'
 
 export const useColumns = () => {
     const router = useRouter()
@@ -110,6 +112,17 @@ export const useColumns = () => {
                 },
                 Icon: FaEye,
             },
+            // {
+            //     text: 'View Old Profile',
+            //     onClick: (student) => {
+            //         router.push(
+            //             `/portals/sub-admin/students/${student?.id}/old-updated-profile`
+            //         )
+
+            //         setLink('subadmin-student', router)
+            //     },
+            //     Icon: FaEye,
+            // },
             {
                 text: 'Edit',
                 onClick: (student) => {
@@ -148,9 +161,16 @@ export const useColumns = () => {
 
     const columns: ColumnDef<Student>[] = [
         {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId studentJobId={row.original?.studentMaskedId} />
+            ),
+        },
+        {
             header: () => 'Name',
             accessorKey: 'user',
-            cell: ({ row }: any) => (
+            cell: ({ row }) => (
                 <StudentCallLogDetail student={row.original} call />
             ),
         },
@@ -190,7 +210,7 @@ export const useColumns = () => {
         {
             accessorKey: 'sectors',
             header: () => <span>Sectors</span>,
-            cell: ({ row }: any) => <SectorCell student={row.original} />,
+            cell: ({ row }) => <SectorCell student={row.original} />,
         },
         {
             accessorKey: 'expiry',
@@ -211,14 +231,40 @@ export const useColumns = () => {
         {
             accessorKey: 'createdAt',
             header: () => <span>Created At</span>,
-            cell: ({ row }: any) => (
+            cell: ({ row }) => (
                 <UserCreatedAt createdAt={row.original?.createdAt} />
             ),
         },
         {
+            accessorKey: 'lastContactedAt',
+            header: () => <span>Last Contacted At</span>,
+            cell: (info) => {
+                return info?.row?.original?.lastContactedAt ? (
+                    <>
+                        <Typography variant={'small'} color={'text-gray-600'}>
+                            <span className="font-semibold whitespace-pre">
+                                {moment(
+                                    info?.row?.original?.lastContactedAt
+                                ).format('Do MMM YYYY')}
+                            </span>
+                        </Typography>
+                        <Typography variant={'small'} color={'text-gray-600'}>
+                            <span className="font-semibold whitespace-pre">
+                                {moment(info?.row?.original?.createdAt).format(
+                                    'hh:mm:ss a'
+                                )}
+                            </span>
+                        </Typography>
+                    </>
+                ) : (
+                    '---'
+                )
+            },
+        },
+        {
             header: () => 'Action',
             accessorKey: 'Action',
-            cell: ({ row }: any) => {
+            cell: ({ row }) => {
                 const tableActionOption = tableActionOptions(row.original)
                 return (
                     <TableAction

@@ -18,6 +18,8 @@ import {
     ArchivedIndustry,
     BlockedIndustry,
     FilteredIndustry,
+    NonPartnerIndustries,
+    PartnerIndustries,
     PendingIndustry,
     RejectedIndustry,
     SnoozedIndustry,
@@ -25,6 +27,7 @@ import {
 import { AdminApi } from '@queries'
 import { checkFilteredDataLength } from '@utils'
 import { useRouter } from 'next/router'
+import { PedingCourseApprovalIndustries } from '@partials/common/industries'
 
 const filterKeys = [
     'abn',
@@ -42,7 +45,9 @@ const filterKeys = [
     'isPartner',
     'isSnoozed',
     'industryId',
+    'favoriteBy',
     'feature',
+    'placementReady',
 ]
 
 const removeFilterKeysToUrl: any = []
@@ -87,6 +92,18 @@ const IndustryList: NextPageWithLayout = () => {
 
     const tabs: TabProps[] = [
         {
+            label: 'Pending Course Approval',
+            href: {
+                pathname: 'industry',
+                query: { tab: "pending-course", page: 1, pageSize: 50 },
+            },
+            badge: {
+                text: data?.pendingCourseApprovals,
+                loading: isLoading,
+            },
+            element: <PedingCourseApprovalIndustries />,
+        },
+        {
             label: 'Pending',
             href: {
                 pathname: 'industry',
@@ -123,6 +140,30 @@ const IndustryList: NextPageWithLayout = () => {
         //     },
         //     element: <EmailVerifiedIndustries />,
         // },
+        {
+            label: 'Partner Industries',
+            href: {
+                pathname: 'industry',
+                query: { tab: 'partner', page: 1, pageSize: 50 },
+            },
+            badge: {
+                text: data?.partnerIndustries,
+                loading: isLoading,
+            },
+            element: <PartnerIndustries />,
+        },
+        {
+            label: 'Non Partner Industries',
+            href: {
+                pathname: 'industry',
+                query: { tab: 'non-partner', page: 1, pageSize: 50 },
+            },
+            badge: {
+                text: data?.nonPartnerIndustries,
+                loading: isLoading,
+            },
+            element: <NonPartnerIndustries />,
+        },
         {
             label: 'Snoozed',
             href: {

@@ -4,46 +4,50 @@ import {
     Card,
     EmptyData,
     LoadingAnimation,
-    StudentExpiryDaysLeft,
+    StudentJobId,
     Table,
-    TableAction,
-    TableActionOption,
     TechnicalError,
-    UserCreatedAt,
 } from '@components'
-import { PageHeading } from '@components/headings'
 import { ColumnDef } from '@tanstack/react-table'
-import { FaCheckCircle, FaEdit, FaEye } from 'react-icons/fa'
+import { FaEdit } from 'react-icons/fa'
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+    HoverCard,
+    HoverCardContent,
+    HoverCardTrigger,
+} from '@components/ui'
 
-import { EditTimer } from '@components/StudentTimer/EditTimer'
-import { ChangeStudentStatusModal } from '@partials/sub-admin/students/modals'
-import { RtoApi } from '@queries'
-import { Student, StudentIssue } from '@types'
-import { useRouter } from 'next/router'
-import { ReactElement, useEffect, useState } from 'react'
-import { MdBlock } from 'react-icons/md'
-import { SectorCell, StudentCellInfo } from './components'
+import { PriorityBadge, ResolveIssuesCompletedModal } from '@partials/rto-v2'
+import { CountCard } from '@partials/rto-v2/cards/CountCard'
+import { RtoApi, RtoV2Api } from '@queries'
+import { StudentIssue } from '@types'
+import { ellipsisText } from '@utils'
 import {
     AlertTriangle,
     Building2,
     Calendar,
     Clock,
+    Download,
     Flag,
     GraduationCap,
     User,
 } from 'lucide-react'
-import { CountCard } from '@partials/rto-v2/cards/CountCard'
-import { PriorityBadge, ResolveIssuesCompletedModal } from '@partials/rto-v2'
-import { FaRegCheckCircle } from 'react-icons/fa'
 import moment from 'moment'
-import { ellipsisText } from '@utils'
+import { ReactElement, useState } from 'react'
+import { FaRegCheckCircle } from 'react-icons/fa'
+import { MdBlock } from 'react-icons/md'
+import { StudentCellInfo } from './components'
+import { DownloadListModal } from './modals'
 
 export const ProblematicStudent = () => {
-    const router = useRouter()
     const [modal, setModal] = useState<ReactElement | null>(null)
 
     const [itemPerPage, setItemPerPage] = useState(50)
     const [page, setPage] = useState(1)
+    const [downloadReport, downloadState] =
+        RtoV2Api.Students.useDownloadReportedStudent()
     const { isLoading, data, isError, refetch } =
         RtoApi.Students.useRtoResolveIssuesStudents({
             search: 'status:open',
@@ -52,66 +56,34 @@ export const ProblematicStudent = () => {
         })
     const count = RtoApi.Students.useRtoResolveIssuesStudentsCount()
     const onModalCancelClicked = () => setModal(null)
-    const onChangeStatus = (student: Student) => {
+    const onClickDownload = () => {
         setModal(
-            <ChangeStudentStatusModal
-                student={student}
-                onCancel={onModalCancelClicked}
+            <DownloadListModal
+                onClose={onModalCancelClicked}
+                downloadReport={downloadReport}
             />
         )
     }
-    const onClickCompleted = (student: any) => {
+    const onClickCompleted = (reportedIssue: any) => {
         setModal(
             <ResolveIssuesCompletedModal
                 onCancel={onModalCancelClicked}
-                student={student}
+                reportedIssue={reportedIssue}
             />
         )
     }
-
-    const onDateClick = (student: Student) => {
-        setModal(
-            <EditTimer
-                studentId={student?.user?.id}
-                date={student?.expiryDate}
-                onCancel={onModalCancelClicked}
-            />
-        )
-    }
-
-    const tableActionOptions: TableActionOption<Student>[] = [
-        {
-            text: 'View',
-            onClick: (student) =>
-                router.push(`/portals/rto/students/${student.id}?tab=overview`),
-            Icon: FaEye,
-        },
-        {
-            text: 'Change Status',
-            onClick: (student) => onChangeStatus(student),
-            Icon: FaEdit,
-        },
-        {
-            text: 'Change Expiry',
-            onClick: (student) => onDateClick(student),
-            Icon: FaEdit,
-        },
-        // {
-        //     text: 'Completed',
-        //     onClick: () => onClickCompleted(),
-        //     Icon: FaCheckCircle,
-        // },
-    ]
 
     const columns: ColumnDef<StudentIssue>[] = [
         {
-            accessorKey: 'student.title',
-            cell: (info) => (
-                <span title={info.row?.original?.title}>
-                    {ellipsisText(info.row?.original?.title, 15)}
-                </span>
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId
+                    studentJobId={
+                        row.original?.student?.studentMaskedId || '---'
+                    }
+                />
             ),
-            header: () => <span>Issue</span>,
         },
         {
             accessorKey: 'student.user.name',
@@ -119,6 +91,7 @@ export const ProblematicStudent = () => {
                 <>
                     {info.row?.original?.student && (
                         <StudentCellInfo
+                            link={`/portals/rto/students-and-placements/all-students/${info?.row?.original?.student?.id}/detail`}
                             student={info.row?.original?.student}
                         />
                     )}
@@ -127,36 +100,125 @@ export const ProblematicStudent = () => {
             header: () => <span>Student</span>,
         },
         {
+            accessorKey: 'student.title',
+            cell: (info) => {
+                const title = info.row?.original?.title || ''
+                const isLarge = title.length > 30
+
+                return (
+                    <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-1.5 text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-100 max-w-[150px]">
+                            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                            <span className="text-xs font-semibold leading-tight truncate">
+                                {isLarge
+                                    ? `${title.substring(0, 30)}...`
+                                    : title}
+                            </span>
+                        </div>
+                        {isLarge && (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <button className="text-[10px] text-[#044866] hover:text-[#0D5468] font-medium underline cursor-pointer text-left w-fit transition-colors">
+                                        View All
+                                    </button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-80">
+                                    <div className="space-y-2">
+                                        <h4 className="font-medium leading-none text-red-600 flex items-center gap-2">
+                                            <AlertTriangle className="w-4 h-4" />
+                                            Issue
+                                        </h4>
+                                        <p className="text-sm text-slate-600 leading-relaxed">
+                                            {title}
+                                        </p>
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
+                        )}
+                    </div>
+                )
+            },
+            header: () => <span>Issue</span>,
+        },
+        {
             accessorKey: 'workplaceRequest',
             header: () => <span>Course & Industry</span>,
-            cell: (info) => (
-                <div className="">
-                    <div className="flex items-center gap-2">
-                        <GraduationCap className="h-3 w-3 text-gray-500" />
-                        <p className="text-xs truncate">
-                            {`${
-                                info.row.original?.workplaceRequest?.courses[0]
-                                    ?.code ?? '————'
-                            } - ${
-                                info.row.original?.workplaceRequest?.courses[0]
-                                    ?.title ?? '————'
-                            }`}
-                        </p>
+            cell: (info) => {
+                const courses =
+                    info.row.original?.workplaceRequest?.courses || []
+                const primaryCourse = courses[0]
+                const courseText = primaryCourse
+                    ? `${primaryCourse.code ?? '————'} - ${primaryCourse.title ?? '————'}`
+                    : '————'
+                const isLarge = courseText.length > 25 || courses.length > 1
+
+                return (
+                    <div className="flex flex-col gap-1">
+                        {isLarge ? (
+                            <HoverCard openDelay={0}>
+                                <HoverCardTrigger asChild>
+                                    <div className="flex items-center gap-2 max-w-[150px] cursor-pointer">
+                                        <GraduationCap className="h-3 w-3 shrink-0 text-gray-500" />
+                                        <span className="text-xs font-semibold leading-tight truncate hover:text-[#0D5468] hover:underline underline-offset-2">
+                                            {courseText}
+                                        </span>
+                                    </div>
+                                </HoverCardTrigger>
+                                <HoverCardContent
+                                    className="w-80 border-none p-0 outline-none bg-transparent shadow-none"
+                                    sideOffset={5}
+                                    align="start"
+                                >
+                                    <div className="space-y-3 bg-white p-4 rounded-lg shadow-xl border border-gray-100">
+                                        <h4 className="font-medium leading-none text-[#044866] flex items-center gap-2 mb-2 border-b pb-2">
+                                            <GraduationCap className="w-4 h-4 text-[#F7A619]" />
+                                            Enrolled Courses
+                                        </h4>
+                                        <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
+                                            {courses.map(
+                                                (course: any, idx: number) => (
+                                                    <div
+                                                        key={idx}
+                                                        className="bg-slate-50 p-2 rounded border border-slate-100"
+                                                    >
+                                                        <p className="text-xs font-medium text-[#044866]">
+                                                            {course.code ||
+                                                                'N/A'}
+                                                        </p>
+                                                        <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                                                            {course.title ||
+                                                                'Unknown Course'}
+                                                        </p>
+                                                    </div>
+                                                )
+                                            )}
+                                        </div>
+                                    </div>
+                                </HoverCardContent>
+                            </HoverCard>
+                        ) : (
+                            <div className="flex items-center gap-2 max-w-[150px]">
+                                <GraduationCap className="h-3 w-3 shrink-0 text-gray-500" />
+                                <span className="text-xs font-semibold leading-tight truncate">
+                                    {courseText}
+                                </span>
+                            </div>
+                        )}
+                        <div className="flex items-center gap-2 mt-1">
+                            <Building2 className="h-3 w-3 shrink-0 text-gray-500" />
+                            <p className="text-[10px] text-[#64748b] truncate max-w-[150px]">
+                                {info.row.original?.workplaceRequest
+                                    ?.workplaceApprovaleRequest?.[0]?.industry
+                                    ?.user?.name ?? '————'}
+                            </p>
+                        </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Building2 className="h-3 w-3 text-gray-500" />
-                        <p className="text-xs text-[#64748b] truncate">
-                            {info.row.original?.workplaceRequest
-                                ?.industries?.[0]?.industry?.user?.name ??
-                                '————'}
-                        </p>
-                    </div>
-                </div>
-            ),
+                )
+            },
         },
         {
             accessorKey: 'requestedBy',
-            header: () => <span>Reported By</span>,
+            header: () => <span>Reported</span>,
             cell: (info) => (
                 <div className="space-y-1">
                     <div className="flex items-center gap-2 text-sm">
@@ -181,30 +243,18 @@ export const ProblematicStudent = () => {
             ),
         },
         {
-            accessorKey: 'createdAt',
-            header: () => <span>Created At</span>,
+            accessorKey: 'action',
+            header: () => <span>Action</span>,
             cell: ({ row }) => (
                 <Button
                     text="resolve"
-                    className="!bg-gradient-to-r from-successNew to-emerald-600"
-                    variant="secondary"
+                    variant="error"
+                    className="bg-red-600"
                     Icon={FaRegCheckCircle}
                     onClick={() => onClickCompleted(row.original)}
                 />
             ),
         },
-        // {
-        //     accessorKey: 'action',
-        //     header: () => <span>Action</span>,
-        //     cell: (info) => (
-        //         <div className="flex gap-x-1 items-center">
-        //             <TableAction
-        //                 options={tableActionOptions}
-        //                 rowItem={info.row.original}
-        //             />
-        //         </div>
-        //     ),
-        // },
     ]
 
     const quickActionsElements = {
@@ -263,16 +313,12 @@ export const ProblematicStudent = () => {
     return (
         <>
             {modal && modal}
-            <div className="flex flex-col gap-y-4 mb-32">
-                {/* <PageHeading
-                    title={'Problematic Students'}
-                    subtitle={'List of Problematic Students'}
-                ></PageHeading> */}
-                <div className="mt-5 grid grid-cols-4 gap-4">
+            <div className="flex flex-col gap-y-2 mb-32">
+                {/* <div className="grid grid-cols-4 gap-3">
                     {stats.map((stat) => (
                         <CountCard stat={stat} />
                     ))}
-                </div>
+                </div> */}
                 <Card noPadding>
                     {isError && <TechnicalError />}
                     {isLoading ? (
@@ -292,13 +338,20 @@ export const ProblematicStudent = () => {
                             }: any) => {
                                 return (
                                     <div>
-                                        <div className="p-6 mb-2 flex justify-between">
+                                        <div className="px-6 mb-2 flex justify-between">
                                             {pageSize(
                                                 itemPerPage,
                                                 setItemPerPage,
                                                 data?.data?.length
                                             )}
                                             <div className="flex gap-x-2">
+                                                <Button
+                                                    text="Download Excel"
+                                                    variant="primaryNew"
+                                                    outline
+                                                    Icon={Download}
+                                                    onClick={onClickDownload}
+                                                />
                                                 {quickActions}
                                                 {pagination(
                                                     data?.pagination,

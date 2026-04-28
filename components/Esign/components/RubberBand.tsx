@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import throttle from 'lodash.throttle'
 
 interface RubberBandProps {
@@ -6,6 +6,7 @@ interface RubberBandProps {
     onResize: Function
     onResized: Function
     checkBox: boolean
+    radio?: boolean
 }
 
 export const RubberBand = ({
@@ -13,8 +14,36 @@ export const RubberBand = ({
     onResize,
     onResized,
     checkBox,
+    radio,
 }: RubberBandProps) => {
+    const isFixed = checkBox || radio
     const { width: w, height: h } = item.size
+
+    // ✅ Store active listeners so we can clean them up
+    const activeListenersRef = useRef<{
+        onMouseMove?: (e: MouseEvent) => void
+        onMouseUp?: () => void
+    }>({})
+
+    // ✅ Cleanup listeners when component unmounts or during navigation
+    useEffect(() => {
+        return () => {
+            // If component unmounts during drag, remove any hanging listeners
+            if (activeListenersRef.current.onMouseMove) {
+                document.removeEventListener(
+                    'mousemove',
+                    activeListenersRef.current.onMouseMove
+                )
+            }
+            if (activeListenersRef.current.onMouseUp) {
+                document.removeEventListener(
+                    'mouseup',
+                    activeListenersRef.current.onMouseUp
+                )
+            }
+            activeListenersRef.current = {}
+        }
+    }, [])
 
     const circleStyle = {
         stroke: 'blue',
@@ -26,6 +55,8 @@ export const RubberBand = ({
     const onMouseDown =
         useCallback((): React.MouseEventHandler<HTMLDivElement> => {
             let start = { x: 0, y: 0 }
+
+            // ✅ Create handlers
             const onMouseMove = (e: MouseEvent) => {
                 const newOffset = {
                     x: e.clientX - start.x,
@@ -54,32 +85,36 @@ export const RubberBand = ({
                     })
                     document.removeEventListener('mousemove', onMouseMove)
                     document.removeEventListener('mouseup', onMouseUp)
-                } catch (err) {
-                    console.error(err)
-                }
+                    // ✅ Clear from ref when drag completes normally
+                    activeListenersRef.current = {}
+                } catch (err) { }
             }
 
             return (e) => {
                 e.stopPropagation()
                 start.x = e.pageX
                 start.y = e.pageY
+
+                // ✅ Store listeners in ref so cleanup can find them
+                activeListenersRef.current = { onMouseMove, onMouseUp }
+
                 document.addEventListener('mousemove', onMouseMove)
                 document.addEventListener('mouseup', onMouseUp)
             }
-        }, [])
+        }, [item, w, h, onResize, onResized])
 
     return (
         <g>
             <rect
-                width={checkBox ? '12' : w}
-                height={checkBox ? '12' : h}
+                width={isFixed ? '13' : w}
+                height={isFixed ? '13' : h}
                 style={{ stroke: 'blue', fillOpacity: '0' }}
             />
             {/* Bottom Right */}
 
             <circle
-                cx={checkBox ? '12' : w}
-                cy={checkBox ? '12' : h}
+                cx={isFixed ? '13' : w}
+                cy={isFixed ? '13' : h}
                 r={circleRadius}
                 style={circleStyle}
                 cursor={'nwse-resize'}

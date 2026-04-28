@@ -3,6 +3,7 @@ import {
     Card,
     EmptyData,
     InitialAvatar,
+    StudentJobId,
     StudentStatusProgressCell,
     Table,
     TableAction,
@@ -12,6 +13,8 @@ import {
 } from '@components'
 import { ReactElement, useEffect, useState } from 'react'
 import { IndustryDetail, StudentCellInfo } from './components'
+import { useAppDispatch } from '@redux/hooks'
+import { setIndustryDetail } from '@redux'
 
 // query
 import { LoadingAnimation } from '@components/LoadingAnimation'
@@ -39,6 +42,7 @@ export const Approved = () => {
     const [page, setPage] = useState(1)
     const [itemPerPage, setItemPerPage] = useState(50)
     const [modal, setModal] = useState<ReactElement | null>(null)
+    const dispatch = useAppDispatch()
 
     const router = useRouter()
 
@@ -55,8 +59,6 @@ export const Approved = () => {
         },
         { refetchOnMountOrArgChange: true }
     )
-    const [workplaceActions, workplaceActionsResult] =
-        useWorkplaceActionsMutation()
 
     const tableActionOptions: TableActionOption<any>[] = [
         {
@@ -82,7 +84,10 @@ export const Approved = () => {
 
     const onModalCancelClicked = () => setModal(null)
 
-    const onApproveClicked = (wpId: number) => {
+    const onApproveClicked = (wpId: number, industryData?: any) => {
+        if (industryData) {
+            dispatch(setIndustryDetail(industryData))
+        }
         setModal(
             <ApproveRequestModal
                 workplaceId={wpId}
@@ -101,6 +106,15 @@ export const Approved = () => {
     }
 
     const columns: ColumnDef<any>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }: any) => (
+                <StudentJobId
+                    studentJobId={row?.original?.student?.studentMaskedId}
+                />
+            ),
+        },
         {
             accessorKey: 'user',
             cell: (info) => (
@@ -206,7 +220,6 @@ export const Approved = () => {
                         {row.original?.currentStatus ? (
                             <ProgressCell
                                 appliedIndustry={appliedIndustry}
-                                studentId={row.original?.student?.id}
                                 step={steps > 14 ? 14 : steps < 1 ? 1 : steps}
                             />
                         ) : wpStatus.includes(row.original?.currentStatus) ? (
@@ -246,7 +259,6 @@ export const Approved = () => {
                 ) : (
                     <ProgressCell
                         appliedIndustry={appliedIndustry}
-                        studentId={row.original?.student?.id}
                         step={steps > 14 ? 14 : steps < 1 ? 1 : steps}
                     />
                 )
@@ -264,14 +276,16 @@ export const Approved = () => {
                 return (
                     <div className="flex gap-x-1 items-center">
                         {[
-                            WorkplaceCurrentStatus.AppointmentBooked,
                             WorkplaceCurrentStatus.AwaitingWorkplaceResponse,
                         ]?.includes(currentStatus) ? (
                             <>
                                 <ActionButton
                                     variant="success"
                                     onClick={() => {
-                                        onApproveClicked(info.row.original?.id)
+                                        onApproveClicked(
+                                            info.row.original?.id,
+                                            appliedIndustry?.industry
+                                        )
                                     }}
                                 >
                                     Accept

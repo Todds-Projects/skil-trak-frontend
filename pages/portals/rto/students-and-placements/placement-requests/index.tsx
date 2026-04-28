@@ -1,4 +1,4 @@
-import { Card, TabNavigation, TabProps } from '@components'
+import { Card, ConfigTabs, TabConfig, withPermission } from '@components'
 import { RtoLayoutV2 } from '@layouts'
 import {
     PlacementRequestStats,
@@ -7,29 +7,27 @@ import {
 } from '@partials'
 import { ActionRequiredHeader, Title } from '@partials/rto-v2/components'
 import { RtoV2Api } from '@queries'
+import { PermissionType } from '@types'
 import { Briefcase } from 'lucide-react'
 import { ReactElement } from 'react'
 
 export const PlacementRequests = () => {
-    const tabs: TabProps[] = [
+    const count = RtoV2Api.PlacementRequests.useStudentPlacementRequestStats()
+
+    const tabs: TabConfig[] = [
         {
+            value: 'student-need-wp',
             label: 'Student Need Workplace',
-            href: {
-                pathname: 'placement-requests',
-                query: { tab: 'student-need-wp' },
-            },
-            element: <StudentsNeedWorkplaceTab />,
+            count: count?.data?.requested || 0,
+            component: StudentsNeedWorkplaceTab,
         },
         {
+            value: 'student-provided-wp',
             label: 'Student Provided Workplace',
-            href: {
-                pathname: 'placement-requests',
-                query: { tab: 'student-provided-wp' },
-            },
-            element: <StudentProvidedWorkplaceTab />,
+            count: count?.data?.provided || 0,
+            component: StudentProvidedWorkplaceTab,
         },
     ]
-    const count = RtoV2Api.PlacementRequests.useStudentPlacementRequestStats()
 
     return (
         <div className="">
@@ -58,21 +56,26 @@ export const PlacementRequests = () => {
                     <Title Icon={Briefcase} title="Placement Requests" />
                 </div>
 
-                <TabNavigation tabs={tabs}>
-                    {({ header, element }: any) => (
-                        <div>
-                            <div>{header}</div>
-                            <div className="p-4">{element}</div>
-                        </div>
-                    )}
-                </TabNavigation>
+                <ConfigTabs tabs={tabs} defaultValue="student-need-wp" />
             </Card>
         </div>
     )
 }
 
 PlacementRequests.getLayout = (page: ReactElement) => {
-    return <RtoLayoutV2>{page}</RtoLayoutV2>
+    return (
+        <RtoLayoutV2
+            titleProps={{
+                Icon: Briefcase,
+                title: 'Student Placement Requests',
+                description: 'Manage student placement requests',
+            }}
+        >
+            {page}
+        </RtoLayoutV2>
+    )
 }
 
-export default PlacementRequests
+export default withPermission(PlacementRequests, {
+    permissions: [PermissionType.PLACEMENT_REQUESTS],
+})

@@ -6,7 +6,6 @@ import {
     LoadingAnimation,
     Popup,
     ShowErrorNotifications,
-    draftToHtmlText,
 } from '@components'
 import { PageHeading } from '@components/headings'
 import { useAlert, useNavbar, useNotification } from '@hooks'
@@ -41,11 +40,11 @@ const CourseEditPage: NextPageWithLayout = () => {
     }, [data, isSuccess])
 
     const onSubmit = async (values: any) => {
-        const requirements = draftToHtmlText(values?.requirements)
+        // const requirements = draftToHtmlText(values?.requirements)
         const body = {
             ...values,
+            // requirements,
             id,
-            requirements,
         }
         await update(body)
     }
@@ -78,10 +77,6 @@ const CourseEditPage: NextPageWithLayout = () => {
                             onSubmit={onSubmit}
                             initialValues={data}
                             result={updateResult}
-                            requirementFile={
-                                requirementFile || data?.requirements
-                            }
-                            setRequirementFile={setRequirementFile}
                         />
                     ) : (
                         <LoadingAnimation />

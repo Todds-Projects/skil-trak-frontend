@@ -1,8 +1,8 @@
+import Image from 'next/image'
+import { ellipsisText } from '@utils'
 import { Typography } from '@components/Typography'
 import { VideoPreview } from '@components/VideoPreview'
 import { useArchiveAssessmentFilesMutation } from '@queries'
-import { ellipsisText } from '@utils'
-import Image from 'next/image'
 import { AiFillDelete } from 'react-icons/ai'
 import { IoMdDocument } from 'react-icons/io'
 import { PulseLoader } from 'react-spinners'
@@ -48,7 +48,9 @@ export const AssessmentFolderFileCard = ({
                 selected ? 'bg-blue-200' : ''
             }`}
         >
-            <AuthorizedUserComponent roles={[UserRoles.SUBADMIN]}>
+            <AuthorizedUserComponent
+                roles={[UserRoles.SUBADMIN, UserRoles.STUDENT]}
+            >
                 {!result?.isSubmitted ? (
                     archiveFileResult.isLoading ? (
                         <div className="bg-red-500 px-1 rounded-md absolute top-1 right-1 z-30">
@@ -113,14 +115,7 @@ export const AssessmentFolderFileCard = ({
                                 />
                             </div>
                         )}
-                        {/* <Typography variant="body" center>
-                        {filename
-                            ? ellipsisText(filename?.split('_')[0], 11)
-                            : ellipsisText(
-                                  pathname?.split('/')?.slice(1)[0],
-                                  7
-                              )}
-                    </Typography> */}
+
                         <div title={fileName}>
                             <Typography variant="small" center>
                                 {filename

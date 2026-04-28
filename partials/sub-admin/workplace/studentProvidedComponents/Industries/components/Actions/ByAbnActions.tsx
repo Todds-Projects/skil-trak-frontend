@@ -23,7 +23,7 @@ import { WorkplaceCurrentStatus, userStatus } from '@utils'
 import {
     IWorkplaceIndustries,
     WorkplaceWorkIndustriesType,
-} from 'redux/queryTypes'
+} from '@redux/queryTypes'
 
 export const ByAbnActions = ({
     appliedIndustry,
@@ -198,7 +198,7 @@ export const ByAbnActions = ({
                         )}
                     {!appliedIndustry?.placementStarted &&
                         appliedIndustry?.awaitingAgreementSigned && (
-                            <div className="flex-shrink-0">
+                            <div className="shrink-0">
                                 <Button
                                     text={'START PLACEMENT'}
                                     variant={'primary'}

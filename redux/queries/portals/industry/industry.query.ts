@@ -60,6 +60,20 @@ export const industryApi = apiSlice.injectEndpoints({
             query: () => 'industries/favorite-by',
             providesTags: ['Industries'],
         }),
+        // industries/onboarding/industry/:id
+        getIndustryOnboarding: build.query<any, any>({
+            query: (id) => `industries/onboarding/industry/${id}`,
+            providesTags: ['Industries'],
+        }),
+        // shared/sector/:id/workplace-types-list
+        getSectorsWorkplaceTypeOnboarding: build.query<any, string[]>({
+            query: (ids) => ({
+                url: 'shared/sector/workplace-types-list',
+                method: 'POST',
+                body: { ids: ids },
+            }),
+            providesTags: ['Industries'],
+        }),
         updateIndustryProfile: build.mutation<any, any>({
             query: ({ id, body }) => ({
                 url: 'industries/profile/update',
@@ -67,7 +81,15 @@ export const industryApi = apiSlice.injectEndpoints({
                 params: { industry: id },
                 body,
             }),
-            invalidatesTags: ['Industries'],
+            invalidatesTags: ['Industries', 'RTOIndustries'],
+        }),
+        updateIndustryData: build.mutation<any, any>({
+            query: ({ id, body }) => ({
+                url: `industries/${id}/update/data`,
+                method: 'PATCH',
+                body,
+            }),
+            invalidatesTags: ['Industries', 'RTOIndustries'],
         }),
         // get industry fav by coordinator
 
@@ -100,6 +122,9 @@ export const {
     useIndustryProfileQuery,
     useGetIndustryFavByCoordinatorQuery,
     useUpdateIndustryProfileMutation,
+    useUpdateIndustryDataMutation,
+    useGetIndustryOnboardingQuery,
+    useGetSectorsWorkplaceTypeOnboardingQuery,
 
     // ------ AVAILABLE SHIFTS ------ //
     useGetShiftsQuery,
@@ -227,7 +252,9 @@ export const {
     useAddSupervisorMutation,
     useEditSupervisorMutation,
     useGetSupervisorBySectorQuery,
+    useLazyGetSupervisorBySectorQuery,
     useRemoveSupervisorMutation,
+    useGetCoursesBySupervisorLevelQuery,
 
     // ----- BRANCHES ----- //
     useGetBranchesQuery,
@@ -248,9 +275,11 @@ export const {
     // ---- INSURANCE ---- //
     useGetIndustryInsuranceDocsQuery,
     useRequiredIndustryInsuranceTypeMutation,
+    useGetIndustryInsuraceByIdQuery,
 
     // ---- GALLERY ---- //
     useIndustryGalleryQuery,
+    useIndustryGalleryCountQuery,
     useAddIndustryGalleryMutation,
     useRemoveIndustryGalleryMutation,
 } = industryApi
@@ -259,7 +288,11 @@ export const IndustryApi = {
     Profile: {
         useIndustryProfileQuery,
         useUpdateIndustryProfileMutation,
+        useUpdateIndustryDataMutation,
         useIndustryFavByCoordinator: useGetIndustryFavByCoordinatorQuery,
+        useIndustryOnboarding: useGetIndustryOnboardingQuery,
+        useSectorsWorkplaceTypeOnboarding:
+            useGetSectorsWorkplaceTypeOnboardingQuery,
     },
     AvailableShifts: {
         useGetShiftsQuery,
@@ -386,7 +419,9 @@ export const IndustryApi = {
         addSupervisor: useAddSupervisorMutation,
         editSupervisor: useEditSupervisorMutation,
         getSupervisorBySector: useGetSupervisorBySectorQuery,
+        useLazyGetSupervisorBySectorQuery: useLazyGetSupervisorBySectorQuery,
         removeSupervisor: useRemoveSupervisorMutation,
+        useCoursesBySupervisorLevel: useGetCoursesBySupervisorLevelQuery,
     },
     Branches: {
         useBranchesList: useGetBranchesQuery,
@@ -407,10 +442,12 @@ export const IndustryApi = {
     Insurance: {
         industryInsuranceDocs: useGetIndustryInsuranceDocsQuery,
         requiredInduranceDoc: useRequiredIndustryInsuranceTypeMutation,
+        useIndustryInsuraceById: useGetIndustryInsuraceByIdQuery,
     },
     Gallery: {
         industryGallery: useIndustryGalleryQuery,
         addIndustryGallery: useAddIndustryGalleryMutation,
+        industryGalleryCount: useIndustryGalleryCountQuery,
         removeIndustryGallery: useRemoveIndustryGalleryMutation,
     },
 }

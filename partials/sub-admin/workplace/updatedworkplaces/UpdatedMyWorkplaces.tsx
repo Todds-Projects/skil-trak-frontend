@@ -5,6 +5,7 @@ import {
     Card,
     EmptyData,
     LoadingAnimation,
+    StudentJobId,
     Table,
     TechnicalError,
     Typography,
@@ -23,6 +24,7 @@ import { ColumnDef } from '@tanstack/react-table'
 import { ellipsisText } from '@utils'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
+import { IWorkplaceIndustries } from '@redux/queryTypes'
 
 export const UpdatedMyWorkplaces = () => {
     const [page, setPage] = useState(1)
@@ -43,12 +45,24 @@ export const UpdatedMyWorkplaces = () => {
         setItemPerPage(Number(router.query.pageSize || 30))
     }, [router])
 
-    const Columns: ColumnDef<any>[] = [
+    const Columns: ColumnDef<IWorkplaceIndustries>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId
+                    studentJobId={row.original?.student?.studentMaskedId}
+                />
+            ),
+        },
         {
             header: () => 'Student',
             accessorKey: 'student',
             cell: (info) => (
-                <StudentWPCellInfo student={info.row.original?.student} />
+                <StudentWPCellInfo
+                    wpId={info.row.original?.id!}
+                    student={info.row.original?.student!}
+                />
             ),
         },
         {
@@ -62,41 +76,11 @@ export const UpdatedMyWorkplaces = () => {
             accessorKey: 'industry',
             header: () => <span>Workplace Name</span>,
             cell: (info) => {
-                const appliedIndustry = info?.row?.original?.industries.find(
-                    (industry: any) => industry?.applied
-                )
-
                 return (
                     <IndustryDetail
-                        industries={info?.row?.original?.industries}
-                        workplaceApprovaleRequest={
-                            info?.row?.original?.workplaceApprovaleRequest
-                        }
+                        workplace={info?.row?.original}
+                        createdAt={info?.row?.original?.createdAt + ''}
                     />
-                )
-                return (
-                    <>
-                        {appliedIndustry ? (
-                            <>
-                                <Typography variant="small" bold>
-                                    {ellipsisText(
-                                        appliedIndustry?.industry?.user?.name,
-                                        20
-                                    )}
-                                </Typography>
-                                <Link
-                                    href={`/portals/sub-admin/users/industries/${appliedIndustry?.industry?.id}?tab=students`}
-                                    className="text-blue-500 text-xs"
-                                >
-                                    View Details
-                                </Link>
-                            </>
-                        ) : (
-                            <Typography variant="small" semibold>
-                                N/A
-                            </Typography>
-                        )}
-                    </>
                 )
             },
         },

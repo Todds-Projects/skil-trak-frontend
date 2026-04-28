@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import { Industry, PaginationValues } from '@types'
 
 export const industriesEndpoints = (
@@ -22,7 +22,7 @@ export const industriesEndpoints = (
                 params,
             }
         },
-        invalidatesTags: ['Industries'],
+        invalidatesTags: ['Industries', 'RTOIndustries'],
     }),
 
     getAllIndustries: builder.query<any, void>({
@@ -100,6 +100,17 @@ export const industriesEndpoints = (
         providesTags: ['IndustryBranchesAddress'],
     }),
 
+    industryBranchesCounts: builder.query<
+        {
+            totalBranches: number
+            totalEnrolledStudents: number
+        },
+        number
+    >({
+        query: (id) => `industries/${id}/branches/data-count`,
+        providesTags: ['IndustryBranchesAddress'],
+    }),
+
     addIndustryBranchesAddress: builder.mutation<any, any>({
         query: (body) => {
             return {
@@ -162,9 +173,10 @@ export const industriesEndpoints = (
             return {
                 url: `industries/workplace-type`,
                 params,
+                keepUnusedDataFor: 0,
             }
         },
-        providesTags: ['Industry'],
+        providesTags: ['Industry', 'IndustryWorkplaceType'],
     }),
 
     addIndustryWpType: builder.mutation<
@@ -178,7 +190,7 @@ export const industriesEndpoints = (
                 params,
             }
         },
-        invalidatesTags: ['Industry'],
+        invalidatesTags: ['Industry', 'IndustryWorkplaceType'],
     }),
 
     removeIndustryWPType: builder.mutation<any, number | undefined>({
@@ -190,7 +202,7 @@ export const industriesEndpoints = (
                 params,
             }
         },
-        invalidatesTags: ['Industry'],
+        invalidatesTags: ['Industry', 'RTOIndustries', 'IndustryWorkplaceType'],
     }),
     // Industry Eligibility Criteria
     getIndustryEligibilityCriteria: builder.query<any, any>({

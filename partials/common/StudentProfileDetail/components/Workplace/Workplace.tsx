@@ -35,7 +35,7 @@ import {
 import { IndustryDetail } from './components/IndustryDetail'
 import { WPStatusForCancelButon } from './data'
 import { useWorkplaceHook } from './hooks'
-import { IWorkplaceIndustries } from 'redux/queryTypes'
+import { IWorkplaceIndustries } from '@redux/queryTypes'
 import { WPProcessMatchingLoader } from './components/IndustryDetail/components/WPProcessMatchingLoader'
 
 export const Workplace = ({
@@ -473,7 +473,7 @@ export const Workplace = ({
 
                 {showPreviousWorkplace ? (
                     getCancelledWP?.data && getCancelledWP?.data?.length > 0 ? (
-                        <div className="flex flex-col gap-y-2 h-[27rem] overflow-auto custom-scrollbar">
+                        <div className="flex flex-col gap-y-2 h-108 overflow-auto custom-scrollbar">
                             {getCancelledWP?.data?.map((cancelledWp: any) => (
                                 <CancelledWorkplaceCard
                                     cancelledWp={cancelledWp}

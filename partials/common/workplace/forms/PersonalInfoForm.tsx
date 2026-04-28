@@ -12,6 +12,7 @@ import {
     questionsDefaultValues,
     requiredQuestionsValidation,
 } from '../functions'
+import { workplaceQuestionsKeys } from '@partials/common/workplace/enum'
 
 type PersonalInfoProps = {
     onSubmit: any
@@ -53,6 +54,16 @@ export const PersonalInfoForm = ({
         }
     }, [personalInfoData, courses?.data])
 
+    useEffect(() => {
+        if (personalInfoData?.questions && personalInfoData?.questions?.length > 0) {
+            formMethods.reset({
+                ...formMethods.getValues(),
+                ...personalInfoData,
+                ...questionsDefaultValues(personalInfoData?.questions),
+            })
+        }
+    }, [personalInfoData?.questions])
+
     const coursesOptions = courses?.data?.map((course: Course) => ({
         label: course.title,
         value: course.id,
@@ -65,18 +76,10 @@ export const PersonalInfoForm = ({
                 label: yup.string().required(),
                 value: yup.string().required(),
             })
-            .nullable(true)
-            .test(
-                (
-                    course: SelectOption,
-                    { createError }: { createError: any }
-                ) => {
-                    if (!course?.value) {
-                        return createError({ message: 'Course is Required' })
-                    }
-                    return true
-                }
-            ),
+            .nullable()
+            .test('course-required', 'Course is Required', (course: any) => {
+                return !!course?.value
+            }),
         ...requiredQuestionsValidation(),
         // preferableLocation: yup
         //     .string()
@@ -87,6 +90,8 @@ export const PersonalInfoForm = ({
         mode: 'all',
         resolver: yupResolver(validationSchema),
         defaultValues: {
+            [workplaceQuestionsKeys.placementPreferences]: 'Default',
+            [workplaceQuestionsKeys.autoTalentPool]: 'yes',
             ...personalInfoData,
             ...questionsDefaultValues(personalInfoData?.questions),
         },

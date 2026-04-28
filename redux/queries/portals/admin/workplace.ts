@@ -1,6 +1,6 @@
 import { CancelationRequestEnum } from '@partials/common/WpCancelationRequest/enum'
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import {
     PaginatedResponse,
     PaginationValues,
@@ -11,7 +11,7 @@ import {
     AdminNeedWorkplaceCount,
     AdminWorkplaceCount,
     IWorkplaceIndustries,
-} from 'redux/queryTypes'
+} from '@redux/queryTypes'
 
 const PREFIX = 'admin'
 export const workplaceEndpoints = (
@@ -133,7 +133,34 @@ export const workplaceEndpoints = (
         }),
         providesTags: ['Workplaces'],
     }),
-
+    wpTerminationRequestsList: builder.query<
+        PaginatedResponse<any>,
+        PaginationWithSearch
+    >({
+        query: (params) => ({
+            url: `${PREFIX}/partially-terminated/workplaces-list`,
+            params,
+        }),
+        providesTags: ['Workplaces'],
+    }),
+    industryRejectedWpList: builder.query<
+        PaginatedResponse<any>,
+        PaginationWithSearch
+    >({
+        query: (params) => ({
+            url: `${PREFIX}/pending/rejection-list`,
+            params,
+        }),
+        providesTags: ['Workplaces'],
+    }),
+    changeStatusIndustryRejectedWpReq: builder.mutation<any, any>({
+        query: ({ id, params }) => ({
+            url: `students/workplace-requests/${id}/update/status`,
+            method: 'PATCH',
+            params,
+        }),
+        invalidatesTags: ['Workplaces'],
+    }),
     wpRejectionList: builder.query<PaginatedResponse<any>, PaginationValues>({
         query: (params) => ({
             url: `students/workplace-requests/list/workplace/rejected`,
@@ -186,7 +213,17 @@ export const workplaceEndpoints = (
             method: 'PATCH',
             body,
         }),
-        invalidatesTags: ['Workplaces'],
+        invalidatesTags: ['Workplaces', 'RTO', 'StudentsWorkplace'],
     }),
-    
+    changeStatusForWPTerminationRequest: builder.mutation<
+        PaginatedResponse<IWorkplaceIndustries>,
+        { id: number; status: CancelationRequestEnum }
+    >({
+        query: ({ id, ...params }) => ({
+            url: `${PREFIX}/workplace-request/${id}/terminate`,
+            method: 'PATCH',
+            params,
+        }),
+        invalidatesTags: ['Workplaces', 'RTO', 'StudentsWorkplace'],
+    }),
 })

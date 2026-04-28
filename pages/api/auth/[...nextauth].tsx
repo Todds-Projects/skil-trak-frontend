@@ -1,5 +1,5 @@
 import axios from 'axios'
-import jwt from 'jwt-decode'
+import { jwtDecode as jwt } from 'jwt-decode'
 import mem from 'mem'
 import NextAuth, { NextAuthOptions } from 'next-auth'
 import { JWT } from 'next-auth/jwt'
@@ -33,7 +33,6 @@ const getUserCredentials = (access_token: string) => {
     try {
         return jwt(access_token) as { exp: number }
     } catch (error) {
-        console.error('Error decoding JWT:', error)
         return null
     }
 }
@@ -72,7 +71,6 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
             refreshToken: refreshedTokens?.refreshToken ?? token.refreshToken,
         }
     } catch (error) {
-        console.error('RefreshAccessTokenError', error)
         return {
             ...token,
             error: 'RefreshAccessTokenError',
@@ -135,7 +133,6 @@ export const authOptions: NextAuthOptions = {
                     }
                     return null
                 } catch (error: any) {
-                    console.error('Login error:', error?.response?.data)
                     throw new Error(JSON.stringify(error?.response?.data))
                 }
             },

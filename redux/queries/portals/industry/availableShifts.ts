@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 
 const PREFIX = 'industries'
 export const availableShiftsEndpoints = (
@@ -9,13 +9,18 @@ export const availableShiftsEndpoints = (
         query: () => `${PREFIX}/working-hours/list`,
         providesTags: ['AvailableShifts'],
     }),
-    addWorkingHours: builder.mutation<any, any>({
-        query: (body) => ({
+    addWorkingHours: builder.mutation<any, { userId?: number; days: any }>({
+        query: ({ userId, ...body }) => ({
             url: `${PREFIX}/working-hours/add`,
             method: 'POST',
             body,
+            params: { userId },
         }),
-        invalidatesTags: ['AvailableShifts'],
+        invalidatesTags: [
+            'AvailableShifts',
+            'SubAdminIndustries',
+            'RTOIndustries',
+        ],
     }),
     addShift: builder.mutation<any, any>({
         query: (body) => ({

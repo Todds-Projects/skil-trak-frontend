@@ -1,7 +1,7 @@
 import { TicketStatus } from '@partials/common/Tickets'
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
-import { PaginatedResponse, PaginationWithSearch } from '@types'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
+import { PaginatedResponse, PaginationWithSearch, TicketTypes } from '@types'
 
 const PREFIX = 'tickets'
 export const ticketEndpoints = (
@@ -35,6 +35,7 @@ export const ticketEndpoints = (
         query: (id) => `${PREFIX}/get/count`,
         providesTags: ['Tickets'],
     }),
+
     getTicketDetail: builder.query<any, number>({
         query: (id) => `${PREFIX}/${id}`,
         providesTags: ['Tickets'],
@@ -90,12 +91,26 @@ export const ticketEndpoints = (
         }),
         invalidatesTags: ['Tickets'],
     }),
-    getStudentTicketsList: builder.query<any, number>({
-        query: (id) => `students/tickets/list/${id}`,
-        providesTags: ['SubAdminStudents'],
+    getStudentTicketsList: builder.query<
+        PaginatedResponse<TicketTypes>,
+        { id: number; search: string }
+    >({
+        query: ({ id, ...params }) => ({
+            url: `students/tickets/list/${id}`,
+            params,
+        }),
+        providesTags: ['SubAdminStudents', 'Tickets'],
     }),
     getTicketsListByUser: builder.query<any, number>({
         query: (id) => `tickets/list/by-user/${id}`,
         providesTags: ['SubAdminStudents'],
+    }),
+    // support-task/:id/open-ticket - update status
+    updateTicketStatus: builder.mutation<any, number>({
+        query: (id) => ({
+            url: `support-task/${id}/open-ticket`,
+            method: 'PATCH',
+        }),
+        invalidatesTags: ['Tickets', 'SubAdminStudents', 'Team'],
     }),
 })

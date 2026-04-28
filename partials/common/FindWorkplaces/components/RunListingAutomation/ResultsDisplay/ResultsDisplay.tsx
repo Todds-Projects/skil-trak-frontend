@@ -71,16 +71,22 @@ export const ResultsDisplay: React.FC<ResultsDisplayProps> = ({
     const handleSubmit = () => {
         setModal(
             <ConfirmationModal
-                onCancel={() => {
+                onCancel={(isFromModal?: boolean) => {
                     onCancel()
-                    onClose && onClose()
+                    if (isFromModal) {
+                        onClose && onClose()
+                    }
                 }}
                 selectedSector={Number(selectedSector)}
                 listingResults={filteredCompanies(
                     Object.values(listingResults)?.flat()
                 )
-                    ?.filter((l: any) => !l?.duplicated)
-                    ?.map((l: any) => l?.placeId)}
+                    // ?.filter((l: any) => !l?.duplicated)
+                    ?.map((l: any) => ({
+                        id: l?.placeId,
+                        name: l?.name,
+                        duplicated: l?.duplicated,
+                    }))}
             />
         )
     }
@@ -261,10 +267,9 @@ export const ResultsDisplay: React.FC<ResultsDisplayProps> = ({
                                         <div className="ml-auto">
                                             <Badge
                                                 variant="secondary"
-                                                text={`${
-                                                    filteredCompanies(companies)
-                                                        ?.length
-                                                } companies`}
+                                                text={`${filteredCompanies(companies)
+                                                    ?.length
+                                                    } companies`}
                                             />
                                         </div>
                                     </div>

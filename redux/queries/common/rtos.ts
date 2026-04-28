@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 
 export const rtosEndpoints = (
     builder: EndpointBuilder<BaseQueryFn, string, string>
@@ -36,11 +36,32 @@ export const rtosEndpoints = (
         }),
         invalidatesTags: ['RTO', 'RTOCourses', 'Profile', 'RTOS'],
     }),
-    removeRtoWpType: builder.mutation<any, number>({
-        query: (id) => ({
-            url: `rtos/course/workplace-type/${id}/remove`,
+    removeRtoWpType: builder.mutation<
+        any,
+        { courseId: number; wpTypeId: number }
+    >({
+        query: ({ courseId, wpTypeId }) => ({
+            url: `rtos/course/${courseId}/workplace-type/${wpTypeId}/remove`,
             method: 'DELETE',
         }),
         invalidatesTags: ['RTO', 'RTOCourses', 'Profile', 'RTOS'],
+    }),
+    // student/:id/workplace-type/update
+    updateStudentWorkplaceType: builder.mutation<
+        any,
+        { studentId: number; params: any }
+    >({
+        query: ({ studentId, params }) => ({
+            url: `shared/student/${studentId}/workplace-type/update`,
+            method: 'PATCH',
+            params,
+        }),
+        invalidatesTags: [
+            'Notes',
+            'SubAdminStudents',
+            'AllCommunications',
+            'AssessmentEvidence',
+            'SubAdminWorkplace',
+        ],
     }),
 })

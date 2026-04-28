@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react'
 import {
     LoadingAnimation,
     NoData,
+    StudentJobId,
     Table,
     TechnicalError,
     Typography,
     UserCreatedAt,
+    WorldwideStudentDataRestriction,
 } from '@components'
 
 // query
@@ -39,19 +41,42 @@ export const Within3Weeks = () => {
 
     const Columns: ColumnDef<any>[] = [
         {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId
+                    studentJobId={row.original?.student?.studentMaskedId}
+                />
+            ),
+        },
+        {
             header: () => 'Student',
             accessorKey: 'student',
             cell: (info) => (
                 <div>
                     <Typography variant="muted" color="text-gray-700">
-                        {info?.row?.original?.student?.studentId ?? 'N/A'}
+                        {ellipsisText(
+                            info?.row?.original?.student?.studentId,
+                            8
+                        ) ?? 'N/A'}
                     </Typography>
-                    <Typography variant="small" semibold>
-                        {info?.row?.original?.student?.user?.name ?? 'N/A'}
-                    </Typography>
-                    <Typography variant="small" color="text-gray-500">
-                        {info?.row?.original?.student?.addressLine1 ?? 'N/A'}
-                    </Typography>
+                    <WorldwideStudentDataRestriction
+                        anotherUserId={
+                            info?.row?.original?.student?.rto?.user?.id
+                        }
+                        fallbackOptions={{
+                            height: '20px',
+                            width: '100px',
+                        }}
+                    >
+                        <Typography variant="small" semibold>
+                            {info?.row?.original?.student?.user?.name ?? 'N/A'}
+                        </Typography>
+                        <Typography variant="small" color="text-gray-500">
+                            {info?.row?.original?.student?.addressLine1 ??
+                                'N/A'}
+                        </Typography>
+                    </WorldwideStudentDataRestriction>
                     <Link
                         href={`/portals/admin/student/${info?.row?.original?.student?.id}/detail`}
                         className="text-blue-500 text-xs"

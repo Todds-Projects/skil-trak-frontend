@@ -132,7 +132,18 @@ export const {
     useRejectMOUByRTOMutation,
 
     // --- STUDENTS --- //
+    useGetActiveStudentsListQuery,
+    useGetPendingStudentsListQuery,
+    useGetInProgressStudentsListQuery,
+    useGetSkiltrakFlaggedStudentsListQuery,
+    useGetNoWorkplaceStudentsListQuery,
+    useGetPlacementStartedStudentsListQuery,
+    useGetScheduleCompletedStudentsListQuery,
+    useGetExpiredStudentsListQuery,
+    useGetBlockedStudentsListQuery,
+    useGetQualificationIssuedStudentsListQuery,
     useGetRtoStudentsQuery,
+    useGetNonContactableStudentsListQuery,
     useGetRtoResolveIssuesStudentsQuery,
     useRtoResolveIssueMutation,
     useGetRtoResolveIssuesStudentsCountQuery,
@@ -193,6 +204,19 @@ export const RtoApi = {
         useRtoSelfPayment: useGetRtoSelfPaymentQuery,
     },
     Students: {
+        useActiveStudentsList: useGetActiveStudentsListQuery,
+        usePendingStudentsList: useGetPendingStudentsListQuery,
+        useInProgressStudentsList: useGetInProgressStudentsListQuery,
+        useSkiltrakFlaggedStudentsList: useGetSkiltrakFlaggedStudentsListQuery,
+        useNoWorkplaceStudentsList: useGetNoWorkplaceStudentsListQuery,
+        usePlacementStartedStudentsList:
+            useGetPlacementStartedStudentsListQuery,
+        useScheduleCompletedStudentsList:
+            useGetScheduleCompletedStudentsListQuery,
+        useExpiredStudentsList: useGetExpiredStudentsListQuery,
+        useBlockedStudentsList: useGetBlockedStudentsListQuery,
+        useQualificationIssuedStudentsList:
+            useGetQualificationIssuedStudentsListQuery,
         useCount: useStudentsCountQuery,
         useRtoResolveIssuesStudents: useGetRtoResolveIssuesStudentsQuery,
         useRtoResolveIssuesStudentsCount:
@@ -200,6 +224,8 @@ export const RtoApi = {
         useRtoResolveIssue: useRtoResolveIssueMutation,
         useImportStudents: useStudentsImportMutation,
         useRtoStudentsList: useGetRtoStudentsListQuery,
+        useGetNonContactableStudentsListQuery:
+            useGetNonContactableStudentsListQuery,
         useAddStudent: useAddStudentMutation,
         useRtoCompletedStudents: useRtoCompletedStudentsQuery,
         useCompareCode: useCompareVerificationCodeMutation,

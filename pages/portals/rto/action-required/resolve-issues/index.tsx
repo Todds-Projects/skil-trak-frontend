@@ -1,13 +1,12 @@
 import {
-    LoadingAnimation,
+    ConfigTabs,
     Select,
-    TabNavigation,
-    TabProps,
-    TechnicalError,
+    TabConfig,
     TextInput,
+    withPermission,
 } from '@components'
 import { RtoLayoutV2 } from '@layouts'
-import { ResolvedIssuesHistoryTab } from '@partials'
+import { FilteredIssues, ResolvedIssuesHistoryTab } from '@partials'
 import { ActionRequiredHeader } from '@partials/rto-v2/components'
 import { ProblematicStudent } from '@partials/rto/student'
 import { RtoApi } from '@queries'
@@ -15,6 +14,7 @@ import { Flag, Search } from 'lucide-react'
 import { useRouter } from 'next/router'
 import { ReactElement, useEffect, useMemo, useState } from 'react'
 import debounce from 'lodash/debounce'
+import { PermissionType } from '@types'
 
 const PRIORITY_OPTIONS = [
     { label: 'All Priorities', value: 'all' },
@@ -45,8 +45,6 @@ const checkFilteredDataLength = (filter: any) => {
 }
 
 export const ResolveIssues = () => {
-
-
     const [selectedPriority, setSelectedPriority] = useState('all')
     const [selectedCategory, setSelectedCategory] = useState('all')
     const [searchQuery, setSearchQuery] = useState('')
@@ -107,19 +105,18 @@ export const ResolveIssues = () => {
         setItemPerPage(Number(router.query.pageSize || 50))
     }, [router])
 
-    const tabs: TabProps[] = [
+    const tabs: TabConfig[] = [
         {
+            value: 'open-issues',
             label: 'Open Issues',
-            href: { pathname: 'resolve-issues', query: { tab: 'open-issues' } },
-            element: <ProblematicStudent />,
+            count: count?.data?.openIssues,
+            component: ProblematicStudent,
         },
         {
+            value: 'resolved-history',
             label: 'Resolved History',
-            href: {
-                pathname: 'resolve-issues',
-                query: { tab: 'resolved-history' },
-            },
-            element: <ResolvedIssuesHistoryTab />,
+            count: count?.data?.totalResolved,
+            component: ResolvedIssuesHistoryTab,
         },
     ]
 
@@ -131,9 +128,9 @@ export const ResolveIssues = () => {
                 icon={Flag}
                 title="Resolve Issues"
                 description="Address placement issues requiring coordinator attention"
-                urgentCount={count?.data?.criticalPriority || 0}
-                urgentLabel="Critical Issue(s)"
-                pendingCount={count?.data?.highPriority || 0}
+                // urgentCount={count?.data?.criticalPriority || 0}
+                // urgentLabel="Critical Issue(s)"
+                // pendingCount={count?.data?.highPriority || 0}
                 pendingLabel="High Priority"
                 warningMessage="<strong>Urgent:</strong> These issues are blocking student placements and require immediate coordinator intervention. Delays in resolution may impact student progress and compliance timelines."
                 gradientFrom="from-red-400/10"
@@ -204,31 +201,43 @@ export const ResolveIssues = () => {
                 </div>
             </div>
 
-            {filteredDataLength && filteredIssues.isError && <TechnicalError />}
-            {filteredDataLength ? (
-                filteredIssues.isLoading ? (
-                    <LoadingAnimation />
+            <div className="mt-5">
+                {filteredDataLength ? (
+                    <FilteredIssues
+                        data={filteredIssues.data}
+                        isLoading={
+                            filteredIssues.isLoading ||
+                            filteredIssues?.isFetching
+                        }
+                        isError={filteredIssues.isError}
+                        isSuccess={filteredIssues.isSuccess}
+                        itemPerPage={itemPerPage}
+                        setItemPerPage={setItemPerPage}
+                        page={page}
+                        setPage={setPage}
+                    />
                 ) : (
-                    filteredIssues.isSuccess && <>Here should be the table</>
-                )
-            ) : null}
-
-            {!filteredDataLength && (
-                <TabNavigation tabs={tabs}>
-                    {({ header, element }: any) => (
-                        <div>
-                            <div>{header}</div>
-                            <div className="p-4">{element}</div>
-                        </div>
-                    )}
-                </TabNavigation>
-            )}
+                    <ConfigTabs tabs={tabs} defaultValue="open-issues" />
+                )}
+            </div>
         </div>
     )
 }
 
 ResolveIssues.getLayout = (page: ReactElement) => {
-    return <RtoLayoutV2>{page}</RtoLayoutV2>
+    return (
+        <RtoLayoutV2
+            titleProps={{
+                Icon: Flag,
+                title: 'Resolve Issues',
+                description: 'Address placement issues',
+            }}
+        >
+            {page}
+        </RtoLayoutV2>
+    )
 }
 
-export default ResolveIssues
+export default withPermission(ResolveIssues, {
+    permissions: [PermissionType.RESOLVE_ISSUES],
+})

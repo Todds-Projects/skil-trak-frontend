@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 
 const PREFIX = 'supervisors'
 export const supervisorsEndpoints = (
@@ -42,5 +42,14 @@ export const supervisorsEndpoints = (
             method: 'DELETE',
         }),
         invalidatesTags: ['Industries'],
+    }),
+
+    // sectors/:id/courses-by-level
+    getCoursesBySupervisorLevel: builder.query<any, any>({
+        query: ({ id, params }) => ({
+            url: `sectors/${id}/courses-by-level`,
+            params,
+        }),
+        providesTags: ['Industries'],
     }),
 })

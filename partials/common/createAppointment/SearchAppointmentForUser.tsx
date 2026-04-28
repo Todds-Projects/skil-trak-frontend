@@ -1,4 +1,10 @@
-import { Button, Card, LoadingAnimation, Typography } from '@components'
+import {
+    Button,
+    Card,
+    LoadingAnimation,
+    Typography,
+    useWorldwideStudentDataRestriction,
+} from '@components'
 import { RequiredStar } from '@components/inputs/components'
 import { useSearchUserByIdQuery } from '@queries'
 import { useRouter } from 'next/router'
@@ -36,6 +42,14 @@ export const SearchAppointmentForUser = ({
         },
         { skip: !user }
     )
+
+    const { hasPermission } = useWorldwideStudentDataRestriction({
+        userId: userData?.data?.student?.rto?.user?.id,
+    })
+
+    const restrictData =
+        !hasPermission && userData?.data?.role === UserRoles.STUDENT
+
     const industry =
         userData?.data?.student?.workplace &&
         userData?.data?.student?.workplace[0]?.industries &&
@@ -70,6 +84,7 @@ export const SearchAppointmentForUser = ({
             }
         }
     }, [userData])
+
     return (
         <div>
             {selectedPerson?.selectedAppointmentFor &&
@@ -85,7 +100,10 @@ export const SearchAppointmentForUser = ({
                             <>
                                 <div className="flex gap-x-1">
                                     <Typography>
-                                        Appointment For {userData?.data?.name}{' '}
+                                        Appointment For{' '}
+                                        {restrictData
+                                            ? 'Student'
+                                            : userData?.data?.name}{' '}
                                         <span className="text-sm">
                                             (
                                             {

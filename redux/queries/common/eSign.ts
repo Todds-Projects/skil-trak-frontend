@@ -1,9 +1,16 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import { PaginationValues, PaginationWithSearch, UserStatus } from '@types'
 import { EsignDocumentStatus } from '@utils'
 
 const PREFIX = 'esign'
+
+interface RtoEsignCounts {
+    pendingDocuments: number
+    signedDocuments: number
+    readyToSign?: number
+}
+
 export const eSignEndpoints = (
     builder: EndpointBuilder<BaseQueryFn, string, string>
 ) => ({
@@ -22,6 +29,10 @@ export const eSignEndpoints = (
 
     getEsignDocumentsCount: builder.query<any, void>({
         query: () => `${PREFIX}/documents/count`,
+        providesTags: ['E-Sign'],
+    }),
+    getRtoEsignDocumentsCount: builder.query<RtoEsignCounts, void>({
+        query: () => `${PREFIX}/rto/documents/count`,
         providesTags: ['E-Sign'],
     }),
 
@@ -92,8 +103,21 @@ export const eSignEndpoints = (
         providesTags: ['E-Sign'],
     }),
 
-    getIndustryAllEsignList: builder.query<any, number>({
-        query: (id) => `${PREFIX}/industry/${id}/docs`,
+    getIndustryAllEsignList: builder.query<
+        any,
+        { id: number; sectorId?: number }
+    >({
+        query: ({ id, ...params }) => ({
+            url: `${PREFIX}/industry/${id}/docs`,
+            params,
+        }),
+        providesTags: ['E-Sign'],
+    }),
+    getIndustryESignDocuments: builder.query<any, { userId: number }>({
+        query: ({ userId }) => ({
+            url: `industries/facility-checklist/pending/list`,
+            params: { userId },
+        }),
         providesTags: ['E-Sign'],
     }),
 
@@ -159,14 +183,13 @@ export const eSignEndpoints = (
     previewAsSignerTemplate: builder.query<
         any,
         {
-            folder: number
-            industry?: number
-            student?: number
-            coordinator?: number
+            templateId: number
+            users: string
+            userId: number
         }
     >({
-        query: ({ folder, ...params }) => ({
-            url: `${PREFIX}/template/get-updated/${folder}`,
+        query: ({ templateId, ...params }) => ({
+            url: `${PREFIX}/template/get-updated/${templateId}`,
             params,
         }),
         providesTags: ['E-Sign'],
@@ -211,6 +234,20 @@ export const eSignEndpoints = (
         query: ({ industryUserId, templateId }) => ({
             url: `${PREFIX}/industry/${industryUserId}/check-list-template/${templateId}/document/initiate`,
             method: 'POST',
+        }),
+        invalidatesTags: ['E-Sign'],
+    }),
+    bulkInitiateIndustryESign: builder.mutation<
+        any,
+        {
+            industryUserId: number
+            templateIds: number[]
+        }
+    >({
+        query: ({ industryUserId, templateIds }) => ({
+            url: `${PREFIX}/industry/${industryUserId}/check-list/documents/initiate`,
+            method: 'POST',
+            body: { templateIds },
         }),
         invalidatesTags: ['E-Sign'],
     }),
@@ -272,6 +309,20 @@ export const eSignEndpoints = (
         }),
         providesTags: ['E-Sign'],
     }),
+    listByStatusForRto: builder.query<any, any>({
+        query: (params) => ({
+            url: `${PREFIX}/documents/list-by-status-for-rto`,
+            params,
+        }),
+        providesTags: ['E-Sign'],
+    }),
+    usersReadyToSignDocumentsList: builder.query<any, PaginationValues>({
+        query: (params) => ({
+            url: `${PREFIX}/documents/ready-to-sign/retrieve-for-user`,
+            params,
+        }),
+        providesTags: ['E-Sign'],
+    }),
 
     getUserTemplateDocumentForSign: builder.query<
         any,
@@ -281,6 +332,7 @@ export const eSignEndpoints = (
             url: `${PREFIX}/documents/${id}/retrieve-svgs`,
             params,
         }),
+        keepUnusedDataFor: 300,
         providesTags: ['E-Sign'],
     }),
 
@@ -375,7 +427,7 @@ export const eSignEndpoints = (
             url: `${PREFIX}/signature-tab/get-for-document/${docId}`,
             params,
         }),
-        providesTags: ['E-Sign'],
+        providesTags: ['E-Sign', 'E-Signssss'],
     }),
 
     addSignForUser: builder.mutation<
@@ -462,6 +514,23 @@ export const eSignEndpoints = (
         query: (signerId) => ({
             url: `${PREFIX}/signer/${signerId}/reminder-email/toggle`,
             method: 'PATCH',
+        }),
+        invalidatesTags: ['E-Sign'],
+    }),
+
+    getEsignDocumentDetail: builder.query<any, number>({
+        query: (id) => `${PREFIX}/document/${id}/details`,
+        providesTags: ['E-Sign'],
+    }),
+
+    sendBackForRevision: builder.mutation<
+        any,
+        { document: number; userIds: number[]; reason: string }
+    >({
+        query: ({ document, ...body }) => ({
+            url: `${PREFIX}/document/${document}/re-sign/request/from-rto`,
+            method: 'PATCH',
+            body,
         }),
         invalidatesTags: ['E-Sign'],
     }),

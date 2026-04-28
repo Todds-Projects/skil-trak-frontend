@@ -1,19 +1,23 @@
+import { Card, Permissions } from '@components'
+import { UserRoles } from '@constants'
 import { Notes, ProfileAppointments, UpdatedCourseList } from '@partials/common'
 import { MailsCommunication } from '@partials/common/StudentProfileDetail/components'
-import { Rto, SubAdmin } from '@types'
+import { SubAdminApi } from '@queries'
+import { PermissionType, Rto, SubAdmin } from '@types'
+import { getSectors, getUserCredentials } from '@utils'
 import {
+    InsuranceDocumentsData,
+    RtoAssessmentTools,
+    RtoNotifications,
+    RtoProfileStatistics,
+    RtoProfileTopbar,
     RtoReports,
     RtoSectors,
-    RtoProfileTopbar,
-    RtoNotifications,
-    RtoAssessmentTools,
-    RtoProfileStatistics,
-    InsuranceDocumentsData,
 } from './components'
-import { getSectors, getUserCredentials } from '@utils'
-import { UserRoles } from '@constants'
-import { SubAdminApi } from '@queries'
-import { Card } from '@components'
+import {
+    DynamicPermissionCard,
+    DynamicPermissionsTab,
+} from '@partials/admin/permissions'
 
 export const RtoProfileDetail = ({ rto }: { rto: Rto }) => {
     const role = getUserCredentials()?.role
@@ -34,7 +38,7 @@ export const RtoProfileDetail = ({ rto }: { rto: Rto }) => {
             />
 
             {/* Sector */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-3 mt-5 h-[506px]">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-3 mt-5 h-506px">
                 {role === UserRoles.ADMIN ? (
                     <Card fullHeight>
                         <UpdatedCourseList
@@ -51,12 +55,12 @@ export const RtoProfileDetail = ({ rto }: { rto: Rto }) => {
                 </div>
             </div>
 
-            <div className="mt-5 h-[420px]">
+            <div className="mt-5 h-420px">
                 <InsuranceDocumentsData userId={rto?.user?.id} />
             </div>
 
             {/* Appointments */}
-            <div className="mt-5 h-[570px]">
+            <div className="mt-5 h-570px">
                 <ProfileAppointments
                     link={
                         role === UserRoles.ADMIN
@@ -68,14 +72,14 @@ export const RtoProfileDetail = ({ rto }: { rto: Rto }) => {
                                   },
                               }
                             : role === UserRoles.SUBADMIN
-                            ? {
-                                  pathname:
-                                      '/portals/sub-admin/tasks/appointments/create-appointment',
-                                  query: {
-                                      rto: rto?.user?.id,
-                                  },
-                              }
-                            : null
+                              ? {
+                                    pathname:
+                                        '/portals/sub-admin/tasks/appointments/create-appointment',
+                                    query: {
+                                        rto: rto?.user?.id,
+                                    },
+                                }
+                              : null
                     }
                     userId={rto?.user?.id}
                     fullWidth
@@ -83,7 +87,7 @@ export const RtoProfileDetail = ({ rto }: { rto: Rto }) => {
             </div>
 
             {/* Assessment Tools */}
-            <div className="mt-5 h-[405px]">
+            <div className="mt-5 h-405px">
                 <RtoAssessmentTools
                     rtoUser={rto?.user}
                     courses={rto?.courses}
@@ -91,7 +95,7 @@ export const RtoProfileDetail = ({ rto }: { rto: Rto }) => {
             </div>
 
             {/* Reports */}
-            <div className="mt-5 h-[405px]">
+            <div className="mt-5 h-405px">
                 <RtoReports
                     user={rto?.user}
                     subadmin={subadmin?.data as SubAdmin}
@@ -105,9 +109,14 @@ export const RtoProfileDetail = ({ rto }: { rto: Rto }) => {
             </div>
 
             {/* Notifications */}
-            <div className="mt-5 h-[500px]">
+            <div className="mt-5 h-135">
                 <RtoNotifications rtoUser={rto?.user} />
             </div>
+
+            {/* <Permissions permission={[PermissionType.UPDATE_RTO_PERMISSION]}> */}
+            {/* Dynamic Permissions */}
+            <DynamicPermissionCard userId={rto?.user?.id} />
+            {/* </Permissions> */}
         </div>
     )
 }

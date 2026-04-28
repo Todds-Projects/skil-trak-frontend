@@ -1,13 +1,23 @@
 import { InitialAvatar } from '@components/InitialAvatar'
+import { StudentJobId } from '@components/StudentJobId'
 import { Typography } from '@components/Typography'
+import {
+    useWorldwideStudentDataRestriction,
+    WorldwideStudentDataRestriction,
+} from '@components/WorldwideStudentDataRestriction'
 import { UserRoles } from '@constants'
 import { useMaskText } from '@hooks'
+import { useAppSelector } from '@redux'
 import { User } from '@types'
-import { maskText } from '@utils'
+import { ellipsisText, maskText } from '@utils'
 import { State } from 'country-state-city'
 import { FaEnvelope, FaMapMarkerAlt, FaPhone } from 'react-icons/fa'
 
 export const UserCellInfo = ({ user }: { user: User }) => {
+    const { hasPermission } = useWorldwideStudentDataRestriction({
+        userId: user?.student?.rto?.user?.id,
+    })
+
     const profile: any = user
         ? user[
               user?.role === 'subadmin'
@@ -31,57 +41,81 @@ export const UserCellInfo = ({ user }: { user: User }) => {
     return (
         <div className="flex items-center relative">
             <div className="flex items-center gap-x-2">
-                <div>
-                    {user?.name && (
-                        <InitialAvatar
-                            name={user?.name}
-                            imageUrl={user?.avatar}
-                        />
-                    )}
-                </div>
+                {!hasPermission && user?.role === UserRoles.STUDENT ? (
+                    ''
+                ) : (
+                    <div>
+                        {user?.name && (
+                            <InitialAvatar
+                                name={user?.name}
+                                imageUrl={user?.avatar}
+                            />
+                        )}
+                    </div>
+                )}
 
                 <div>
                     <div className="flex items-center gap-x-2">
                         <Typography variant={'muted'} color={'text-gray-700'}>
-                            {profile?.studentId}
+                            {ellipsisText(profile?.studentId, 8)}
                         </Typography>
                     </div>
                     <Typography variant={'subtitle'} color={'text-gray-800'}>
-                        {user?.name} ({user?.role}){' '}
+                        {!hasPermission && user?.role === UserRoles.STUDENT ? (
+                            <StudentJobId
+                                studentJobId={user?.student?.studentMaskedId}
+                            />
+                        ) : (
+                            `${user?.name} (${user?.role})`
+                        )}
                     </Typography>
-                    <div className="flex items-center gap-x-2 text-sm">
-                        <FaEnvelope className="text-gray-400" />
-                        <Typography variant={'label'} color={'text-gray-500'}>
-                            {useMaskText({
-                                key: user?.email,
-                            })}
-                        </Typography>
-                    </div>
-                    <div className="flex items-center gap-x-2 text-sm">
-                        <FaPhone className="text-gray-400" />
-                        <Typography variant={'label'} color={'text-gray-500'}>
-                            {useMaskText({
-                                key:
-                                    userProfile?.phone ||
-                                    userProfile?.phoneNumber,
-                            })}
-                        </Typography>
-                    </div>
-                    <div className="flex items-center gap-x-2 text-sm">
-                        <FaMapMarkerAlt className="text-gray-400" />
-                        <Typography variant={'label'} color={'text-gray-500'}>
-                            {userProfile?.isAddressUpdated
-                                ? userProfile?.addressLine1
-                                : `${profile?.addressLine1
-                                      ?.replace(/Australia/i, '')
-                                      ?.replace(
-                                          new RegExp(
-                                              stateCodes?.join('|'),
-                                              'g'
-                                          ),
-                                          ''
-                                      )} ${
-                                      profile?.suburb
+
+                    {!hasPermission && user?.role === UserRoles.STUDENT ? (
+                        ''
+                    ) : (
+                        <div className="flex items-center gap-x-2 text-sm">
+                            <FaEnvelope className="text-gray-400" />
+                            <Typography
+                                variant={'label'}
+                                color={'text-gray-500'}
+                            >
+                                {useMaskText({
+                                    key: user?.email,
+                                })}
+                            </Typography>
+                        </div>
+                    )}
+
+                    {!hasPermission && user?.role === UserRoles.STUDENT ? (
+                        ''
+                    ) : (
+                        <div className="flex items-center gap-x-2 text-sm">
+                            <FaPhone className="text-gray-400" />
+                            <Typography
+                                variant={'label'}
+                                color={'text-gray-500'}
+                            >
+                                {useMaskText({
+                                    key:
+                                        userProfile?.phone ||
+                                        userProfile?.phoneNumber,
+                                })}
+                            </Typography>
+                        </div>
+                    )}
+
+                    {!hasPermission && user?.role === UserRoles.STUDENT ? (
+                        ''
+                    ) : (
+                        <div className="flex items-center gap-x-2 text-sm">
+                            <FaMapMarkerAlt className="text-gray-400" />
+                            <Typography
+                                variant={'label'}
+                                color={'text-gray-500'}
+                            >
+                                {userProfile?.isAddressUpdated
+                                    ? userProfile?.addressLine1
+                                    : `${profile?.addressLine1
                                           ?.replace(/Australia/i, '')
                                           ?.replace(
                                               new RegExp(
@@ -89,10 +123,20 @@ export const UserCellInfo = ({ user }: { user: User }) => {
                                                   'g'
                                               ),
                                               ''
-                                          ) || ''
-                                  } ${profile?.state || ''}, Australia`}
-                        </Typography>
-                    </div>
+                                          )} ${
+                                          profile?.suburb
+                                              ?.replace(/Australia/i, '')
+                                              ?.replace(
+                                                  new RegExp(
+                                                      stateCodes?.join('|'),
+                                                      'g'
+                                                  ),
+                                                  ''
+                                              ) || ''
+                                      } ${profile?.state || ''}, Australia`}
+                            </Typography>
+                        </div>
+                    )}
                     {user?.role === UserRoles.INDUSTRY ? (
                         <div className="mt-3">
                             <Typography variant={'xs'}>

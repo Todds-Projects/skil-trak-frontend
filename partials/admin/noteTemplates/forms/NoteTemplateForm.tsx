@@ -1,19 +1,18 @@
 import {
     Button,
     Card,
-    htmlToDraftText,
-    InputContentEditor,
-    inputEditorErrorMessage,
+    InputRichTextEditor,
+    inputRichTextEditorErrorMessage,
     Select,
     TextInput,
-    Typography,
+    Typography
 } from '@components'
 import { yupResolver } from '@hookform/resolvers/yup'
+import { NotesTemplateTrigger, OptionType } from '@types'
+import { useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import { NotesTemplateType } from '../enum'
-import { useEffect, useState } from 'react'
-import { OptionType } from '@types'
 type Props = {
     onSubmit: (values: any) => void
     edit?: boolean
@@ -31,27 +30,27 @@ export const NoteTemplateForm = ({
 
     const validationSchema = yup.object().shape({
         type: yup.string().required('Type is required'),
+        trigger: yup.string().required('Trigger is required'),
         subject: yup.string().required('Subject is required'),
         successContent: yup
-            .mixed()
-            .test('Message', 'Must Provide Success Message', (value) =>
-                inputEditorErrorMessage(value)
-            ),
+            .string()
+            .ensure()
+            .test('Message', 'Must Provide Success Message', inputRichTextEditorErrorMessage),
         failureContent: yup
-            .mixed()
-            .test('Message', 'Must Provide Failure Message', (value) =>
-                inputEditorErrorMessage(value)
-            ),
+            .string()
+            .ensure()
+            .test('Message', 'Must Provide Failure Message', inputRichTextEditorErrorMessage),
     })
 
-    const formMethods = useForm({
+    const formMethods = useForm<any>({
         mode: 'all',
-        resolver: yupResolver(validationSchema),
+        resolver: yupResolver(validationSchema as any),
         defaultValues: {
             subject: initialValues?.subject,
             type: initialValues?.type,
-            successContent: htmlToDraftText(initialValues?.successContent),
-            failureContent: htmlToDraftText(initialValues?.failureContent),
+            trigger: initialValues?.trigger,
+            successContent: initialValues?.successContent,
+            failureContent: initialValues?.failureContent,
         },
     })
 
@@ -63,6 +62,18 @@ export const NoteTemplateForm = ({
 
     const typeOptions = Object.entries(NotesTemplateType).map(
         ([label, value]) => ({ label, value })
+    )
+
+    const triggerOptions = Object.entries(NotesTemplateTrigger).map(
+        ([label, value]) => ({
+            label: label
+                .replace(/_/g, ' ')
+                .toLowerCase()
+                .split(' ')
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' '),
+            value,
+        })
     )
 
     return (
@@ -77,30 +88,42 @@ export const NoteTemplateForm = ({
                         className="flex flex-col"
                         onSubmit={formMethods.handleSubmit(onSubmit)}
                     >
-                        <Select
-                            name="type"
-                            options={typeOptions}
-                            label={'Select Type'}
-                            placeholder="Select Type"
-                            onlyValue
-                            value={typeOptions?.find(
-                                (type: OptionType) =>
-                                    type?.value === selectedType
-                            )}
-                            onChange={(e: string) => {
-                                setSelectedType(e)
-                            }}
-                        />
+                        <div className='relative z-30'>
+                            <Select
+                                name="type"
+                                options={typeOptions}
+                                label={'Select Type'}
+                                placeholder="Select Type"
+                                onlyValue
+                                value={typeOptions?.find(
+                                    (type: OptionType) =>
+                                        type?.value === selectedType
+                                )}
+                                onChange={(e: string) => {
+                                    setSelectedType(e)
+                                }}
+                            // menuPlacement='top'
+                            />
+                        </div>
+                        <div className='relative z-20'>
+                            <Select
+                                name="trigger"
+                                options={triggerOptions}
+                                label={'Select Trigger'}
+                                placeholder="Select Trigger"
+                                onlyValue
+                            />
+                        </div>
                         <TextInput
                             label={'Subject'}
                             name={'subject'}
                             placeholder="Subject"
                         />
-                        <InputContentEditor
+                        <InputRichTextEditor
                             name="successContent"
                             label="Successfull"
                         />
-                        <InputContentEditor
+                        <InputRichTextEditor
                             name="failureContent"
                             label="Unsuccessfull"
                         />

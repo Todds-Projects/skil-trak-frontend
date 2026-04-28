@@ -1,15 +1,23 @@
-import { Modal, ShowErrorNotifications, TextArea } from '@components'
+import {
+    Modal,
+    Select,
+    ShowErrorNotifications,
+    TextArea,
+    Typography,
+} from '@components'
 import { useNotification } from '@hooks'
 import { SubAdminApi } from '@queries'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { WPApprovalStatus } from '../enum'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { FormProvider, useForm } from 'react-hook-form'
 import { FcCancel } from 'react-icons/fc'
 import * as Yup from 'yup'
+import { WorkplaceProgressModal } from '@partials/rto-v2/student-detail/modals'
 
 interface onSubmitType {
-    note: string
+    reason: string | null
+    note?: string
 }
 
 export const WorkplaceRejectedModal = ({
@@ -23,69 +31,115 @@ export const WorkplaceRejectedModal = ({
         SubAdminApi.Workplace.changeWpReqStatus()
 
     const { notification } = useNotification()
+    const [showProgress, setShowProgress] = useState(false)
+    const [apiError, setApiError] = useState<any>(null)
 
     const validationSchema = Yup.object({
-        note: Yup.string().required(
-            'Please provide the comment for canceling the workplace request'
-        ),
+        reason: Yup.string()
+            .nullable()
+            .required('Please select a reason for rejection'),
+        note: Yup.string().when('reason', {
+            is: 'other',
+            then: (schema) =>
+                schema.required('Please specify the rejection reason'),
+            otherwise: (schema) => schema.notRequired(),
+        }),
     })
+
+    const reasonOptions = [
+        { label: 'Location is too far from my residence', value: 'too-far' },
+        { label: 'Found my own workplace', value: 'find-own-workplace' },
+        { label: 'Other', value: 'other' },
+    ]
 
     const methods = useForm<onSubmitType>({
         resolver: yupResolver(validationSchema),
         mode: 'all',
+        defaultValues: { reason: null, note: '' },
     })
 
-    const onSubmit = async (values: any) => {
-        const res: any = await changeStatus({
-            id: wpApprovalId,
-            comment: values?.note,
-            status: WPApprovalStatus.Rejected,
-        })
+    const selectedReason = methods.watch('reason')
 
-        if (res?.data) {
+    const onSubmit = async (values: onSubmitType) => {
+        try {
+            setApiError(null)
+            setShowProgress(true)
+            await changeStatus({
+                id: wpApprovalId,
+                body: {
+                    comment: values.reason,
+                    ...(values.reason === 'other' && {
+                        note: values.note,
+                    }),
+                },
+                status: WPApprovalStatus.Rejected,
+            }).unwrap()
+        } catch (error) {
+            setApiError(error)
+        }
+    }
+
+    const handleProgressComplete = () => {
+        setShowProgress(false)
+        if (changeStatusResult.isSuccess) {
             notification.success({
                 title: 'Status Changed',
-                description: 'Status Changed Successfully',
+                description: 'Rejected successfully',
             })
             onCancel(true)
+        } else if (apiError) {
+            notification.error({
+                title: 'Operation Failed',
+                description:
+                    apiError?.data?.message ||
+                    apiError?.message ||
+                    'Something went wrong',
+            })
+            onCancel(false)
         }
     }
 
     return (
         <>
             <div>
-                <ShowErrorNotifications result={changeStatusResult} />
+                {/* <ShowErrorNotifications result={changeStatusResult} /> */}
+
                 <Modal
-                    title={'Comment'}
+                    title={'Reason for Rejection'}
                     subtitle={''}
                     onConfirmClick={methods.handleSubmit(onSubmit)}
                     onCancelClick={onCancel}
-                    loading={changeStatusResult.isLoading}
+                    loading={false}
                     titleIcon={FcCancel}
-
-                    // disabled={
-                    //     !password.password ||
-                    //     !password.confirmPassword ||
-                    //     password.password !== password.confirmPassword
-                    // }
                 >
                     <FormProvider {...methods}>
                         <form className="w-full">
-                            <TextArea
-                                label={
-                                    <span className={'text-xs'}>
-                                        Please provide the comment for canceling
-                                        the request
-                                    </span>
-                                }
-                                required
-                                name={'note'}
-                                placeholder={'reason...'}
-                                rows={5}
+                            <Typography variant="small">
+                                Please provide a reason for rejection the
+                                selected workplace.
+                            </Typography>
+                            <Select
+                                name="reason"
+                                options={reasonOptions}
+                                placeholder="-- Select a reason --"
+                                onlyValue
                             />
+                            {selectedReason === 'other' && (
+                                <TextArea
+                                    label="Specify your reason"
+                                    required
+                                    name="note"
+                                    placeholder="Enter reason..."
+                                    rows={5}
+                                />
+                            )}
                         </form>
                     </FormProvider>
                 </Modal>
+                <WorkplaceProgressModal
+                    open={showProgress}
+                    onComplete={handleProgressComplete}
+                />
             </div>
         </>
     )

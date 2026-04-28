@@ -1,6 +1,4 @@
 import { Typography } from '@components'
-import Image from 'next/image'
-import React from 'react'
 import { GrStatusWarning } from 'react-icons/gr'
 
 export const RestrictSendMessageForm = () => {

@@ -12,7 +12,7 @@
         "moduleResolution": "node",
         "resolveJsonModule": true,
         "isolatedModules": true,
-        "jsx": "preserve",
+        "jsx": "react-jsx",
         "incremental": true,
         "baseUrl": ".",
         "paths": {
@@ -37,6 +37,8 @@
             "@utils": ["./utils"],
             "@queries": ["./redux/queries"],
             "@queries/*": ["./redux/queries/*"],
+            "@redux": ["./redux"],
+            "@redux/*": ["./redux/*"],
             "@constants": ["./constants"],
             "@constants/*": ["./constants/*"],
             "@hoc": ["./hoc"],
@@ -57,7 +59,8 @@
         "pages/portals/admin/rto/[id]/student-list.tss",
         "pages/portals/admin/e-sign/[id]",
         "./jest-setup.ts",
-        "pages/portals/management/teams/members/[memberId]"
+        "pages/portals/management/teams/members/[memberId]",
+        "pages/portals/sub-admin/tasks/industry-listing/future-industry-onboarding"
     ],
     "exclude": ["node_modules"]
 }

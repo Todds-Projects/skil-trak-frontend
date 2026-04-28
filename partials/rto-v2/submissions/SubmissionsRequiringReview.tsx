@@ -1,24 +1,21 @@
 import {
+    Button,
     Card,
     EmptyData,
     InitialAvatar,
     LoadingAnimation,
+    StudentJobId,
     Table,
     TechnicalError,
     Typography,
     UserCreatedAt,
-    ActionModal,
-    ShowErrorNotifications,
-    Button,
 } from '@components'
-import { RTOCellInfo } from '@partials/sub-admin/rto/components'
 import { RtoApi } from '@queries'
 import { ColumnDef } from '@tanstack/react-table'
+import { CheckCircle2 } from 'lucide-react'
 import { useRouter } from 'next/router'
-import { ReactElement, useEffect, useMemo, useState } from 'react'
-import { Result } from '@constants/course-result'
+import { ReactElement, useEffect, useState } from 'react'
 import { CompleteSubmissionModal } from './modals'
-import { Check, CheckCircle2 } from 'lucide-react'
 export const SubmissionsRequiringReview = () => {
     const router = useRouter()
 
@@ -38,16 +35,23 @@ export const SubmissionsRequiringReview = () => {
             }
         )
 
-    const [changeStatus, changeStatusResult] =
-        RtoApi.Submissions.changeSubmissionStatus()
-    const [selectedRow, setSelectedRow] = useState<any>(null)
-
     useEffect(() => {
         setPage(Number(router.query.page || 1))
         setItemPerPage(Number(router.query.pageSize || 50))
     }, [router])
 
     const columns: ColumnDef<any>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId
+                    studentJobId={
+                        row.original?.student?.studentMaskedId || '---'
+                    }
+                />
+            ),
+        },
         {
             header: () => 'Name',
             accessorKey: 'user',
@@ -132,7 +136,6 @@ export const SubmissionsRequiringReview = () => {
         <>
             {modal}
             <Card noPadding>
-                <ShowErrorNotifications result={changeStatusResult} />
                 {isError && <TechnicalError />}
                 {isLoading ? (
                     <LoadingAnimation height="h-[60vh]" />

@@ -11,26 +11,21 @@ import {
     ActionButton,
     Button,
     Card,
-    InputContentEditor,
+    InputRichTextEditor,
     Select,
     SelectOption,
     ShowErrorNotifications,
     TextInput,
     Typography,
-    draftToHtmlText,
-    htmlToDraftText,
 } from '@components'
 import { FileUpload } from '@hoc'
 
 import { useNotification, useRewritePhrase } from '@hooks'
 
-// import { useMessage } from "@hooks"
-
 // functions
 import { Attachment } from '@partials/common'
 import { CommonApi } from '@queries'
 import { AuthUtils } from '@utils'
-import { EditorState } from 'draft-js'
 import ClickAwayListener from 'react-click-away-listener'
 import { RiShining2Fill } from 'react-icons/ri'
 
@@ -38,9 +33,9 @@ interface onSubmitType {
     to?: string
     cc?: string
     subject: string
-    message: EditorState
-    template: any
-    attachments: FileList | null
+    message?: string
+    template?: any
+    attachments?: FileList | null
 }
 
 export const MailForm = ({
@@ -92,8 +87,7 @@ export const MailForm = ({
             if (getEmailDraft?.data?.content) {
                 methods.setValue(
                     'message',
-                    htmlToDraftText(getEmailDraft?.data?.content) as EditorState
-                )
+                    getEmailDraft?.data?.content)
             }
 
             if (getEmailDraft?.data?.title) {
@@ -134,9 +128,9 @@ export const MailForm = ({
 
     const templateOptions = getTemplates?.data?.length
         ? getTemplates?.data?.map((template: any) => ({
-              label: template?.subject,
-              value: template?.id,
-          }))
+            label: template?.subject,
+            value: template?.id,
+        }))
         : []
 
     const onFixGrammerClick = async () => {
@@ -146,7 +140,7 @@ export const MailForm = ({
             setMailContent(data?.correctedText)
             methods.setValue(
                 'message',
-                htmlToDraftText(data?.correctedText) as EditorState
+                data?.correctedText
             )
         }
     }
@@ -175,12 +169,12 @@ export const MailForm = ({
         // const parent = replyMessage?.id
         const formData = new FormData()
 
-        const message = draftToHtmlText(values.message)
+        const message = values?.message
         const ccEmails = values.cc
             ? values.cc
-                  .split(',')
-                  .map((email) => email.trim())
-                  .filter((email) => email.length > 0)
+                .split(',')
+                .map((email) => email.trim())
+                .filter((email) => email.length > 0)
             : []
 
         const { attachments, ...rest } = values
@@ -224,7 +218,7 @@ export const MailForm = ({
         methods.setValue('subject', template?.subject)
         methods.setValue(
             'message',
-            htmlToDraftText(template?.content) as EditorState
+            template?.content
         )
         if (template?.file) {
             setTemplateAttachment(template.file)
@@ -234,13 +228,6 @@ export const MailForm = ({
             setAttachmentFiles([])
         }
     }
-
-    const templates = [
-        {
-            label: 'Template',
-            value: 'template',
-        },
-    ]
 
     return (
         <>
@@ -297,31 +284,31 @@ export const MailForm = ({
                                         validationIcons
                                     />
                                 ) : // <TagsInput
-                                //     label="CC (optional)"
-                                //     name="cc"
-                                //     placeholder="Add email address..."
-                                //     hint="Add multiple emails separated by comma or press Enter"
-                                //     validationIcons
-                                //     onBlur={(emails) => {
-                                //         // Convert the email tags to a comma-separated string
-                                //         const emailString = emails.join(',')
-                                //         methods.setValue('cc', emailString)
+                                    //     label="CC (optional)"
+                                    //     name="cc"
+                                    //     placeholder="Add email address..."
+                                    //     hint="Add multiple emails separated by comma or press Enter"
+                                    //     validationIcons
+                                    //     onBlur={(emails) => {
+                                    //         // Convert the email tags to a comma-separated string
+                                    //         const emailString = emails.join(',')
+                                    //         methods.setValue('cc', emailString)
 
-                                //         // If you want to automatically save to draft when user leaves the field
-                                //         // if (
-                                //         //     emailString &&
-                                //         //     !ref.current?.contains(
-                                //         //         document.activeElement
-                                //         //     )
-                                //         // ) {
-                                //         //     emailDraft({
-                                //         //         receiver: receiverId,
-                                //         //         cc: emailString,
-                                //         //     })
-                                //         // }
-                                //     }}
-                                // />
-                                null}
+                                    //         // If you want to automatically save to draft when user leaves the field
+                                    //         // if (
+                                    //         //     emailString &&
+                                    //         //     !ref.current?.contains(
+                                    //         //         document.activeElement
+                                    //         //     )
+                                    //         // ) {
+                                    //         //     emailDraft({
+                                    //         //         receiver: receiverId,
+                                    //         //         cc: emailString,
+                                    //         //     })
+                                    //         // }
+                                    //     }}
+                                    // />
+                                    null}
                                 <TextInput
                                     label={'Subject'}
                                     name={'subject'}
@@ -370,11 +357,10 @@ export const MailForm = ({
                                     }}
                                 >
                                     <div className="mb-3">
-                                        <InputContentEditor
+                                        <InputRichTextEditor
                                             name={'message'}
                                             onChange={(e: any) => {
-                                                const mail = draftToHtmlText(e)
-                                                setMailContent(mail)
+                                                setMailContent(e)
                                             }}
                                         />
                                     </div>
@@ -406,14 +392,14 @@ export const MailForm = ({
                                     placeholder="Select Email Template"
                                     onChange={findTamplates}
                                     menuPlacement="top"
-                                    // loading={courseLoading}
-                                    // value={templateValue}
-                                    // onChange={(e: any) => {
-                                    //     setTemplate(e?.label)
-                                    //     setTemplateId(e?.value)
-                                    //     findTemplate(e?.value)
-                                    //     setTemplateValue(e)
-                                    // }}
+                                // loading={courseLoading}
+                                // value={templateValue}
+                                // onChange={(e: any) => {
+                                //     setTemplate(e?.label)
+                                //     setTemplateId(e?.value)
+                                //     findTemplate(e?.value)
+                                //     setTemplateValue(e)
+                                // }}
                                 />
 
                                 <div className="flex justify-between items-center gap-x-4 mt-2">

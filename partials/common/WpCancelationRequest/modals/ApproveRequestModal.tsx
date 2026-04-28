@@ -30,6 +30,7 @@ export const ApproveRequestModal = ({
             }
         })
     }
+
     return (
         <>
             <ShowErrorNotifications result={changeStatusResult} />

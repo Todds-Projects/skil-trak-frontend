@@ -1,5 +1,7 @@
 import { Card, Select, Typography } from '@components'
+import { UserRoles } from '@constants'
 import { ReportOptionsEnum } from '@types'
+import { getUserCredentials } from '@utils'
 import { useRouter } from 'next/router'
 import React from 'react'
 import { SubAdminReports } from 'types/sub-admin-reports.type'
@@ -10,7 +12,8 @@ type Props = {
 }
 
 export const ReportType = ({ reportType, onReportChange }: Props) => {
-    const router = useRouter()
+    const role = getUserCredentials()?.role
+
     const reportOptions = [
         {
             label: 'Assigned Students',
@@ -63,6 +66,7 @@ export const ReportType = ({ reportType, onReportChange }: Props) => {
                 }}
                 onlyValue
                 showError={false}
+                disabled={role !== UserRoles.ADMIN}
             />
         </div>
     )

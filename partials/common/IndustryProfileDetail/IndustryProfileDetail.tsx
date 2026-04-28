@@ -128,7 +128,7 @@ export const IndustryProfileDetail = ({
                         autoDismiss={false}
                     />
                 )}
-
+                {/* <InterviewAvailability data={industry} /> */}
                 <div className="flex gap-x-4 h-[490px] mt-5 items-stretch">
                     <div
                         className={`h-full ${
@@ -165,14 +165,14 @@ export const IndustryProfileDetail = ({
                                           },
                                       }
                                     : role === UserRoles.SUBADMIN
-                                    ? {
-                                          pathname:
-                                              '/portals/sub-admin/tasks/appointments/create-appointment',
-                                          query: {
-                                              industry: industry?.user?.id,
-                                          },
-                                      }
-                                    : null
+                                      ? {
+                                            pathname:
+                                                '/portals/sub-admin/tasks/appointments/create-appointment',
+                                            query: {
+                                                industry: industry?.user?.id,
+                                            },
+                                        }
+                                      : null
                             }
                             userId={industry?.user?.id}
                         />
@@ -207,7 +207,7 @@ export const IndustryProfileDetail = ({
                     <IndustryHistory industry={industry} />
                     <StudentSchedule />
                     <div className="h-[640px] px-2  grid grid-cols-2 gap-x-3">
-                        <div className={`!h-[99%] col-span-2`}>
+                        <div className={`h-[99%]! col-span-2`}>
                             <MailsCommunication user={industry} />
                         </div>
                     </div>

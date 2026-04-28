@@ -1,7 +1,8 @@
 import { WorkplaceRequestWarningEnum } from '@partials/common/StudentProfileDetail/components'
 import { WPApprovalStatus } from '@partials/student/workplace/components/WorkplaceApproval/enum'
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { providesTagsOnSuccess } from '@redux/utils'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import {
     PaginatedResponse,
     PaginationValues,
@@ -211,6 +212,17 @@ export const workplaceEndpoints = (
         }),
         invalidatesTags: ['SubAdminWorkplace'],
     }),
+    terminateRequestWorkplace: builder.mutation<
+        any,
+        { id: number; comment: string }
+    >({
+        query: ({ id, ...body }) => ({
+            url: `${PREFIX}workplace-request/${id}/terminate-partially`,
+            body,
+            method: 'PATCH',
+        }),
+        invalidatesTags: ['SubAdminWorkplace'],
+    }),
 
     updateWorkplaceStatus: builder.mutation<
         any,
@@ -228,12 +240,39 @@ export const workplaceEndpoints = (
         { id: number; status: string; comment?: string }
     >({
         query: ({ id, comment, ...params }) => ({
+            // url: `students/workplace-requests/${id}/response/add`,
+            url: `students/workplace-requests/${id}/update/status`,
+            params,
+            body: { comment },
+            method: 'POST',
+        }),
+        invalidatesTags: providesTagsOnSuccess([
+            'SubAdminWorkplace',
+            'SubAdminStudents',
+            'IndustryWorkplace',
+            'RTOIndustries',
+            'WaitingForStudents',
+            'StudentsWorkplace',
+        ]),
+    }),
+
+    updateWorkplaceIndustryStatusFromEmail: builder.mutation<
+        any,
+        { id: number; status: string; comment?: string }
+    >({
+        query: ({ id, comment, ...params }) => ({
             url: `students/workplace-requests/${id}/response/add`,
             params,
             body: { comment },
             method: 'POST',
         }),
-        invalidatesTags: ['SubAdminWorkplace', 'SubAdminStudents'],
+        invalidatesTags: providesTagsOnSuccess([
+            'SubAdminWorkplace',
+            'SubAdminStudents',
+            'IndustryWorkplace',
+            'RTOIndustries',
+            'WaitingForStudents',
+        ]),
     }),
 
     updateWpAppliedIndustry: builder.mutation<any, number>({
@@ -420,13 +459,13 @@ export const workplaceEndpoints = (
 
     changeWorkplaceApprovalReqStatus: builder.mutation<
         any,
-        { id: number; comment?: string; status: WPApprovalStatus }
+        { id: number; body?: any; status: WPApprovalStatus }
     >({
-        query: ({ id, comment, ...params }) => ({
+        query: ({ id, body, ...params }) => ({
             url: `${PREFIX}industry/approve/${id}`,
             method: 'PATCH',
             params,
-            body: { comment },
+            body,
         }),
         invalidatesTags: ['Workplace'],
     }),

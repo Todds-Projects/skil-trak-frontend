@@ -62,6 +62,13 @@ export const AdminWorkplaceFilters = ({
               }))
             : []
 
+    const noWorkplaceOption = [
+        {
+            label: 'No Workplace',
+            value: 'Na',
+        },
+    ]
+
     return (
         <>
             <SetQueryFilters<AdminWorkplaceFiltersType> filter={filter} />
@@ -94,6 +101,20 @@ export const AdminWorkplaceFilters = ({
                     value={filter?.email}
                     onChange={(e: any) => {
                         onFilterChange({ ...filter, email: e.target.value })
+                    }}
+                    showError={false}
+                />
+
+                <TextInput
+                    name="studentMaskedId"
+                    label={'Job Id'}
+                    placeholder={'Search by Job Id ...'}
+                    value={filter?.studentMaskedId}
+                    onChange={(e: any) => {
+                        onFilterChange({
+                            ...filter,
+                            studentMaskedId: e.target.value,
+                        })
                     }}
                     showError={false}
                 />
@@ -221,6 +242,20 @@ export const AdminWorkplaceFilters = ({
                     showError={false}
                     loading={departments.isLoading}
                     disabled={departments.isLoading}
+                />
+
+                <Select
+                    label={'Student with no workplace'}
+                    name={'nowp'}
+                    options={noWorkplaceOption}
+                    placeholder={'Student with no workplace...'}
+                    value={noWorkplaceOption?.find(
+                        (noWp: SelectOption) => noWp.value === filter?.nowp
+                    )}
+                    onChange={(e: any) => {
+                        onFilterChange({ ...filter, nowp: e?.value })
+                    }}
+                    showError={false}
                 />
             </div>
         </>

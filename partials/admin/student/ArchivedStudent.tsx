@@ -1,9 +1,11 @@
 import {
     ActionButton,
+    Button, // Added for potential usage if needed, but primarily added Phone and modals
     Card,
     CaseOfficerAssignedStudent,
     EmptyData,
     LoadingAnimation,
+    StudentJobId,
     Table,
     TableAction,
     TableActionOption,
@@ -23,10 +25,20 @@ import { Student, UserStatus } from '@types'
 import moment from 'moment'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
+import { CgUnblock } from 'react-icons/cg'
+import { MdBlock } from 'react-icons/md'
 import { RiLockPasswordFill } from 'react-icons/ri'
 import { RtoCellInfo } from '../rto/components'
 import { SectorCell, StudentCellInfo, StudentIndustries } from './components'
-import { ChangeStatusModal, DeleteModal } from './modals'
+import { Phone } from 'lucide-react'
+import {
+    AdminStudentModalType,
+    AcceptModal,
+    BlockModal,
+    ChangeStatusModal,
+    DeleteModal,
+    getAdminStudentsModal,
+} from './modals'
 
 export const ArchivedStudent = () => {
     const router = useRouter()
@@ -58,9 +70,28 @@ export const ArchivedStudent = () => {
         setModal(null)
     }
 
+    const handleOpenModal = (type: AdminStudentModalType, student: any) => {
+        setModal(getAdminStudentsModal(type, student, onModalCancelClicked))
+    }
+
     const onDeleteClicked = (item: Student) => {
         setModal(
             <DeleteModal item={item} onCancel={() => onModalCancelClicked()} />
+        )
+    }
+
+    const onBlockClicked = (student: Student) => {
+        setModal(
+            <BlockModal
+                item={student}
+                onCancel={() => onModalCancelClicked()}
+            />
+        )
+    }
+
+    const onAcceptClicked = (item: Student) => {
+        setModal(
+            <AcceptModal item={item} onCancel={() => onModalCancelClicked()} />
         )
     }
 
@@ -97,12 +128,26 @@ export const ArchivedStudent = () => {
             },
             Icon: FaEye,
         },
+        // {
+        //     text: 'View Old Profile',
+        //     onClick: (student) => {
+        //         router.push(`/portals/admin/student/${student?.id}/old-profile`)
+        //     },
+        //     Icon: FaEye,
+        // },
         {
             text: 'Edit',
             onClick: (row: any) => {
                 router.push(`/portals/admin/student/edit-student/${row?.id}`)
             },
             Icon: FaEdit,
+        },
+        {
+            text: 'AI Voice Call',
+            onClick: (student: Student) => {
+                handleOpenModal(AdminStudentModalType.AI_CALL, student)
+            },
+            Icon: () => <Phone className="w-3 h-3" />,
         },
         {
             text: 'View Password',
@@ -122,6 +167,18 @@ export const ArchivedStudent = () => {
             Icon: FaEdit,
         },
         {
+            text: 'Un Archive',
+            onClick: (student: Student) => onAcceptClicked(student),
+            Icon: CgUnblock,
+            color: 'text-orange-500 hover:bg-orange-100 hover:border-orange-200',
+        },
+        {
+            text: 'Block',
+            onClick: (student: Student) => onBlockClicked(student),
+            Icon: MdBlock,
+            color: 'text-red-500 hover:bg-red-100 hover:border-red-200',
+        },
+        {
             text: 'Delete',
             onClick: (student: Student) => onDeleteClicked(student),
             Icon: FaTrash,
@@ -130,6 +187,13 @@ export const ArchivedStudent = () => {
     ]
 
     const columns: ColumnDef<Student>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId studentJobId={row.original?.studentMaskedId} />
+            ),
+        },
         {
             accessorKey: 'user.name',
             cell: (info) => {

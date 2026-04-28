@@ -9,10 +9,10 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { useNotification } from '@hooks'
 import { AuthApi, CommonApi } from '@queries'
 import {
-    CourseSelectOption,
-    formatOptionLabel,
+    getAddressData,
     getLatLng,
     getPostalCode,
+    getSuburb,
     isEmailValid,
     onlyAlphabets,
     onlyNumbersAcceptedInYup,
@@ -21,11 +21,11 @@ import {
 } from '@utils'
 
 import {
+    AddressFieldInput,
     Button,
     Card,
     Checkbox,
     Select,
-    SelectOption,
     TextInput,
     Typography,
 } from '@components'
@@ -34,6 +34,7 @@ import { AddIndustryQuestionForm } from '../IndustryProfileDetail/forms'
 import { industryQuestions } from '@partials/admin/industry/components'
 import { IndustryQuestionsEnum } from '@partials/admin/industry/enum'
 import { OptionType } from '@types'
+import { IndustryDetailConfirmationModal } from './modal/IndustryDetailConfirmationModal'
 
 export const FutureIndustrySignUpForm = ({
     result,
@@ -55,13 +56,12 @@ export const FutureIndustrySignUpForm = ({
     const [lastEnteredEmail, setLastEnteredEmail] = useState('')
     const [sectorOptions, setSectorOptions] = useState<any>([])
     const [selectedSector, setSelectedSector] = useState<any>(null)
-    const [courseOptions, setCourseOptions] = useState([])
-    const [courseLoading, setCourseLoading] = useState(false)
     const [storedData, setStoredData] = useState<any>(null)
-    const [courseValues, setCourseValues] = useState<SelectOption[]>([])
     // countries and states
     const [countryId, setCountryId] = useState(null)
-    const { data, isLoading } = CommonApi.Countries.useCountriesList()
+    const [onStateSelect, setOnStateSelect] = useState()
+
+    const country = CommonApi.Countries.useCountriesList()
     const { data: states, isLoading: statesLoading } =
         CommonApi.Countries.useCountryStatesList(countryId, {
             skip: !countryId,
@@ -69,35 +69,17 @@ export const FutureIndustrySignUpForm = ({
     // check email
     const [checkEmailExists, emailCheckResult] = AuthApi.useEmailCheck()
     const sectorResponse = AuthApi.useSectors({})
-    const courses = sectorResponse?.data?.flatMap((obj: any) => obj?.courses)
+
+    const [
+        getAbnDetails,
+        { data: abnData, isFetching: isAbnFetching, isLoading: isAbnLoading },
+    ] = CommonApi.FindWorkplace.useLazyGetAbnDetails()
+    const [showAbnDialog, setShowAbnDialog] = useState(false)
+    const [abnConfirmed, setAbnConfirmed] = useState(false)
+    const [abnError, setAbnError] = useState<any>(null)
 
     const onSectorChanged = (sectors: any) => {
         setSelectedSector(sectors)
-        setCourseLoading(true)
-        const filteredCourses = sectors?.map((selectedSector: any) => {
-            const sectorExisting = sectorResponse?.data?.find(
-                (sector: any) => sector?.id === selectedSector?.value
-            )
-            if (sectorExisting && sectorExisting?.courses?.length) {
-                return sectorExisting.courses
-            }
-        })
-
-        const newCourseOptions: any = []
-        filteredCourses.map((courseList: any) => {
-            if (courseList && courseList.length) {
-                return courseList.map((course: any) =>
-                    newCourseOptions.push({
-                        item: course,
-                        value: course.id,
-                        label: course.title,
-                    })
-                )
-            }
-        })
-
-        setCourseOptions(newCourseOptions)
-        setCourseLoading(false)
     }
 
     useEffect(() => {
@@ -114,7 +96,6 @@ export const FutureIndustrySignUpForm = ({
         if (SignUpUtils.getEditingMode()) {
             const values = SignUpUtils.getValuesFromStorage()
             setStoredData(values)
-            setCourseOptions(values.courses)
         }
     }, [])
 
@@ -161,7 +142,8 @@ export const FutureIndustrySignUpForm = ({
 
         // Address Information
         addressLine1: yup.string().required('Must provide address'),
-        // state: yup.string().required('Must provide name of state'),
+        region: yup.number().required('Must provide name of state'),
+        // country: yup.string().required('Must provide country'),
         // suburb: yup.string().required('Must provide suburb name'),
         zipCode: yup.string().required('Must provide zip code for your state'),
 
@@ -172,7 +154,6 @@ export const FutureIndustrySignUpForm = ({
                 'Please check if you agree with our terms & policies'
             ),
         sectors: yup.array().min(1, 'Must select at least 1 sector'),
-        courses: yup.array().min(1, 'Must select at least 1 course'),
         // [IndustryQuestionsEnum.CAPACITY]: yup
         //     .string()
         //     .required('Must provide Capacity')
@@ -193,7 +174,6 @@ export const FutureIndustrySignUpForm = ({
         if (SignUpUtils.getEditingMode()) {
             const values = SignUpUtils.getValuesFromStorage()
             setStoredData(values)
-            setCourseOptions(values?.courses)
         }
     }, [])
 
@@ -207,11 +187,36 @@ export const FutureIndustrySignUpForm = ({
         resolver: yupResolver(validationSchema),
     })
 
+    const watchAddress = formMethods.watch('addressLine1')
+
     useEffect(() => {
-        if (courseOptions && courseOptions?.length > 0) {
-            formMethods.setValue('courses', courseOptions)
+        const fetchAddressDetails = async () => {
+            if (watchAddress && watchAddress.length > 4) {
+                try {
+                    const latLng = await getLatLng(watchAddress)
+                    const postalCode = await getPostalCode(latLng)
+
+                    const suburb = await getSuburb(watchAddress)
+                    const { state } = await getAddressData(watchAddress)
+
+                    if (postalCode) {
+                        formMethods.setValue('zipCode', postalCode)
+                    }
+
+                    if (suburb) {
+                        formMethods.setValue('suburb', suburb)
+                    }
+
+                    if (state) {
+                        formMethods.setValue('state', state)
+                    }
+                } catch (error) {
+                    console.error('Error fetching postal code:', error)
+                }
+            }
         }
-    }, [courseOptions])
+        fetchAddressDetails()
+    }, [watchAddress])
 
     // get data from local storage
     const selectedRowDataString = localStorage?.getItem('signup-data')
@@ -247,39 +252,51 @@ export const FutureIndustrySignUpForm = ({
 
         if (selectedRowData?.sectors) {
             setSelectedSector(selectedRowData.sectors)
-            onSectorChanged(selectedRowData.sectors)
         }
     }, [selectedRowDataString])
-
-    // useEffect(() => {
-    //     if (selectedSector) {
-    //         onSectorChanged(selectedSector)
-    //     }
-    // }, [selectedSector])
-    useEffect(() => {
-        if (
-            selectedSector &&
-            sectorResponse?.data &&
-            sectorResponse?.data?.length > 0
-        ) {
-            onSectorChanged(selectedSector)
-        }
-    }, [selectedSector, sectorResponse])
     const signUpValues = {
         name: formMethods.watch('name'),
         email: formMethods.watch('email'),
         phoneNumber: formMethods.watch('phoneNumber'),
         addressLine1: formMethods.watch('addressLine1'),
-        courses: formMethods.watch('courses'),
         sectors: selectedSector,
     }
 
     const onBlur = (e: any) => {
         const abn = e.target?.value
         removeEmptySpaces(formMethods, abn)
+        setAbnConfirmed(false)
+        setAbnError(null)
     }
 
-    const onHandleSubmit = (values: any) => {
+    const handleConfirmABN = () => {
+        setAbnConfirmed(true)
+        setShowAbnDialog(false)
+        formMethods.handleSubmit(onHandleSubmit)
+        // onHandleSubmit(formMethods.getValues())
+    }
+
+    const onHandleSubmit = async (values: any) => {
+        if (!onSuburbClicked) {
+            notification.error({
+                title: 'You must select on Address Dropdown',
+                description: 'You must select on Address Dropdown',
+            })
+            return
+        }
+        if (values.abn && values.abn.length === 11 && !abnConfirmed) {
+            try {
+                setAbnError(null)
+                await getAbnDetails(values.abn).unwrap()
+                setShowAbnDialog(true)
+                return
+            } catch (error) {
+                setAbnError(error)
+                setShowAbnDialog(true)
+                return
+            }
+        }
+
         let questions: {
             [key: string]: any
         }[] = []
@@ -331,18 +348,14 @@ export const FutureIndustrySignUpForm = ({
             })
         }
 
-        if (!onSuburbClicked) {
-            notification.error({
-                title: 'You must select on Address Dropdown',
-                description: 'You must select on Address Dropdown',
-            })
-        } else if (onSuburbClicked) {
+        if (onSuburbClicked) {
             onSubmit({
                 ...values,
-                state: 'NA',
-                suburb: 'NA',
+                state: values.state,
+                country: values.country,
+                suburb: values?.suburb || 'N/A',
                 isAddressUpdated: true,
-                questions,
+                // questions,
             })
         }
     }
@@ -423,7 +436,7 @@ export const FutureIndustrySignUpForm = ({
                         </div>
 
                         {/* Sector Information */}
-                        <div className="grid grid-cols-2 gap-x-3">
+                        <div>
                             <Select
                                 label={'Sector'}
                                 {...(storedData
@@ -440,20 +453,6 @@ export const FutureIndustrySignUpForm = ({
                                 disabled={sectorResponse.isLoading}
                                 onChange={onSectorChanged}
                                 validationIcons
-                            />
-                            <Select
-                                label={'Courses'}
-                                name={'courses'}
-                                defaultValue={courseOptions}
-                                options={courseOptions}
-                                multi
-                                loading={courseLoading}
-                                components={{
-                                    Option: CourseSelectOption,
-                                }}
-                                disabled={courseOptions.length === 0}
-                                validationIcons
-                                formatOptionLabel={formatOptionLabel}
                             />
                         </div>
 
@@ -475,71 +474,59 @@ export const FutureIndustrySignUpForm = ({
                         {/* Address Information */}
 
                         <div>
-                            {/* <div className="grid grid-cols-2 gap-x-8">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 mb-4">
                                 <Select
                                     name="country"
                                     label={'Country'}
-                                    options={data?.map((country: any) => ({
-                                        label: country.name,
-                                        value: country.id,
-                                    }))}
-                                    loading={isLoading}
+                                    options={
+                                        country?.data?.map((country: any) => ({
+                                            label: country.name,
+                                            value: country.id,
+                                        })) || []
+                                    }
+                                    loading={country.isLoading}
                                     onChange={(e: any) => {
-                                        setCountryId(e)
+                                        setCountryId(e?.value)
                                     }}
-                                    onlyValue
+                                    value={country?.data?.find(
+                                        (c: OptionType) =>
+                                            c?.value === countryId
+                                    )}
+                                    validationIcons
+                                    required
                                 />
                                 <Select
-                                    name="states"
-                                    label={'States'}
+                                    name="region"
+                                    label={'State'}
                                     options={states?.map((state: any) => ({
                                         label: state.name,
                                         value: state.id,
                                     }))}
+                                    onlyValue
+                                    placeholder={'Select State...'}
+                                    onChange={(e: any) => {
+                                        setOnStateSelect(e?.value)
+                                    }}
                                     loading={statesLoading}
                                     disabled={!countryId}
-                                    onlyValue
+                                    validationIcons
+                                    required
+                                    value={states?.find(
+                                        (state: OptionType) =>
+                                            state?.value === onStateSelect
+                                    )}
                                 />
-                            </div> */}
+                            </div>
                             <div className="grid grid-cols-4 gap-x-3">
                                 <div className="col-span-3">
-                                    <TextInput
-                                        label={'Primary Address'}
-                                        name={'addressLine1'}
-                                        placeholder={'Your Primary Address...'}
-                                        validationIcons
-                                        placesSuggetions
-                                        onChange={async (e: any) => {
-                                            setOnSuburbClicked(false)
-                                            if (e?.target?.value?.length > 4) {
-                                                try {
-                                                    const latLng =
-                                                        await getLatLng(
-                                                            e?.target?.value
-                                                        )
-                                                    const postalCode =
-                                                        await getPostalCode(
-                                                            latLng
-                                                        )
-
-                                                    if (postalCode) {
-                                                        formMethods.setValue(
-                                                            'zipCode',
-                                                            postalCode
-                                                        )
-                                                    }
-                                                } catch (error) {
-                                                    console.error(
-                                                        'Error fetching postal code:',
-                                                        error
-                                                    )
-                                                }
-                                            }
-                                        }}
-                                        onPlaceSuggetions={{
+                                    <AddressFieldInput
+                                        placesSuggetions={{
                                             placesSuggetions: onSuburbClicked,
                                             setIsPlaceSelected:
                                                 setOnSuburbClicked,
+                                        }}
+                                        onChange={() => {
+                                            setOnSuburbClicked(false)
                                         }}
                                     />
                                 </div>
@@ -603,7 +590,7 @@ export const FutureIndustrySignUpForm = ({
                         </div>
 
                         <div>
-                            <Typography variant="title">
+                            {/* <Typography variant="title">
                                 You are about to register a new industry from
                                 the future industry list. Please provide
                                 accurate and detailed information about the
@@ -613,7 +600,7 @@ export const FutureIndustrySignUpForm = ({
                             <AddIndustryQuestionForm
                                 methods={formMethods}
                                 signUpValues={signUpValues}
-                            />
+                            /> */}
                         </div>
 
                         <div className="">
@@ -624,21 +611,17 @@ export const FutureIndustrySignUpForm = ({
                                         <>
                                             I agree with{' '}
                                             <Link
-                                                legacyBehavior
                                                 href="/terms-and-conditions"
+                                                className="text-link"
                                             >
-                                                <a className="text-link">
-                                                    Terms
-                                                </a>
+                                                Terms
                                             </Link>{' '}
                                             {'&'}{' '}
                                             <Link
-                                                legacyBehavior
                                                 href="/privacy-policy"
+                                                className="text-link"
                                             >
-                                                <a className="text-link">
-                                                    Privacy Policy
-                                                </a>
+                                                Privacy Policy
                                             </Link>
                                         </>
                                     }
@@ -649,8 +632,16 @@ export const FutureIndustrySignUpForm = ({
                                 <Button
                                     text={'Continue'}
                                     submit
-                                    loading={result?.isLoading}
-                                    disabled={result?.isLoading}
+                                    loading={
+                                        result?.isLoading ||
+                                        isAbnFetching ||
+                                        isAbnLoading
+                                    }
+                                    disabled={
+                                        result?.isLoading ||
+                                        isAbnFetching ||
+                                        isAbnLoading
+                                    }
                                 />
                                 {SignUpUtils.getEditingMode() && (
                                     <Button
@@ -664,6 +655,13 @@ export const FutureIndustrySignUpForm = ({
                     </form>
                 </FormProvider>
             </div>
+            <IndustryDetailConfirmationModal
+                showAbnDialog={showAbnDialog}
+                setShowAbnDialog={setShowAbnDialog}
+                abnResult={abnData}
+                error={abnError}
+                handleConfirmABN={handleConfirmABN}
+            />
         </Card>
     )
 }

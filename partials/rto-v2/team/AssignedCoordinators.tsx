@@ -1,4 +1,5 @@
 import {
+    Badge,
     Card,
     EmptyData,
     InitialAvatar,
@@ -18,6 +19,7 @@ import { useRouter } from 'next/router'
 import { UserRoles } from '@constants'
 import { Course } from '@types'
 import { CourseDot } from '@partials/rto/student/components'
+import { uniq } from 'lodash'
 
 export const AssignedCoordinators = () => {
     const [itemPerPage, setItemPerPage] = useState(50)
@@ -35,7 +37,7 @@ export const AssignedCoordinators = () => {
         {
             text: 'View',
             onClick: (coordinator: any) => {
-                router.push(`/portals/rto/coordinators/${coordinator?.id}`)
+                router.push(`/portals/rto/manage/team/${coordinator?.id}`)
             },
             Icon: '',
         },
@@ -47,27 +49,15 @@ export const AssignedCoordinators = () => {
             accessorKey: 'title',
             cell: ({ row }: any) => {
                 const {
-                    user: { name, email, avatar },
+                    user: { name, avatar },
                 } = row.original
                 return (
-                    <Link
-                        legacyBehavior
-                        href={`/portals/rto/coordinators/${row.original.id}`}
-                        className="flex items-center gap-x-2 relative"
-                    >
-                        <a className="flex items-center gap-x-1">
-                            <InitialAvatar name={name} imageUrl={avatar} />
-                            <div>
-                                <Typography color={'black'}>
-                                    {' '}
-                                    {name}{' '}
-                                </Typography>
-                                <Typography variant={'muted'} color={'gray'}>
-                                    {email}
-                                </Typography>
-                            </div>
-                        </a>
-                    </Link>
+                    <div className="flex items-center gap-x-2 relative font-semibold">
+                        <InitialAvatar name={name} imageUrl={avatar} />
+                        <div>
+                            <Typography color={'black'}>{name}</Typography>
+                        </div>
+                    </div>
                 )
             },
         },
@@ -76,38 +66,34 @@ export const AssignedCoordinators = () => {
             accessorKey: 'phone',
         },
         {
-            header: () => 'Courses',
-            accessorKey: 'course',
-            cell: (info) => {
+            header: () => 'Sectors',
+            accessorKey: 'sectors',
+            cell: ({ row }: any) => {
+                const sectors = uniq(
+                    row.original?.courses?.map((c: Course) => c?.sector?.name)
+                ).filter((name): name is string => Boolean(name))
+
                 return (
-                    <div className="flex gap-x-1">
-                        {info.row.original?.courses.map((c: Course) => (
-                            <CourseDot key={c?.id} course={c} />
-                        ))}
+                    <div className="flex flex-wrap gap-1">
+                        {sectors && sectors.length > 0
+                            ? sectors.map((sector: string) => (
+                                  <Badge
+                                      key={sector}
+                                      variant="primaryNew"
+                                      size="xs"
+                                      text={sector}
+                                  />
+                              ))
+                            : 'No sectors assigned'}
                     </div>
                 )
             },
         },
         {
-            header: () => 'Address',
-            accessorKey: 'addressLine1',
-        },
-        {
-            header: () => 'Created By',
-            accessorKey: 'createdBy.role',
-            cell: (info) => (
-                <Typography variant="small" semibold uppercase>
-                    {info.row.original?.createdBy?.role}
-                </Typography>
-            ),
-        },
-
-        {
             header: () => 'Action',
             accessorKey: 'Action',
             cell: ({ row }: any) => {
-                const tableActionOption =
-                    tableActionOptions(row?.original)
+                const tableActionOption = tableActionOptions(row?.original)
                 return (
                     <TableAction
                         rowItem={row?.original}

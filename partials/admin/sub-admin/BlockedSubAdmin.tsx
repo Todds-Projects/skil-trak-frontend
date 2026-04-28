@@ -14,7 +14,7 @@ import { ColumnDef } from '@tanstack/react-table'
 import { FaEdit, FaEye, FaFileExport, FaTrash } from 'react-icons/fa'
 
 import { UserRoles } from '@constants'
-import { useActionModal } from '@hooks'
+import { useActionModal, useContextBar } from '@hooks'
 import { AdminApi } from '@queries'
 import { SubAdmin, UserStatus } from '@types'
 import { getUserCredentials } from '@utils'
@@ -23,6 +23,7 @@ import { ReactElement, useEffect, useState } from 'react'
 import { RiLockPasswordFill } from 'react-icons/ri'
 import { RtoCell, SectorCell, SubAdminCell } from './components'
 import { AcceptModal, DeleteModal } from './modals'
+import { AddSubAdminCB } from './contextBar'
 
 export const BlockedSubAdmin = () => {
     const router = useRouter()
@@ -30,6 +31,8 @@ export const BlockedSubAdmin = () => {
 
     const [itemPerPage, setItemPerPage] = useState(50)
     const [page, setPage] = useState(1)
+
+    const contextBar = useContextBar()
 
     useEffect(() => {
         setPage(Number(router.query.page || 1))
@@ -58,6 +61,13 @@ export const BlockedSubAdmin = () => {
             />
         )
     }
+
+    const onEditSubAdmin = (subAdmin: SubAdmin) => {
+        contextBar.show()
+        contextBar.setTitle('Edit SubAdmin')
+        contextBar.setContent(<AddSubAdminCB edit subAdmin={subAdmin} />)
+    }
+
     const onDeleteClicked = (subAdmin: SubAdmin) => {
         setModal(
             <DeleteModal
@@ -89,21 +99,19 @@ export const BlockedSubAdmin = () => {
             },
             {
                 text: 'Edit',
-                onClick: (student: any) => {
-                    router.push(
-                        `/portals/admin/industry/edit-industry/${student.id}`
-                    )
+                onClick: (subAdmin: any) => {
+                    onEditSubAdmin(subAdmin)
                 },
                 Icon: FaEdit,
             },
             {
                 ...(role === UserRoles.ADMIN
                     ? {
-                          text: 'View Password',
-                          onClick: (subAdmin: SubAdmin) =>
-                              onViewPassword(subAdmin),
-                          Icon: RiLockPasswordFill,
-                      }
+                        text: 'View Password',
+                        onClick: (subAdmin: SubAdmin) =>
+                            onViewPassword(subAdmin),
+                        Icon: RiLockPasswordFill,
+                    }
                     : {}),
             },
             {
@@ -116,13 +124,13 @@ export const BlockedSubAdmin = () => {
             {
                 ...(role === UserRoles.ADMIN
                     ? {
-                          text: `${!subAdmin?.canAdmin && 'Delete'}`,
-                          onClick: (subAdmin: SubAdmin) => {
-                              onDeleteClicked(subAdmin)
-                          },
-                          Icon: FaTrash,
-                          color: 'text-red-500 hover:bg-red-100 hover:border-red-200',
-                      }
+                        text: `${!subAdmin?.canAdmin && 'Delete'}`,
+                        onClick: (subAdmin: SubAdmin) => {
+                            onDeleteClicked(subAdmin)
+                        },
+                        Icon: FaTrash,
+                        color: 'text-red-500 hover:bg-red-100 hover:border-red-200',
+                    }
                     : {}),
             },
 
@@ -222,19 +230,6 @@ export const BlockedSubAdmin = () => {
             {modal && modal}
             {passwordModal && passwordModal}
             <div className="flex flex-col gap-y-4 mb-32">
-                <PageHeading
-                    title={'Rejected Sub Admin'}
-                    subtitle={'List of Rejected Sub Admin'}
-                >
-                    {data && data?.data.length ? (
-                        <Button
-                            text="Export"
-                            variant="action"
-                            Icon={FaFileExport}
-                        />
-                    ) : null}
-                </PageHeading>
-
                 <Card noPadding>
                     {isError && <TechnicalError />}
                     {isLoading ? (

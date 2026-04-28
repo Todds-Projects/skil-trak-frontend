@@ -6,6 +6,7 @@ import {
     EmptyData,
     LoadingAnimation,
     NoData,
+    StudentJobId,
     Table,
     TableAction,
     TableChildrenProps,
@@ -18,7 +19,7 @@ import { FaEdit, FaEye, FaFileExport, FaFlag } from 'react-icons/fa'
 
 import { RtoCellInfo } from '@partials/admin/rto/components'
 import { AdminApi } from '@queries'
-import { Student, UserStatus } from '@types'
+import { Student } from '@types'
 import {
     activeAndCompleted,
     checkListLength,
@@ -28,33 +29,26 @@ import {
     isBrowser,
     setLink,
 } from '@utils'
+import { Phone } from 'lucide-react'
 import { useRouter } from 'next/router'
-import { ReactElement, useCallback, useEffect, useRef, useState } from 'react'
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { MdBlock } from 'react-icons/md'
 import { SectorCell, StudentCellInfo, StudentIndustries } from './components'
 import {
-    ArchiveModal,
+    AdminStudentModalType,
     BlockModal,
     BlockMultiStudentsModal,
-    ChangeStatusModal,
-    HighPriorityModal,
+    getAdminStudentsModal,
 } from './modals'
 
 // hooks
-import { useActionModal } from '@hooks'
 
-import { EditTimer } from '@components/StudentTimer/EditTimer'
 import Modal from '@modals/Modal'
-import {
-    FlagStudentModal,
-    SwitchOffFlagModal,
-} from '@partials/common/StudentProfileDetail/modals'
-import moment from 'moment'
-import { isWorkplaceValid } from 'utils/workplaceRowBlinking'
+import { SwitchOffFlagModal } from '@partials/common/StudentProfileDetail/modals'
 
 export const FlaggedStudentsList = () => {
     const router = useRouter()
-    const [modal, setModal] = useState<ReactElement | null>(null)
+    const [modal, setModal] = useState<ReactNode | null>(null)
     const [itemPerPage, setItemPerPage] = useState(50)
     const [page, setPage] = useState(1)
     const listingRef = useRef<any>(null)
@@ -80,10 +74,6 @@ export const FlaggedStudentsList = () => {
         setItemPerPage(Number(router.query.pageSize || 50))
     }, [router])
 
-    // hooks
-    const { passwordModal, onViewPassword } = useActionModal()
-
-    // admin/students/reported/list
     const { isLoading, isFetching, data, isError } =
         AdminApi.Students.useFlaggedStudents(
             {
@@ -97,6 +87,9 @@ export const FlaggedStudentsList = () => {
     const onModalCancelClicked = useCallback(() => {
         setModal(null)
     }, [])
+    const handleOpenModal = (type: AdminStudentModalType, student: any) => {
+        setModal(getAdminStudentsModal(type, student, onModalCancelClicked))
+    }
     const onBlockClicked = (student: Student) => {
         setModal(<BlockModal item={student} onCancel={onModalCancelClicked} />)
     }
@@ -110,68 +103,6 @@ export const FlaggedStudentsList = () => {
         )
     }
 
-    const onArchiveClicked = (student: Student) => {
-        setModal(
-            <ArchiveModal item={student} onCancel={onModalCancelClicked} />
-        )
-    }
-    const onMarkAsHighPriorityClicked = (studetnt: Student) => {
-        setModal(
-            <HighPriorityModal
-                item={studetnt}
-                onCancel={onModalCancelClicked}
-                // setRefetchStudents={setRefetchStudents}
-            />
-        )
-    }
-
-    const onChangeStatus = (student: Student) => {
-        setModal(
-            <ChangeStatusModal
-                student={student}
-                onCancel={onModalCancelClicked}
-            />
-        )
-    }
-
-    const onDateClick = (student: Student) => {
-        setModal(
-            <EditTimer
-                studentId={student?.user?.id}
-                date={student?.expiryDate}
-                onCancel={onModalCancelClicked}
-            />
-        )
-    }
-
-    const numberOfWeeks = 20
-    const endDate = new Date() // Starting from the current date
-
-    const dateObjects = []
-
-    for (let i = numberOfWeeks - 1; i >= 0; i--) {
-        const currentDate = new Date(endDate)
-        currentDate.setDate(currentDate.getDate() - i * 7) // Decrement by a week
-
-        const lastWeekDate = new Date(currentDate)
-        lastWeekDate.setDate(lastWeekDate.getDate() + 6) // End of the week
-
-        const dateObject = {
-            startDate: currentDate.toISOString().slice(0, 10), // Format as YYYY-MM-DD
-            endDate: lastWeekDate.toISOString().slice(0, 10),
-        }
-
-        dateObjects.push(dateObject)
-    }
-
-    const onMakeProblamatic = (student: Student) => {
-        setModal(
-            <FlagStudentModal
-                onCancel={onModalCancelClicked}
-                studentId={student?.id}
-            />
-        )
-    }
     const onSwitchOffFlag = (student: Student) => {
         setModal(
             <SwitchOffFlagModal
@@ -181,7 +112,7 @@ export const FlaggedStudentsList = () => {
         )
     }
 
-    const tableActionOptions = (student: any) => {
+    const tableActionOptions = (student: Student) => {
         return [
             {
                 text: 'View',
@@ -192,19 +123,16 @@ export const FlaggedStudentsList = () => {
                 Icon: FaEye,
             },
             {
-                text:
-                    // !student?.isReported && student?.hasIssue
-                    //     ? 'Report to RTO'
-                    //     :
-                    'Cancel',
+                text: 'AI Voice Call',
+                onClick: (student: Student) => {
+                    handleOpenModal(AdminStudentModalType.AI_CALL, student)
+                },
+                Icon: () => <Phone className="w-3 h-3" />,
+            },
+            {
+                text: 'Cancel',
                 onClick: (student: Student) => {
                     onSwitchOffFlag(student)
-                    // if (student?.isReported || student?.hasIssue) {
-                    //   onMakeProblamatic(student)
-                    // }
-                    // else {
-                    // onSwitchOffFlag(student)
-                    // }
                 },
                 Icon: FaFlag,
             },
@@ -212,6 +140,13 @@ export const FlaggedStudentsList = () => {
     }
 
     const columns: ColumnDef<Student>[] = [
+        {
+            header: () => 'Job Id',
+            accessorKey: 'studentMaskedId',
+            cell: ({ row }) => (
+                <StudentJobId studentJobId={row.original?.studentMaskedId} />
+            ),
+        },
         {
             accessorKey: 'user.name',
             cell: (info) => (
@@ -250,7 +185,7 @@ export const FlaggedStudentsList = () => {
                         <Modal.Open>
                             <Button variant={'info'} text="View" outline />
                         </Modal.Open>
-                        <Modal.Window name='flagged-student-comment'>
+                        <Modal.Window name="flagged-student-comment">
                             <div className="p-5 flex flex-col justify-center items-center gap-y-4">
                                 <Typography variant="title">
                                     Reported Comment
@@ -291,7 +226,7 @@ export const FlaggedStudentsList = () => {
                                                 ?.length - 1
                                         ]?.response && (
                                             <>
-                                                <div className="w-[2px] bg-gray-200 h-auto min-h-full mx-4"></div>
+                                                <div className="w-0.5 bg-gray-200 h-auto min-h-full mx-4"></div>
                                                 <div className="flex flex-col gap-y-1 w-1/2">
                                                     <Typography
                                                         variant="label"
@@ -400,7 +335,6 @@ export const FlaggedStudentsList = () => {
     return (
         <>
             {modal && modal}
-            {passwordModal && passwordModal}
             <div className="flex flex-col gap-y-4">
                 <div className="flex">
                     <PageHeading

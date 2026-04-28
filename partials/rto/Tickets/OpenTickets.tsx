@@ -1,27 +1,31 @@
 import {
     Card,
     EmptyData,
+    InitialAvatar,
     LoadingAnimation,
+    Portal,
     Table,
     TableAction,
     TableActionOption,
     TechnicalError,
     Typography,
 } from '@components'
+import { CloseTicketModal } from '@partials/admin/Tickets/modals'
 import { TicketSubject, TicketUser } from '@partials/common/Tickets/components'
 import { CommonApi, SubAdminApi } from '@queries'
 import { ColumnDef } from '@tanstack/react-table'
 import moment from 'moment'
 import { useRouter } from 'next/router'
-import { useState } from 'react'
-import { AiFillCloseCircle, AiFillDelete } from 'react-icons/ai'
+import { ReactElement, useState } from 'react'
+import { AiFillCloseCircle } from 'react-icons/ai'
 import { BsFillEyeFill } from 'react-icons/bs'
 import { StudentCellInfo } from '../student/components'
 import { TicketStatus } from '@partials/common/Tickets'
 
-export const OpenTickets = () => {
+export const OpenTickets = ({ layoutV2 = false }: { layoutV2?: boolean }) => {
     const [itemPerPage, setItemPerPage] = useState(50)
     const [page, setPage] = useState(1)
+    const [modal, setModal] = useState<ReactElement | null>(null)
 
     const router = useRouter()
 
@@ -35,24 +39,43 @@ export const OpenTickets = () => {
             { refetchOnMountOrArgChange: true }
         )
 
+    const onCancelClicked = () => setModal(null)
+
+    const onCloseClicked = (ticket: any) => {
+        setModal(
+            <Portal>
+                <CloseTicketModal onCancel={onCancelClicked} ticket={ticket} />
+            </Portal>
+        )
+    }
+
     const tableActionOptions: TableActionOption<any>[] = [
         {
             text: 'View',
             onClick: (ticket: any) =>
-                router.push(`/portals/rto/tickets/detail/${ticket?.id}`),
+                router.push(
+                    layoutV2
+                        ? `/portals/rto/communications/tickets/${ticket?.id}`
+                        : `/portals/rto/tickets/detail/${ticket?.id}`
+                ),
             Icon: BsFillEyeFill,
         },
         {
-            text: 'Delete',
-            onClick: () => {},
-            Icon: AiFillDelete,
+            text: 'Close',
+            onClick: (ticket: any) => onCloseClicked(ticket),
+            Icon: AiFillCloseCircle,
         },
     ]
     const columns: ColumnDef<any>[] = [
         {
             accessorKey: 'subject',
             cell: (info) => {
-                return <TicketSubject ticket={info?.row?.original} />
+                return (
+                    <TicketSubject
+                        layoutV2={layoutV2}
+                        ticket={info?.row?.original}
+                    />
+                )
             },
             header: () => <span>Subject</span>,
         },
@@ -61,6 +84,7 @@ export const OpenTickets = () => {
             cell: (info) => {
                 return info?.row?.original?.student ? (
                     <StudentCellInfo
+                        link={`/portals/rto/students-and-placements/all-students/${info?.row?.original?.student?.id}/detail`}
                         student={info?.row?.original?.student}
                         call
                     />
@@ -73,23 +97,32 @@ export const OpenTickets = () => {
         {
             accessorKey: 'createdBy',
             cell: (info) => (
-                <TicketUser ticket={info?.row?.original?.createdBy} />
+                <div className="flex items-center gap-x-2">
+                    {info?.row?.original?.createdBy?.name && (
+                        <InitialAvatar
+                            name={info?.row?.original?.createdBy?.name}
+                        />
+                    )}
+                    <Typography variant="small" semibold>
+                        {info?.row?.original?.createdBy?.name}
+                    </Typography>
+                </div>
             ),
             header: () => <span>Created By</span>,
         },
         {
-            accessorKey: 'student',
-            cell: (info) => (
-                <TicketUser
-                    ticket={info?.row?.original?.student?.user || 'N/A'}
-                />
-            ),
-            header: () => <span>Linked Student</span>,
-        },
-        {
             accessorKey: 'assignedTo',
             cell: (info) => (
-                <TicketUser ticket={info?.row?.original?.assignedTo} />
+                <div className="flex items-center gap-x-2">
+                    {info?.row?.original?.assignedTo?.name && (
+                        <InitialAvatar
+                            name={info?.row?.original?.assignedTo?.name}
+                        />
+                    )}
+                    <Typography variant="small" semibold>
+                        {info?.row?.original?.assignedTo?.name}
+                    </Typography>
+                </div>
             ),
             header: () => <span>Assigned To</span>,
         },
@@ -134,6 +167,7 @@ export const OpenTickets = () => {
     ]
     return (
         <div>
+            {modal}
             <Card noPadding>
                 {isError && <TechnicalError />}
                 {isLoading || isFetching ? (
@@ -175,7 +209,7 @@ export const OpenTickets = () => {
                     !isError && (
                         <EmptyData
                             title={'No Tickets!'}
-                            description={'You have not Tickets request yet'}
+                            description={'You have no Tickets request yet'}
                             height={'50vh'}
                         />
                     )

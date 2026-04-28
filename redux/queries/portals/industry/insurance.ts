@@ -1,5 +1,5 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 
 const PREFIX = 'industries'
 export const insuranceEndpoints = (
@@ -11,6 +11,15 @@ export const insuranceEndpoints = (
             return {
                 url: `${PREFIX}/insurance-document/type/list`,
                 params,
+            }
+        },
+        providesTags: ['Insurance-Type'],
+    }),
+    // industries/insurance-document/onboarding/type/:id
+    getIndustryInsuraceById: builder.query<any, any>({
+        query: (id) => {
+            return {
+                url: `${PREFIX}/insurance-document/onboarding/type/${id}`,
             }
         },
         providesTags: ['Insurance-Type'],

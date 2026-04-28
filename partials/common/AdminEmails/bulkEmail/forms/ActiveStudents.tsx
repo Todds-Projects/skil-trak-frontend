@@ -1,12 +1,11 @@
 import {
     Button,
     Checkbox,
-    InputContentEditor,
+    InputRichTextEditor,
+    inputRichTextEditorErrorMessage,
     Select,
     ShowErrorNotifications,
     TextInput,
-    draftToHtmlText,
-    htmlToDraftText,
 } from '@components'
 import { FileUpload } from '@hoc'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -23,11 +22,24 @@ import {
     useRtoOptions,
     useStudentsOptions,
 } from '../hooks'
-type Props = {
+
+interface Props {
     selectedUser: any
-    setSelectedUser: any
+    setSelectedUser: (user: any) => void
     selectedStudent: any
-    setSelectedStudent: any
+    setSelectedStudent: (student: any) => void
+}
+
+interface FormValues {
+    rtos?: any
+    industries?: any
+    course?: any
+    student: any[]
+    students?: boolean
+    template?: any
+    subject?: string
+    message: string
+    attachment?: any
 }
 
 export const ActiveStudents = ({
@@ -61,8 +73,8 @@ export const ActiveStudents = ({
         selectedStudent === 'With Workplace'
             ? 1
             : selectedStudent === 'Without Workplace'
-            ? 2
-            : undefined
+                ? 2
+                : undefined
 
     const { studentsOptions, bulkMailStudentsResponse } = useStudentsOptions({
         getCourseIds,
@@ -91,9 +103,9 @@ export const ActiveStudents = ({
     const getTemplates = CommonApi.Messages.useAllTemplates()
     const templateOptions = getTemplates?.data?.length
         ? getTemplates?.data?.map((template: any) => ({
-              label: template?.subject,
-              value: template?.id,
-          }))
+            label: template?.subject,
+            value: template?.id,
+        }))
         : []
 
     const findTemplate = (id: any) => {
@@ -134,14 +146,26 @@ export const ActiveStudents = ({
         },
     ]
 
-    const validationSchema = yup.object({
+    const validationSchema = yup.object().shape({
         student: yup
             .array()
+            .of(yup.mixed())
             .min(1, 'Must select at least 1 Student')
+            .required() as any, // Array casting in Yup v1 is sometimes problematic with ObjectSchema
+        message: yup
+            .string()
+            .ensure()
+            .test('Message', 'Must Provide Message', inputRichTextEditorErrorMessage)
             .required(),
-        // name : yup.
+        subject: yup.string().optional(),
+        rtos: yup.mixed().optional(),
+        industries: yup.mixed().optional(),
+        course: yup.mixed().optional(),
+        students: yup.boolean().optional(),
+        template: yup.mixed().optional(),
+        attachment: yup.mixed().optional(),
     })
-    const formMethods = useForm({
+    const formMethods = useForm<FormValues>({
         mode: 'all',
         resolver: yupResolver(validationSchema),
     })
@@ -167,7 +191,7 @@ export const ActiveStudents = ({
         )
     }
     const onSubmit = (data: any) => {
-        let content = draftToHtmlText(data?.message)
+        const content = data?.message
         const formData = new FormData()
         const {
             attachment,
@@ -237,7 +261,9 @@ export const ActiveStudents = ({
     }, [resultSendBulkEmail])
 
     useEffect(() => {
-        formMethods.setValue('message', htmlToDraftText(templateBody))
+        if (templateBody) {
+            formMethods.setValue('message', templateBody)
+        }
     }, [templateBody])
     return (
         <>
@@ -360,10 +386,9 @@ export const ActiveStudents = ({
 
                     <TextInput label={'Subject'} name={'subject'} />
 
-                    <InputContentEditor
+                    <InputRichTextEditor
                         name={'message'}
                         label={'Message'}
-                        content={templateBody}
                     />
                     <div className="my-4 flex justify-between items-center">
                         <FileUpload

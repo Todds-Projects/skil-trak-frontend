@@ -1,4 +1,5 @@
 import { WorkplaceAnswerEnum } from '@partials/common'
+import { Branch } from '@partials/common/StudentProfileDetail/components/Workplace/components/IndustryDetail/components/onViewMapIndustriesInRadius/contactHistoryTab/IndustryCommunications'
 import { WorkplaceEmploymentDocument } from '@partials/student'
 import {
     Course,
@@ -7,10 +8,17 @@ import {
     Student,
     StudentProvidedWpAppRequest,
     SubAdmin,
+    User,
     UserStatus,
 } from '@types'
 import { WorkplaceCurrentStatus } from '@utils'
 import { BaseResponse } from 'types/base.type'
+
+export interface WorkplaceProgress {
+    stage: string
+    completed: boolean
+    current: boolean
+}
 
 export interface WorkplaceQuestionType {
     id: number
@@ -71,10 +79,14 @@ export interface WorkplaceWorkIndustriesType {
     placementStarted: boolean
     placementStartedDate: Date
     terminated: boolean
+    location: Branch
     terminatedDate: Date
     updatedAt: Date
     industry: Industry
     workplaceRequest: IWorkplaceIndustries
+    actionDate?: any
+    actionedBy?: any
+    action?: any
 }
 
 export interface EmploymentDocument extends BaseResponse {
@@ -93,11 +105,34 @@ export interface Warning {
     type: string
 }
 
+export type RequestStatus = 'pending' | 'approved' | 'rejected'
+
+export interface CancelledRequestType extends BaseResponse {
+    id: number
+    comment: string
+    workplaceCurrentStatus: WorkplaceCurrentStatus
+    status: RequestStatus
+    requestedBy?: any
+}
+
+export interface TerminatedRequestType extends BaseResponse {
+    id: number
+    comment: string
+    workplaceCurrentStatus: WorkplaceCurrentStatus
+    status: RequestStatus
+    requestedBy?: any
+}
+
 export interface IWorkplaceIndustries {
     warnings?: Warning[]
     approvalStatus?: string
     cancelledAt?: string
     byExistingAbn?: boolean
+    isTerminated?: boolean
+    terminationComment?: string
+    terminatedAt?: string
+    terminatedByUser?: User
+    terminatedBy?: string
     studentProvidedWorkplace?: boolean
     assignedTo?: SubAdmin
     industryStatus?: UserStatus
@@ -109,14 +144,14 @@ export interface IWorkplaceIndustries {
     haveDrivingLicense?: boolean
     haveTransport?: boolean
     isLogBookReleased?: boolean
-    studentFeedBack?: any
+    studentFeedBacks?: any
     id?: number
     isActive?: boolean
     isCancelled?: boolean
-    prefferableLocation?: string
+    preferableLocation?: string
     status?: string
     updatedAt?: Date
-    cancelledRequests?: any
+    cancelledRequests?: CancelledRequestType[]
     interviewDate?: Date
     appointmentDate?: Date
     industries?: WorkplaceWorkIndustriesType[]

@@ -1,12 +1,12 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
-import { CourseProgramData } from '@types'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
+import { CourseProgramData, RtoApprovalWorkplaceRequest } from '@types'
 
 const PREFIX = 'rtos/'
 export const approvalRequestEndpoints = (
     builder: EndpointBuilder<BaseQueryFn, string, string>
 ) => ({
-    approvalRequestDetail: builder.query<any, number>({
+    approvalRequestDetail: builder.query<RtoApprovalWorkplaceRequest, number>({
         query: (id) => `${PREFIX}workplace-approval/${id}/get-details`,
         providesTags: ['RTO'],
     }),
@@ -29,8 +29,14 @@ export const approvalRequestEndpoints = (
         providesTags: ['RTO'],
     }),
 
-    approvalRequestHighlightedTasks: builder.query<any, number>({
-        query: (id) => `${PREFIX}course/${id}/tasks`,
+    approvalRequestHighlightedTasks: builder.query<
+        any,
+        { courseId: number; userId: number }
+    >({
+        query: ({ courseId, ...params }) => ({
+            url: `${PREFIX}course/${courseId}/tasks`,
+            params,
+        }),
         providesTags: ['RTO'],
     }),
 
@@ -45,15 +51,22 @@ export const approvalRequestEndpoints = (
 
     quickReviewRequest: builder.query<
         { supervisor: boolean; sectorCapacity: boolean; compliance: boolean },
-        { industryId: number; courseId: number }
+        { industryId: number; courseId: number; userId: number }
     >({
-        query: ({ industryId, courseId }) =>
-            `${PREFIX}industry/${industryId}/course/${courseId}/review`,
+        query: ({ industryId, courseId, ...params }) => ({
+            url: `${PREFIX}industry/${industryId}/course/${courseId}/review`,
+            params,
+        }),
+
         providesTags: ['RTO'],
     }),
 
-    getRtoCourseChecklist: builder.query<any, number>({
-        query: (id) => `${PREFIX}course/${id}/facility-checklist`,
+    getRtoCourseChecklist: builder.query<
+        any,
+        { courseId: number; studentId: number; industryUserId: number }
+    >({
+        query: ({ courseId, studentId, industryUserId }) =>
+            `${PREFIX}course/${courseId}/student/${studentId}/industry/${industryUserId}/facility-checklist`,
         providesTags: ['RTO'],
     }),
 

@@ -1,17 +1,16 @@
 import { Typography } from '@components'
+import { latestWpApprovalRequest } from '@partials/rto-v2'
 import { IndustryCell } from '@partials/admin/industry/components'
+import {
+    IWorkplaceIndustries,
+    WorkplaceWorkIndustriesType,
+} from '@redux/queryTypes'
 import { Industry } from '@types'
 import {
     activeWorkplace,
     getStudentWorkplaceAppliedIndustry,
-    latestWorkplace,
     WorkplaceCurrentStatus,
 } from '@utils'
-import React from 'react'
-import {
-    IWorkplaceIndustries,
-    WorkplaceWorkIndustriesType,
-} from 'redux/queryTypes'
 
 export const StudentIndustries = ({
     workplace,
@@ -42,12 +41,34 @@ export const StudentIndustries = ({
 
     const appliedIndustry = studentsListWorkplace()
 
-    const wpApp = latestWP?.latestPendingApproval?.industry
+    // Industry from latestPendingApproval (pre-computed on the backend)
+    const wpPendingApprovalIndustry = latestWP?.latestPendingApproval?.industry
 
-    return workplace && workplace?.length > 0 && appliedIndustry ? (
-        <IndustryCell industry={appliedIndustry} />
-    ) : wpApp ? (
-        <IndustryCell industry={wpApp} />
+    // Industry from the workplaceApprovaleRequest array (via utility)
+    const filteredWpApprovalRequests = (
+        latestWP?.workplaceApprovaleRequest || []
+    )?.filter((req) => {
+        return (
+            req?.rtoApprovalStatus !== 'rejected' && !req?.isRejectedByIndustry
+        )
+    })
+
+    const wpApprovalRequestIndustry = latestWpApprovalRequest(
+        filteredWpApprovalRequests
+    )?.industry
+
+    // Industry from student-provided workplace approval
+    const wpStudentProvidedIndustry =
+        latestWP?.studentProvidedWorkplaceRequestApproval?.industry
+
+    const resolvedIndustry =
+        wpPendingApprovalIndustry ||
+        wpApprovalRequestIndustry ||
+        wpStudentProvidedIndustry ||
+        appliedIndustry
+
+    return resolvedIndustry ? (
+        <IndustryCell industry={resolvedIndustry} />
     ) : industries && industries?.length > 0 ? (
         <IndustryCell industry={industries?.[0]} />
     ) : (

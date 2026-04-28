@@ -4,23 +4,29 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useNotification } from '@hooks'
 import { RtoApi } from '@queries'
 import { Course, ImportStudentFormType } from '@types'
-import { CourseSelectOption, formatOptionLabel, getDate } from '@utils'
+import {
+    CourseSelectOption,
+    formatOptionLabel,
+    genderOptions,
+    getDate,
+} from '@utils'
 import { Upload } from 'lucide-react'
 import { useState } from 'react'
 import { FormProvider, SubmitHandler, useForm, useWatch } from 'react-hook-form'
-import { read, utils } from 'xlsx'
 import { PlacementTypeEnum } from '../enum'
 import { getMinExpiryDate, importStudentValidationSchema } from '../functions'
 import { PlacementType } from './PlacementType'
 
 interface FormProps {
     onSubmit: SubmitHandler<ImportStudentFormType>
-    onStudentFound: Function
+    onStudentFound?: Function
+    onCancel?: () => void
 }
 
 export const ImportStudentFormV2 = ({
     onSubmit,
     onStudentFound,
+    onCancel,
 }: FormProps) => {
     const { notification } = useNotification()
     const [studentsCount, setStudentsCount] = useState<number>(0)
@@ -46,6 +52,7 @@ export const ImportStudentFormV2 = ({
 
     const onFileChange = async (e: any, fileData: any) => {
         try {
+            const { read, utils } = await import('xlsx')
             const wb = read(e.target.result, { type: 'binary' })
             const sheets = wb.SheetNames
 
@@ -80,23 +87,23 @@ export const ImportStudentFormV2 = ({
                     <PlacementType />
 
                     {/* Form Inputs */}
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 gap-2">
                         <TextInput
                             name="batch"
                             label="Batch/Class"
                             placeholder="Batch/Class"
                         />
-                        <div>
-                            <Select
-                                name="courses"
-                                label="Courses"
-                                options={rtoCoursesOptions}
-                                multi
-                                onlyValue
-                                components={{ Option: CourseSelectOption }}
-                                formatOptionLabel={formatOptionLabel}
-                            />
-                        </div>
+                    </div>
+                    <div>
+                        <Select
+                            name="courses"
+                            label="Courses"
+                            options={rtoCoursesOptions}
+                            multi
+                            onlyValue
+                            components={{ Option: CourseSelectOption }}
+                            formatOptionLabel={formatOptionLabel}
+                        />
                     </div>
                     <div className="flex items-center gap-x-2 justify-between">
                         {placementType === PlacementTypeEnum.BLOCK ? (
@@ -143,22 +150,31 @@ export const ImportStudentFormV2 = ({
                             Expected columns in your file:
                         </p>
                         <div className="flex flex-wrap gap-2">
-                            {['id', 'name', 'email', 'contact', 'address'].map(
-                                (col) => (
-                                    <div
-                                        key={col}
-                                        className="text-xs px-2 py-0.5 rounded-full bg-[#0D5468] text-white border border-[#0D5468]/20"
-                                    >
-                                        {col}
-                                    </div>
-                                )
-                            )}
+                            {[
+                                'id',
+                                'name',
+                                'email',
+                                'contact',
+                                'address',
+                                'gender',
+                            ].map((col) => (
+                                <div
+                                    key={col}
+                                    className="text-xs px-2 py-0.5 rounded-full bg-[#0D5468] text-white border border-[#0D5468]/20"
+                                >
+                                    {col}
+                                </div>
+                            ))}
                         </div>
                     </div>
 
                     {/* Buttons */}
                     <div className="flex justify-end gap-x-2 items-center">
-                        <Button text="Cancel" variant="secondary" />
+                        <Button
+                            text="Cancel"
+                            variant="secondary"
+                            onClick={onCancel}
+                        />
                         <Button
                             text="Import Students"
                             Icon={Upload}

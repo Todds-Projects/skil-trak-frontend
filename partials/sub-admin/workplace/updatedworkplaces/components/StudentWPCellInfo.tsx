@@ -1,4 +1,9 @@
-import { Tooltip, TooltipPosition, Typography } from '@components'
+import {
+    Tooltip,
+    TooltipPosition,
+    Typography,
+    WorldwideStudentDataRestriction,
+} from '@components'
 import { useSubadminProfile } from '@hooks'
 import { Student } from '@types'
 import { maskText } from '@utils'
@@ -7,7 +12,13 @@ import { FiPhoneOff } from 'react-icons/fi'
 import { LuFlagTriangleRight } from 'react-icons/lu'
 import { MdSnooze } from 'react-icons/md'
 
-export const StudentWPCellInfo = ({ student }: { student: Student }) => {
+export const StudentWPCellInfo = ({
+    student,
+    wpId,
+}: {
+    student: Student
+    wpId: number
+}) => {
     const subadmin = useSubadminProfile()
 
     return (
@@ -16,14 +27,27 @@ export const StudentWPCellInfo = ({ student }: { student: Student }) => {
                 {maskText(student?.studentId, 2) ?? 'N/A'}
             </Typography>
             <div className="flex items-center gap-x-2">
-                <Typography variant="small" semibold>
-                    {student?.user?.name ?? 'N/A'}
-                </Typography>
+                <WorldwideStudentDataRestriction
+                    fallbackOptions={{
+                        width: '120px',
+                        height: '20px',
+                    }}
+                    anotherUserId={student?.rto?.user?.id}
+                >
+                    <Typography variant="small" semibold>
+                        {student?.user?.name ?? 'N/A'}
+                    </Typography>
+                </WorldwideStudentDataRestriction>
                 <div className="flex items-center gap-x-2">
                     {student?.isSnoozed && (
                         <div className="w-5 h-5 flex items-center justify-center rounded relative group">
                             <MdSnooze size={20} className="text-red-500" />
-                            <Tooltip>Snoozed Student</Tooltip>
+                            <Tooltip>
+                                Snoozed Student
+                                {student?.snoozedBy?.name
+                                    ? ` • Snoozed By: ${student.snoozedBy.name}`
+                                    : ''}
+                            </Tooltip>
                         </div>
                     )}
                     {student?.nonContactable && (
@@ -56,7 +80,8 @@ export const StudentWPCellInfo = ({ student }: { student: Student }) => {
                 subadmin?.isManager ||
                 subadmin?.departmentMember?.isHod) && (
                 <Link
-                    href={`/portals/sub-admin/students/${student?.id}/detail`}
+                    // href={`/portals/sub-admin/students/${student?.id}/detail`}
+                    href={`/portals/sub-admin/tasks/workplace/${wpId}/${student?.id}`}
                     className="text-blue-500 text-xs"
                 >
                     View Details

@@ -1,4 +1,5 @@
 import {
+    Badge,
     Card,
     EmptyData,
     InitialAvatar,
@@ -16,17 +17,18 @@ import { CoursesCell } from '@partials/rto/coordinators'
 import { RtoApi } from '@queries'
 import { useRouter } from 'next/router'
 import { UserRoles } from '@constants'
-import { AllowAllStudentsAccessModal, DeleteRtoCoordinatorModal } from './modal'
-import { SubAdmin } from '@types'
-import { EditCoordinatorCB } from './contextBar'
-import { useContextBar } from '@hooks'
+import {
+    AllowAllStudentsAccessModal,
+    DeleteRtoCoordinatorModal,
+    EditCoordinatorModal,
+} from './modal'
+import { Course, SubAdmin } from '@types'
+import { uniq } from 'lodash'
 
 export const MyCoordinators = () => {
     const [itemPerPage, setItemPerPage] = useState(50)
     const [page, setPage] = useState(1)
     const [modal, setModal] = useState<ReactElement | null>(null)
-
-    const contextBar = useContextBar()
 
     const router = useRouter()
 
@@ -34,14 +36,6 @@ export const MyCoordinators = () => {
         skip: itemPerPage * page - itemPerPage,
         limit: itemPerPage,
     })
-
-    useEffect(() => {
-        return () => {
-            contextBar.hide()
-            contextBar.setContent(null)
-            contextBar.setTitle(null)
-        }
-    }, [])
 
     const onCancelModal = () => setModal(null)
 
@@ -63,16 +57,19 @@ export const MyCoordinators = () => {
     }
 
     const onEditClicked = (coordinator: SubAdmin) => {
-        contextBar.show(false)
-        contextBar.setContent(<EditCoordinatorCB coordinator={coordinator} />)
-        contextBar.setTitle('Edit My Coordinator Detail')
+        setModal(
+            <EditCoordinatorModal
+                onCancel={onCancelModal}
+                coordinator={coordinator}
+            />
+        )
     }
 
     const tableActionOptions = (coordinator: any) => [
         {
             text: 'View',
             onClick: (coordinator: any) => {
-                router.push(`/portals/rto/coordinators/${coordinator?.id}`)
+                router.push(`/portals/rto/manage/team/${coordinator?.id}`)
             },
             Icon: '',
         },
@@ -114,22 +111,16 @@ export const MyCoordinators = () => {
                 } = row.original
                 return (
                     <Link
-                        legacyBehavior
-                        href={`/portals/rto/coordinators/${row.original.id}`}
+                        href={`/portals/rto/manage/team/${row.original.id}`}
                         className="flex items-center gap-x-2 relative"
                     >
-                        <a className="flex items-center gap-x-1">
-                            <InitialAvatar name={name} imageUrl={avatar} />
-                            <div>
-                                <Typography color={'black'}>
-                                    {' '}
-                                    {name}{' '}
-                                </Typography>
-                                <Typography variant={'muted'} color={'gray'}>
-                                    {email}
-                                </Typography>
-                            </div>
-                        </a>
+                        <InitialAvatar name={name} imageUrl={avatar} />
+                        <div>
+                            <Typography color={'black'}> {name} </Typography>
+                            <Typography variant={'muted'} color={'gray'}>
+                                {email}
+                            </Typography>
+                        </div>
                     </Link>
                 )
             },
@@ -139,29 +130,29 @@ export const MyCoordinators = () => {
             accessorKey: 'phone',
         },
         {
-            header: () => 'Courses',
-            accessorKey: 'course',
-            cell: (info) => (
-                <CoursesCell
-                    showAction={false}
-                    coordinator={info.row.original}
-                />
-            ),
-        },
-        {
-            header: () => 'Address',
-            accessorKey: 'addressLine1',
-        },
-        {
-            header: () => 'Created By',
-            accessorKey: 'createdBy.role',
-            cell: (info) => (
-                <Typography variant="small" semibold uppercase>
-                    {info.row.original?.createdBy?.role}
-                </Typography>
-            ),
-        },
+            header: () => 'Sectors',
+            accessorKey: 'sectors',
+            cell: ({ row }: any) => {
+                const sectors = uniq(
+                    row.original?.courses?.map((c: Course) => c?.sector?.name)
+                ).filter((name): name is string => Boolean(name))
 
+                return (
+                    <div className="flex flex-wrap gap-1">
+                        {sectors && sectors.length > 0
+                            ? sectors.map((sector: string) => (
+                                  <Badge
+                                      key={sector}
+                                      variant="primaryNew"
+                                      size="xs"
+                                      text={sector}
+                                  />
+                              ))
+                            : 'No sectors assigned'}
+                    </div>
+                )
+            },
+        },
         {
             header: () => 'Action',
             accessorKey: 'Action',

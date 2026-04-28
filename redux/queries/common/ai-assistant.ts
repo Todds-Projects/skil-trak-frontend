@@ -1,7 +1,7 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
 import { PaginatedResponse, PaginationWithSearch, Student } from '@types'
-import { IWorkplaceIndustries } from 'redux/queryTypes'
+import { IWorkplaceIndustries } from '@redux/queryTypes'
 
 export const aiAssistantEndpoints = (
     builder: EndpointBuilder<BaseQueryFn, string, string>
@@ -36,5 +36,12 @@ export const aiAssistantEndpoints = (
     studentWorkplaceRequest: builder.query<IWorkplaceIndustries[], number>({
         query: (id) => `rtos/student/${id}/get/workplace-request`,
         providesTags: ['RTO'],
+    }),
+    getStudentJourney: builder.query<any, { studentId: number }>({
+        query: (params) => ({
+            url: `ai/assistant/student/journey`,
+            params,
+        }),
+        providesTags: ['AI-Assistant'],
     }),
 })

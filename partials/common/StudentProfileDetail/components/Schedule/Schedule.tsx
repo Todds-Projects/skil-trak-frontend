@@ -2,8 +2,8 @@ import {
     AuthorizedUserComponent,
     Button,
     Card,
-    EmptyData,
     LoadingAnimation,
+    NoData,
     Select,
     ShowErrorNotifications,
     TechnicalError,
@@ -12,9 +12,12 @@ import {
 import { UserRoles } from '@constants'
 import { StudentApi, SubAdminApi } from '@queries'
 import { Course, Industry, User } from '@types'
-import { CourseSelectOption, formatOptionLabel } from '@utils'
+import {
+    CourseSelectOption,
+    formatOptionLabel,
+    WorkplaceCurrentStatus,
+} from '@utils'
 import moment from 'moment'
-import { useRouter } from 'next/router'
 import { ReactElement, useEffect, useMemo, useState } from 'react'
 import { Waypoint } from 'react-waypoint'
 import { ViewAvailability } from '../Workplace'
@@ -38,12 +41,10 @@ export const Schedule = ({
     )
     const [addSchedule, setAddSchedule] = useState<boolean>(false)
     const { selectedWorkplace } = useWorkplaceQueries({ student })
-    const router = useRouter()
-    const courses = SubAdminApi.Student.useCourses(Number(router.query?.id), {
-        skip: !router.query?.id || !isEntered,
+    const courses = SubAdminApi.Student.useCourses(studentId, {
+        skip: !studentId || !isEntered,
         refetchOnMountOrArgChange: 300,
     })
-
     const studentWorkplace = SubAdminApi.Student.getWorkplaceForSchedule(
         studentId,
         {
@@ -187,7 +188,7 @@ export const Schedule = ({
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-x-2">
+                                    <div className="flex items-center gap-x-2 mt-4 ml-4">
                                         <AuthorizedUserComponent
                                             excludeRoles={[UserRoles.OBSERVER]}
                                         >
@@ -242,13 +243,16 @@ export const Schedule = ({
                                                         End Date
                                                     </Typography>
                                                     <Typography variant="label">
-                                                        {moment(
-                                                            schedules?.data
-                                                                ?.schedule
-                                                                ?.endDate
-                                                        ).format(
-                                                            'MMMM DD, YYYY'
-                                                        )}
+                                                        {schedules?.data
+                                                            ?.schedule?.endDate
+                                                            ? moment(
+                                                                  schedules.data
+                                                                      .schedule
+                                                                      .endDate
+                                                              ).format(
+                                                                  'MMMM DD, YYYY'
+                                                              )
+                                                            : 'NA'}
                                                     </Typography>
                                                 </div>
                                                 <div>
@@ -266,24 +270,57 @@ export const Schedule = ({
                                                 </div>
                                             </div>
 
-                                            <ScheduleTimetable
-                                                scheduleCourse={
-                                                    schedules?.data?.schedule
-                                                        ?.course
-                                                }
-                                                scheduleId={
-                                                    schedules?.data?.schedule
-                                                        ?.id
-                                                }
-                                                startDate={
-                                                    new Date(
-                                                        schedules?.data?.schedule?.startDate
-                                                    )
-                                                }
-                                            />
+                                            {selectedWorkplace?.currentStatus ===
+                                            WorkplaceCurrentStatus.AwaitingAgreementSigned ? (
+                                                <>
+                                                    <Typography variant="small">
+                                                        Start Date
+                                                    </Typography>
+                                                    <div className="blur pointer-events-none select-none">
+                                                        <ScheduleTimetable
+                                                            scheduleCourse={
+                                                                schedules?.data
+                                                                    ?.schedule
+                                                                    ?.course
+                                                            }
+                                                            scheduleId={
+                                                                schedules?.data
+                                                                    ?.schedule
+                                                                    ?.id
+                                                            }
+                                                            startDate={
+                                                                new Date(
+                                                                    schedules
+                                                                        ?.data
+                                                                        ?.schedule
+                                                                        ?.startDate
+                                                                )
+                                                            }
+                                                        />
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                <ScheduleTimetable
+                                                    scheduleCourse={
+                                                        schedules?.data
+                                                            ?.schedule?.course
+                                                    }
+                                                    scheduleId={
+                                                        schedules?.data
+                                                            ?.schedule?.id
+                                                    }
+                                                    startDate={
+                                                        new Date(
+                                                            schedules?.data
+                                                                ?.schedule
+                                                                ?.startDate
+                                                        )
+                                                    }
+                                                />
+                                            )}
                                         </>
                                     ) : (
-                                        <EmptyData />
+                                        <NoData text="No schedule found" />
                                     )}
                                 </div>
                             </Card>

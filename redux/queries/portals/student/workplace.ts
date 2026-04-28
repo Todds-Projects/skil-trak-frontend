@@ -1,5 +1,6 @@
-import { BaseQueryFn } from '@reduxjs/toolkit/dist/query/baseQueryTypes'
-import { EndpointBuilder } from '@reduxjs/toolkit/dist/query/endpointDefinitions'
+import { BaseQueryFn } from '@reduxjs/toolkit/query'
+import { EndpointBuilder } from '@reduxjs/toolkit/query'
+import { workplaceQuestionsKeys } from '@partials/common/workplace/enum'
 
 const PREFIX = 'students'
 export const workplaceEndpoints = (
@@ -13,8 +14,11 @@ export const workplaceEndpoints = (
         }),
         invalidatesTags: ['Workplace'],
     }),
-    getWorkplaceIndustries: builder.query<any, void>({
-        query: () => `${PREFIX}/workindustry/list`,
+    getWorkplaceIndustries: builder.query<any, number | void>({
+        query: (userId) => ({
+            url: `${PREFIX}/workindustry/list`,
+            params: userId ? { userId } : undefined,
+        }),
         providesTags: ['Workplace', 'SubAdmin-Students'],
     }),
 
@@ -116,7 +120,18 @@ export const workplaceEndpoints = (
 
     getWorkplaceApprovalRequest: builder.query<any, void>({
         query: () => `${PREFIX}/workplace/approval-request/get`,
-        providesTags: ['Rating'],
+        providesTags: ['Workplace'],
+    }),
+    getWpApprovalRequestIndustryChecks: builder.query<any, any>({
+        query: (id) => ({
+            url: `${PREFIX}/approval/${id}/industry-checks/get`,
+        }),
+        providesTags: [
+            'Workplace',
+            'StudentAssessmentEvidence',
+            'AssessmentEvidence',
+            'SubAdminStudents',
+        ],
     }),
 
     changeStatusWpApprrovalReq: builder.query<
@@ -138,24 +153,70 @@ export const workplaceEndpoints = (
         }),
         invalidatesTags: ['Workplace-Apply'],
     }),
-
     getWPContract: builder.query<any, void>({
         query: () => 'employment-documents',
         providesTags: ['Workplace'],
     }),
-    rejectIndustryFromEmail: builder.query<
+    rejectIndustryFromEmail: builder.mutation<
         any,
-        { id: number; comment: string; status: string }
+        { id: number; body: any; status: string }
     >({
-        query: ({ id, ...params }) => ({
+        query: ({ id, body, ...params }) => ({
             url: `subadmin/workplace/approval-request/${id}/update-status`,
             params,
+            body,
+            method: 'POST',
         }),
-        providesTags: ['Students'],
+        invalidatesTags: ['Students'],
     }),
 
     getWpIndustryChecks: builder.query<any, void>({
         query: () => `${PREFIX}/assessment-evidence/view/by-student`,
         providesTags: ['StudentAssessmentEvidence', 'AssessmentEvidence'],
+    }),
+    // workplace/approval-request/:id/complete
+    completeWorkplaceApprovalRequest: builder.mutation<any, any>({
+        query: (id) => ({
+            url: `${PREFIX}/workplace/approval-request/${id}/complete`,
+            method: 'PATCH',
+        }),
+        invalidatesTags: ['Workplace'],
+    }),
+    getStudentWorkplaceQuestions: builder.query<
+        {
+            questions: {
+                id: number
+                isActive: boolean
+                createdAt: string
+                updatedAt: string
+                question: string
+                answer: string
+                type: workplaceQuestionsKeys
+            }[]
+        },
+        { userId?: number } | void
+    >({
+        query: (params) => ({
+            url: `students/workplace-requests/autofill/questionaire`,
+            params: params || {},
+        }),
+        providesTags: ['Workplace'],
+    }),
+    updateStudentWorkplaceQuestion: builder.mutation<
+        any,
+        {
+            qId: number | string
+            answer: string
+            stdId?: number | string
+            wpId?: number | string
+        }
+    >({
+        query: ({ qId, stdId, wpId, ...body }) => ({
+            url: `students/workplace-requests/question/${qId}`,
+            method: 'PATCH',
+            params: { stdId, wpId },
+            body,
+        }),
+        invalidatesTags: ['Workplace', 'SubAdminWorkplace'],
     }),
 })
