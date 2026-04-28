@@ -1,33 +1,27 @@
 import { Button } from '@components'
 import { CommonApi } from '@redux'
 import { renderStudentJourneyResponse } from '@utils'
-import { Sparkles, TrendingUp, Loader2 } from 'lucide-react'
+import { Sparkles, TrendingUp, Loader2, WandSparkles } from 'lucide-react'
 import { useRouter } from 'next/router'
-import { useEffect } from 'react'
 
 export const ChatResponses = () => {
     const router = useRouter()
-    const { id } = router.query // adjust param name to match your route
+    const { id } = router.query
 
     const [fetchStudentJourney, getStudentJourney] =
         CommonApi.AiAssistant.getStudentJourneyLazy()
 
-    // Auto-fetch on mount
-    useEffect(() => {
+    const handleGenerate = () => {
         if (id) {
-            fetchStudentJourney({ studentId: Number(id) }) // adjust payload to match your API args
-        }
-    }, [id])
-
-    const handleRegenerate = () => {
-        if (id) {
-            fetchStudentJourney({ studentId: Number(id) }) // re-triggers the lazy query
+            fetchStudentJourney({ studentId: Number(id) })
         }
     }
 
     const isLoading =
         getStudentJourney?.isLoading || getStudentJourney?.isFetching
     const response = getStudentJourney?.data?.response
+    const hasBeenTriggered =
+        getStudentJourney?.isSuccess || getStudentJourney?.isError || isLoading
 
     return (
         <div className="mt-3.5 relative overflow-hidden bg-gradient-to-r from-[#044866]/5 via-[#0D5468]/5 to-transparent border-l-4 border-[#044866] rounded-2xl p-4 shadow-lg hover:shadow-xl transition-all">
@@ -55,16 +49,17 @@ export const ChatResponses = () => {
                         </div>
                     </div>
 
-                    {/*  */}
                     <Button
                         variant="primaryNew"
                         outline
                         disabled={isLoading}
                         loading={isLoading}
-                        onClick={handleRegenerate}
+                        onClick={handleGenerate}
                         className={isLoading ? 'bg-gray-400' : ''}
                     >
-                        Regenerate Summary
+                        {hasBeenTriggered
+                            ? 'Regenerate Summary'
+                            : 'Generate Summary'}
                     </Button>
                 </div>
 
@@ -79,6 +74,36 @@ export const ChatResponses = () => {
                                 <p className="text-xs text-emerald-700 uppercase tracking-wide mb-1.5">
                                     Progress Summary
                                 </p>
+
+                                {/* Idle / Not yet triggered */}
+                                {!hasBeenTriggered && (
+                                    <div>
+                                        <div className="flex items-center gap-2 text-slate-400 py-2">
+                                            <WandSparkles className="w-4 h-4" />
+                                            <span className="text-xs italic">
+                                                Click "Generate Summary" to
+                                                create an AI-powered progress
+                                                report for this student.
+                                            </span>
+                                        </div>
+
+                                        {/*  */}
+                                        <Button
+                                            variant="primaryNew"
+                                            outline
+                                            disabled={isLoading}
+                                            loading={isLoading}
+                                            onClick={handleGenerate}
+                                            className={
+                                                isLoading ? 'bg-gray-400' : ''
+                                            }
+                                        >
+                                            {hasBeenTriggered
+                                                ? 'Regenerate Summary'
+                                                : 'Generate Summary'}
+                                        </Button>
+                                    </div>
+                                )}
 
                                 {/* Loading State */}
                                 {isLoading && (
@@ -105,12 +130,13 @@ export const ChatResponses = () => {
                                     </div>
                                 )}
 
-                                {/* Empty State */}
+                                {/* Success but empty response */}
                                 {!isLoading &&
-                                    !response &&
-                                    !getStudentJourney?.isError && (
+                                    getStudentJourney?.isSuccess &&
+                                    !response && (
                                         <p className="text-xs text-slate-400 italic">
-                                            No summary available yet.
+                                            No summary content was returned. Try
+                                            regenerating.
                                         </p>
                                     )}
                             </div>

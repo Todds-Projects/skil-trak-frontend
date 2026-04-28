@@ -25,6 +25,7 @@ interface InterviewAvailabilityProps {
     isTemporary?: boolean
     onSuccess?: () => void
     checkRuntime?: boolean
+    externalHasPermission?: boolean
 }
 
 export function InterviewAvailability({
@@ -32,6 +33,7 @@ export function InterviewAvailability({
     workplaceId,
     checkRuntime,
     isTemporary,
+    externalHasPermission,
 }: InterviewAvailabilityProps = {}) {
     const [createAvailability, createAvailabilityResult] =
         RtoV2Api.Industries.createAvailability()
@@ -40,7 +42,11 @@ export function InterviewAvailability({
 
     const hasPermission = usePermissions({
         permission: [PermissionType.CAN_PERFORM_INDUSTRY_ACTIONS],
+        errorReturn: !!externalHasPermission,
+        loadingReturn: !!externalHasPermission,
     })
+
+    console.log({ hasPermission })
 
     const industryDetail = useAppSelector(
         (state) => state.industry.industryDetail

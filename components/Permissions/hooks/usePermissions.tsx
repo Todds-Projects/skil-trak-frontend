@@ -6,10 +6,14 @@ export const usePermissionCheck = ({
     userId,
     anotherUserId,
     shouldCheckRole = true,
+    loadingReturn = false,
+    errorReturn = false,
 }: {
     userId?: number
     anotherUserId?: number
     shouldCheckRole?: boolean
+    loadingReturn?: boolean
+    errorReturn?: boolean
 }) => {
     const { allPermissions, userPermissions, anotherUserPermissions } =
         useUserPermissions({ anotherUserId, userId })
@@ -41,8 +45,14 @@ export const usePermissionCheck = ({
 
     const checkSinglePermission = (permCode: PermissionType): boolean => {
         // isLoading now also covers uninitialized — fail-secure in all non-ready states
-        if (isLoading || isError) {
-            return false
+        console.log({ allPermissions })
+        if (isLoading) {
+            console.log('1')
+            return loadingReturn
+        }
+        if (isError) {
+            console.log('1')
+            return errorReturn
         }
 
         if (
@@ -51,10 +61,14 @@ export const usePermissionCheck = ({
             !allPermissions?.isFetching &&
             !userPermissions?.isFetching
         ) {
+            console.log('2')
+
             // If anotherUserId is provided, we also need anotherUserPermissions to be successful
             if (hasAnotherUser && !anotherUserPermissions?.isSuccess) {
+                console.log('3')
                 return false
             }
+            console.log('4')
 
             // allPermissions.data is PaginatedResponse<IPermission>, so we need .data.data
             const systemPerms: IPermission[] = allPermissions?.data?.data || []
@@ -65,6 +79,7 @@ export const usePermissionCheck = ({
 
             // If permission is not created/found in the system, return true (grant access)
             if (!systemPerm) return true
+            console.log('5')
 
             // If a roles list exists and the current user's role is NOT in it,
             // then the permission is allowed by default (not restricted for this role)
@@ -74,13 +89,18 @@ export const usePermissionCheck = ({
                 systemPerm.roles.length > 0 &&
                 shouldCheckRole
             ) {
+                console.log('6')
+
                 if (!systemPerm.roles.includes(role)) {
+                    console.log('7')
                     return true
                 }
             }
+            console.log('8')
 
             // If anotherUserId is provided, merge both permissions
             if (hasAnotherUser) {
+                console.log('9')
                 const userPerms: IAssignedPermission[] =
                     userPermissions?.data || []
                 const anotherUserPerms: IAssignedPermission[] =
@@ -93,6 +113,8 @@ export const usePermissionCheck = ({
 
                 return !!assignedPermission?.isActive || false
             } else {
+                console.log('10')
+
                 // Original logic: check only user permissions
                 const userPerms: IAssignedPermission[] =
                     userPermissions?.data || []
@@ -103,8 +125,10 @@ export const usePermissionCheck = ({
 
                 return !!assignedPermission?.isActive || false
             }
+            console.log('11')
         }
 
+        console.log('12')
         return false
     }
 
@@ -140,17 +164,23 @@ export const usePermissions = ({
     mode,
     userId,
     shouldCheckRole,
+    loadingReturn = false,
+    errorReturn = false,
 }: {
     shouldCheckRole?: boolean
     userId?: number
     permission?: PermissionType | PermissionType[]
     anotherUserId?: number
     mode?: 'AND' | 'OR' | 'allSame'
+    loadingReturn?: boolean
+    errorReturn?: boolean
 }): boolean => {
     const { checkPermission } = usePermissionCheck({
         anotherUserId,
         userId,
         shouldCheckRole,
+        loadingReturn,
+        errorReturn,
     })
     return checkPermission(permission, mode)
 }

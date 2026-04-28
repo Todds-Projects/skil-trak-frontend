@@ -16,10 +16,6 @@ export function InterviewAvailability({ data }: any) {
         permission: [PermissionType.CAN_PERFORM_INDUSTRY_ACTIONS],
     })
 
-    // const industryDetail = useAppSelector(
-    //     (state) => state.industry.industryDetail
-    // )
-
     const [availabilityType, setAvailabilityType] = useState<
         'weekly' | 'monthly'
     >('weekly')
