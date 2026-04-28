@@ -117,10 +117,28 @@ export const ChatResponses = () => {
 
                                 {/* Error State */}
                                 {getStudentJourney?.isError && !isLoading && (
-                                    <p className="text-xs text-red-500">
-                                        Failed to load summary. Please try
-                                        regenerating.
-                                    </p>
+                                    <div>
+                                        <p className="text-xs text-red-500">
+                                            Failed to load summary. Please try
+                                            regenerating.
+                                        </p>
+
+                                        {/*  */}
+                                        <Button
+                                            variant="primaryNew"
+                                            outline
+                                            disabled={isLoading}
+                                            loading={isLoading}
+                                            onClick={handleGenerate}
+                                            className={
+                                                isLoading ? 'bg-gray-400' : ''
+                                            }
+                                        >
+                                            {hasBeenTriggered
+                                                ? 'Regenerate Summary'
+                                                : 'Generate Summary'}
+                                        </Button>
+                                    </div>
                                 )}
 
                                 {/* Response */}
