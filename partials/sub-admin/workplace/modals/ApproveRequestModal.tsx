@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ActionModal } from './ActionModal'
 
 // components
-import { useShowErrorNotification } from '@components'
+import { usePermissions, useShowErrorNotification } from '@components'
 import {
     Dialog,
     DialogContent,
@@ -19,6 +19,7 @@ import { HiCheckBadge } from 'react-icons/hi2'
 import { useNotification } from '@hooks'
 import { useAppDispatch } from '@redux/hooks'
 import { InterviewAvailability } from '@partials/rto-v2/industry-detail'
+import { PermissionType } from '@types'
 
 export const ApproveRequestModal = ({
     onCancel,
@@ -31,6 +32,12 @@ export const ApproveRequestModal = ({
     const dispatch = useAppDispatch()
     const showErrorNotifications = useShowErrorNotification()
     const [showAvailabilityModal, setShowAvailabilityModal] = useState(false)
+
+    const hasPermission = usePermissions({
+        permission: [PermissionType.CAN_PERFORM_INDUSTRY_ACTIONS],
+        loadingReturn: true,
+        errorReturn: true,
+    })
 
     const [updateStatus, updateStatusResult] =
         SubAdminApi.Workplace.updateWpIndustryStatus()
@@ -102,6 +109,7 @@ export const ApproveRequestModal = ({
                                 // Retry the approval after setting availability
                                 handleApprove()
                             }}
+                            externalHasPermission
                         />
                     </div>
                 </DialogContent>

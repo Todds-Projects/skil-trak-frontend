@@ -91,7 +91,7 @@ const ApproveRequestPage = () => {
     return (
         <div>
             {checkIsIndustryPerformedAction?.isLoading ||
-                approveRequest?.isLoading ? (
+            approveRequest?.isLoading ? (
                 <LoadingAnimation />
             ) : approveRequest?.isError ? (
                 <div
@@ -154,10 +154,10 @@ const ApproveRequestPage = () => {
                     </Card>
                 </div>
             ) : checkIsIndustryPerformedAction?.isSuccess &&
-                checkIsIndustryPerformedAction?.data &&
-                checkIsIndustryPerformedAction?.data?.currentStatus !==
-                WorkplaceCurrentStatus?.AwaitingWorkplaceResponse &&
-                industryResponsed ? (
+              checkIsIndustryPerformedAction?.data &&
+              checkIsIndustryPerformedAction?.data?.currentStatus !==
+                  WorkplaceCurrentStatus?.AwaitingWorkplaceResponse &&
+              industryResponsed ? (
                 <div
                     className="max-w-5xl mx-auto py-10 flex items-center justify-center p-4"
                     style={{ backgroundColor: '#f8fafc' }}
@@ -349,6 +349,7 @@ const ApproveRequestPage = () => {
                                 setShowAvailabilityModal(false)
                                 approveRequest.refetch()
                             }}
+                            externalHasPermission
                         />
                     </div>
                 </DialogContent>
